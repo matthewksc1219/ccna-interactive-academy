@@ -1,0 +1,20 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  test-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 一鍵流水線（測試→掃描→打包）
+        run: python3 scripts/automate.py
+      - name: 上載打包成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccna-interactive-academy
+          path: dist/
