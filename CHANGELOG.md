@@ -1,5 +1,11 @@
 # 更新紀錄
 
+## 1.5.2 — 2026-12-19
+
+CCNA 200-301 v2.0 主線定版（Kenny 預計考新課程）：預設 v2.0 五大領域 25/25/20/20/10，新用戶及舊 localStorage 未明確手動揀 v1.1 者自動遷移 v2.0（匯入舊備份/雲端/QR 同理），手動切換 v1.1 參考會記住；首頁/頂部/今日任務/配速/模擬考/準備度/影片排片以 v2.0 主線，v2 新增考點（線材光纖診斷、客戶端/DHCP 排錯、CDP/LLDP、packet capture、OSPFv3、VRRP、SFTP/SCP、DNS 記錄、storm control、RA guard、agentic AI、prompt、Ansible、syslog、SNMP）排入每日任務同弱點組卷優先，QoS/NTP/REST/JSON/SDN/Terraform 降選修參考。官方形式誠實標示：題型可包括 multiple choice、drag-and-drop、lablets/performance-based，120 分鐘，題數不公開。
+
+新增 Case Reference 資料庫 20 個（五領域各 4，故障/配置/保安/擴充/營運，搜尋篩選收藏不熟變體）、Lab 庫 22 個、虛擬設定 Lab、對照表 20 張、圖解 12 幅、拖拉配對 10 組、文章/影片資源中心連產品比對。模擬考升級：每套 3 多步 case/simlet＋Lab＋show＋拖放排序，部分分、flag、復盤、弱點傳送門，考試/練習雙模式同三段計時。零基礎起步、記憶系統（1/3/7/14/30 日、口訣庫、錯題日記、交錯練習、信心校準、一頁精華、休息日保護）、試場防慌、語音溫習、引導答題提示階梯、即時核對評分、AI 六角色深化（Case 教練/記憶教練/語音陪練，最多 5 槽、本地優先、Key 只存裝置）。保留即時啟用、未設定日期唔假設、360 題、影片庫 41 條、雲端同步、個人化、無廣告、iPhone/iPad 緊湊頂部、暫時唔加提醒。只上 GitHub，唔出 Release、唔放 Cloudflare。
+
 ## 1.5.1 — 2026-12-19
 
 取消等待 Microsoft AZ-802：CCNA 即時啟用，移除所有「未啟動／待轉課程／先專心 Microsoft／考完返嚟」狀態與文案；每日任務與配速預設開啟，舊 localStorage `activated=false`（包括匯入舊備份／雲端還原／QR 帶入）自動遷移為已啟用，唔使再撳啟動。未設定考試日期時顯示「未設定考試日期」並引導設定，唔假設日期。保留 v1.1／v2.0 雙軌、360 題、影片庫、雲端同步、個人化、全站無廣告及 iPhone／iPad 緊湊頂部。同步 GitHub Pages；只上 GitHub，唔放 Cloudflare，唔出公開 Release。

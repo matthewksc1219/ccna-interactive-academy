@@ -1,10 +1,10 @@
 {
-  "version": "1.5.1",
+  "version": "1.5.2",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "加入新版本提示：發現更新會溫和提醒，可稍後或跳過。",
-    "zh-Hans": "加入新版本提示：发现更新会温和提醒，可稍后或跳过。",
-    "en": "Adds gentle update notifications with remind-later and skip options."
+    "zh-Hant": "v2.0 主線：Case/Lab 庫、零基礎、記憶/語音/對照表/圖解、模擬考 case 題型。",
+    "zh-Hans": "v2.0 主线：Case/Lab 库、零基础、记忆/语音/对照表/图解、模拟考 case 题型。",
+    "en": "v2.0 main track: case/lab libraries, zero-base path, memory/voice/tables/diagrams, case-style mocks."
   }
 }

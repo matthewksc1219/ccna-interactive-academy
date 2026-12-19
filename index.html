@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Cisco CCNA 考試互動教學平台</title>
+<title>Cisco CCNA 200-301 v2.0 主線互動教學平台（零基礎）</title>
 <style>
 :root{--blue:#0b3d66;--blue2:#1167a8;--cyan:#1ba8cb;--ink:#14202b;--mut:#5a6b7a;--bg:#eef3f7;--card:#fff;--line:#d7e2ec;--ok:#0e7c4a;--warn:#b7791f;--bad:#c62828;--soft:#e8f2fa;--code:#0d2233;--radius:14px}
 @media(prefers-color-scheme:dark){:root{--ink:#e8f0f7;--mut:#a7b8c7;--bg:#0b1622;--card:#122334;--line:#27435c;--soft:#16314a;--code:#081522}}
@@ -191,12 +191,32 @@ input[type=color]{width:64px;height:48px;border:1px solid var(--line);border-rad
 input[type=range]{width:100%;min-height:44px}
 @media(max-width:900px){.setgrid{grid-template-columns:1fr}.cloudcard .btn{width:100%;margin:4px 0}}
 </style>
+<style id="overflow-guard">
+/* 移動端溢出防護（2026-12-19 統一標準）：唔畀任何元素撐闊頁面 */
+html,body{overflow-x:clip;max-width:100%}
+*,*::before,*::after{box-sizing:border-box}
+img,video,canvas,svg,iframe{max-width:100%}
+img,video{height:auto}
+pre{max-width:100%;overflow-x:auto}
+table{max-width:100%}
+input,select,textarea{max-width:100%}
+input[type="file"]{width:100%}
+label{max-width:100%}
+.modalbox,.dialog,[role="dialog"]{max-width:calc(100vw - 24px)}
+.bottom-nav,.bottomnav,.tabbar{padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:600px){.hero{padding:14px}.hero h2{font-size:1.22rem;line-height:1.35}.hero p{font-size:.92rem;line-height:1.45;margin:8px 0}.card{padding:14px}}
+@media (max-width:768px){
+  input,select,textarea{font-size:max(16px,1em) !important} /* 防 iOS 聚焦自動放大 */
+  header,.topbar,.headtools{flex-wrap:wrap}
+  .table-wrap,.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+}
+</style>
 </head>
 <body>
 <header id="pacebar">
  <div class="row1">
   <button id="menubtn" aria-label="開關目錄">☰ 目錄</button>
-  <span class="brand" id="brandtxt">🎓 CCNA 學院<span class="long">｜200-301 互動備考</span></span>
+  <span class="brand" id="brandtxt">🎓 CCNA 學院<span class="long">｜200-301 v2.0 主線・零基礎</span></span>
   <span class="vergrp" role="group" aria-label="考試版本">
    <button type="button" id="ver11" aria-label="考試版本 v1.1">v1.1</button><button type="button" id="ver20" aria-label="考試版本 v2.0">v2.0</button>
   </span>
@@ -691,7 +711,7 @@ function lum(hex){var n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map
  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
 function contrastVsWhite(hex){return (1.05)/(lum(hex)+0.05);}
 var THUMB_OPTS={home:["🏠","今日任務"],flash:["🎧","翻卡"],wrong:["📕","錯題"],mock:["🏆","模擬考"],search:["🔍","搜尋"],
- videos:["🎬","影片"],micro:["⏱️","微學習"],badges:["🏅","徽章"],cloud:["☁️","雲端"],settings:["⚙️","個人化"],planner:["📅","計劃"],v2:["🚀","v2.0"]};
+ videos:["🎬","影片"],micro:["⏱️","微學習"],badges:["🏅","徽章"],cloud:["☁️","雲端"],settings:["⚙️","個人化"],planner:["📅","計劃"],v2:["🚀","v2.0"],cases:["🧩","Case"],zero:["🌱","零基礎"],practice:["🧠","練習"],tables:["📊","對照表"],voice:["🔊","語音"],labs:["⌨️","Lab"]};
 function renderThumb(){
  var bar=$("thumbbar");if(!bar)return;
  bar.innerHTML=S.prefs.thumb.map(function(k){var o=THUMB_OPTS[k]||THUMB_OPTS.home;
@@ -715,7 +735,7 @@ function applyPrefs(){
  var rs=$("reducedstyle");if(!rs){rs=document.createElement("style");rs.id="reducedstyle";document.head.appendChild(rs)}
  rs.textContent=(S.prefs.reduced||S.prefs.focusMode)?"*{animation:none!important;transition:none!important}":"";
  var brand=$("brandtxt");
- if(brand)brand.innerHTML=esc(S.prefs.avatar||"🎓")+" "+esc(S.prefs.displayName?S.prefs.displayName+" 嘅 CCNA":"CCNA 學院")+'<span class="long">｜200-301 互動備考</span>';
+ if(brand)brand.innerHTML=esc(S.prefs.avatar||"🎓")+" "+esc(S.prefs.displayName?S.prefs.displayName+" 嘅 CCNA":"CCNA 學院")+'<span class="long">｜200-301 v2.0 主線・零基礎</span>';
  renderThumb();
 }
 function updatePace(){
@@ -726,7 +746,7 @@ function updatePace(){
  var today=firstUndone();
  try{var _v=examVersion();$("ver11").classList.toggle("on",_v==="v1.1");$("ver20").classList.toggle("on",_v==="v2.0");}catch(e){}
  if(d===null){cd.textContent="📅 未設定考試日期";cd.className="pill";pl.textContent="⚡ 設定考試日期後顯示倒數配速";
-  sub.textContent="今日任務已經啟用，可以即刻開始學。未設定考試日期——喺上面揀返你嘅 CCNA 目標考試日期，系統先會按剩餘日數倒數配速；唔設定都唔會假設日期，照今日任務一步一步嚟。進度自動儲存於此瀏覽器。";return;}
+  sub.textContent="現用 "+examVersion()+(examVersion()==="v2.0"?" 主線（五領域 25/25/20/20/10）":" 參考模式")+"。今日任務已經啟用，可以即刻開始學。未設定考試日期——喺上面揀返你嘅 CCNA 目標考試日期，系統先會按剩餘日數倒數配速；唔設定都唔會假設日期，照今日任務一步一步嚟。進度自動儲存於此瀏覽器。";return;}
  if(d<0){cd.textContent="⏳ 考試日已過 "+(-d)+" 日";cd.className="pill alert";}
  else{cd.textContent="⏳ 仲有 "+d+" 日考試"+(d<=7?" 🔴":"");cd.className="pill"+(d<=7?" alert":"");}
  var remain=12-done;
@@ -743,6 +763,13 @@ function updatePace(){
 function renderNav(){
  var today=firstUndone(),h="";
  h+='<button data-nav="home" class="'+(view.name==="home"?"on":"")+'">'+t("home")+"</button>";
+ h+='<button data-nav="zero" class="'+(view.name==="zero"?"on":"")+'">🌱 零基礎起步</button>';
+ h+='<button data-nav="cases" class="'+(view.name==="cases"?"on":"")+'">🧩 Case 訓練庫（20）</button>';
+ h+='<button data-nav="labs" class="'+(view.name==="labs"?"on":"")+'">⌨️ Lab 庫（22）</button>';
+ h+='<button data-nav="practice" class="'+(view.name==="practice"?"on":"")+'">🧠 練習中心（配對/圖解）</button>';
+ h+='<button data-nav="tables" class="'+(view.name==="tables"?"on":"")+'">📊 對照表中心（20）</button>';
+ h+='<button data-nav="voice" class="'+(view.name==="voice"?"on":"")+'">🔊 語音溫習</button>';
+ h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -801,7 +828,7 @@ function renderNav(){
  $("installbtn").onclick=installGuide;
 }
 function go(name,mod,tab){
- view.name=name;if(mod)view.mod=mod;if(tab)view.tab=tab;
+ view.name=name;if(name==="cases")view.caseId=null;if(name==="labs"&&typeof labState!=="undefined")labState.open=null;if(mod)view.mod=mod;if(tab)view.tab=tab;
  $("side").classList.remove("open");renderNav();render();
  window.scrollTo({top:0});$("main").focus({preventScroll:true});
 }
@@ -822,10 +849,15 @@ function renderHome(){
  var d=daysLeft(),today=firstUndone(),due=dueList(),sprint=d!==null&&d<=7&&d>=0;
  var weak=weakModules();
  var greet=S.prefs.displayName?('<p style="font-size:1.1rem;font-weight:800">'+esc(S.prefs.avatar||"🎓")+' '+esc(S.prefs.displayName)+'，今日一步一步嚟。</p>'):"";
- var h='<div class="card hero">'+greet+'<h2>🎓 Cisco CCNA (200-301 v1.1) 零基礎系統備考・一步步建立考試信心</h2>'+
- '<p>12 大模塊覆蓋 100% 考綱，重砲傾斜佔分 65% 嘅三大領域：Network Fundamentals 20%、Network Access 20%、IP Connectivity 25%。每模塊 5 個互動分頁：理論圖解、影片導航、零跳步 Lab、香港案例、實戰題庫。</p>'+
+ var isV2=examVersion()==="v2.0";
+ var h='<div class="card hero">'+greet+'<h2>🎓 Cisco CCNA (200-301 '+(isV2?"v2.0 主線":"v1.1 參考")+') 零基礎系統備考・一步步建立考試信心</h2>'+
+ (isV2?'<p>預計考新課程：五大領域 <b>25/25/20/20/10</b>——Network Infrastructure and Connectivity 25%、Switching and Network Access 25%、IP Routing 20%、Network Services and Security 20%、AI and Network Operations and Management 10%。v2.0 首考 2027-02-03。QoS/NTP/REST/JSON/SDN/Terraform 降選修參考。</p>'
+      :'<p>你手動揀咗 v1.1 參考模式（已記住）。撳頂部 v2.0 隨時返新課程主線，內容兩版保留。</p>')+
+ '<p>零基礎由地圖開始：先「零基礎起步」，再今日任務、Case 訓練、12 模塊。唔假設你識任何嘢。</p>'+
  (today?'<button class="btn" style="background:#f2b705;color:#14202b" onclick="go(\'mod\','+today.id+',1)">🎯 今日攻克 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
- '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 先學三刀流答題心法</button></div>';
+ '<button class="btn" onclick="go(\'zero\')">🌱 零基礎起步</button>'+
+ '<button class="btn" onclick="openCase(nextCase().id)">🧩 今日 Case</button>'+
+ '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流答題心法</button></div>';
  h+=homeCardsHTML();
  h+='<div class="card">'+readinessHTML()+'</div>';
  if(d!==null&&d<=14&&d>=0)h+=battle14HTML();
@@ -836,8 +868,8 @@ function renderHome(){
   '<button class="btn" onclick="view.mock=1;go(\'mock\')">🏆 模擬考</button>'+
   '<button class="btn ghost" onclick="go(\'tool2\')">🔢 速查神表</button></div>';
  }
- h+='<div class="card"><h2>📅 今日間隔重溫到期清單（1 / 3 / 7 日）</h2>';
- if(!due.length)h+='<p class="mut">今日無到期項目。做錯嘅題同標記「不熟」嘅翻卡會自動排入 1 日後重溫，答啱再延至 3 日、7 日。</p>';
+ h+='<div class="card"><h2>📅 今日間隔重溫到期清單（1 / 3 / 7 / 14 / 30 日）</h2>';
+ if(!due.length)h+='<p class="mut">今日無到期項目。做錯嘅題同標記「不熟」嘅翻卡會自動排入 1 日後重溫，答啱再延至 3、7、14、30 日，之後畢業。</p>';
  else{h+="<p>今日有 <b>"+due.length+"</b> 項到期：</p><ul>"+due.slice(0,20).map(function(x){
    return "<li>"+esc(srsLabel(x.key))+"（第 "+(x.stage+1)+" 段重溫）</li>"}).join("")+"</ul>"+
   '<button class="btn" onclick="go(\'wrong\')">去錯題本重練</button><button class="btn ghost" onclick="go(\'flash\')">去翻卡重溫</button>';}
@@ -853,14 +885,22 @@ function renderHome(){
 }
 function srsLabel(key){
  if(key.indexOf("q:")===0){var p=key.split(":");return "錯題 Mod "+p[1]+" 第 "+(+p[2]+1)+" 題";}
+ if(key.indexOf("case:")===0)return "Case "+key.slice(5);
+ if(key.indexOf("table:")===0)return "對照表 "+key.slice(6);
+ if(key.indexOf("lab:")===0)return "Lab "+key.slice(4);
+ if(key.indexOf("match:")===0)return "配對 "+key.slice(6);
+ if(key.indexOf("diagram:")===0)return "圖解 "+key.slice(8);
  if(key.indexOf("c:")===0)return "翻卡："+key.slice(2);
  return key;
 }
 function scheduleSRS(key,correct){
+ var days=[1,3,7,14,30];
  var cur=S.srs[key]||{stage:0,due:0};
- if(correct){cur.stage=Math.min(cur.stage+1,2);var days=[1,3,7][cur.stage];cur.due=Date.now()+days*86400000;
-  if(cur.stage>=2&&correct&&S.srs[key]&&S.srs[key].stage>=2){delete S.srs[key];save();return;}}
- else{cur.stage=0;cur.due=Date.now()+1*86400000;}
+ if(correct){
+  if(S.srs[key]&&cur.stage>=days.length-1){delete S.srs[key];save();return;}
+  cur.stage=S.srs[key]?Math.min(cur.stage+1,days.length-1):0;
+  cur.due=Date.now()+days[cur.stage]*86400000;
+ }else{cur.stage=0;cur.due=Date.now()+1*86400000;}
  S.srs[key]=cur;save();
 }
 function weakModules(){
@@ -891,25 +931,37 @@ function localAnalysisHTML(){
 /* ============ 信心系統：準備度 / 掌握門檻 / 證據牆 ============ */
 if(!S.labBlind)S.labBlind={}; if(!S.mockHistory)S.mockHistory=[]; if(!S.studyDays)S.studyDays=[]; if(!S.wrongFixed)S.wrongFixed=0;
 function markStudy(){var d=new Date().toISOString().slice(0,10);if(S.studyDays.indexOf(d)<0){S.studyDays.push(d);save();}}
-function streak(){var days=S.studyDays,n=0,d=new Date();
+function streak(){
+ var days=S.studyDays.slice().sort();if(!days.length)return 0;
+ var n=0,d=new Date(),restUsed=false;
  if(days.indexOf(d.toISOString().slice(0,10))<0)d.setDate(d.getDate()-1);
- while(days.indexOf(d.toISOString().slice(0,10))>=0){n++;d.setDate(d.getDate()-1);}
- return n;}
+ while(true){
+  var s=d.toISOString().slice(0,10);
+  if(days.indexOf(s)>=0){n++;d.setDate(d.getDate()-1);}
+  else if(!restUsed&&n>0){restUsed=true;d.setDate(d.getDate()-1);} /* 休息日保護：唔斷鏈羞辱 */
+  else break;
+ }
+ return n;
+}
 function quizStats(){var ids=Object.keys(S.answered);if(!ids.length)return{n:0,rate:null};
  var ok=ids.filter(function(q){return S.answered[q].correct}).length;return{n:ids.length,rate:Math.round(ok/ids.length*100)};}
 function moduleMastered(m){return !!(S.done[m.id]&&(S.quizBest[m.id]||0)>=80&&(S.labBlind[m.id]||0)>=80);}
 function readiness(){
  var parts=[],gaps=[];
- var modScore=doneCount()/12*25;parts.push(["模塊完成",modScore,25]);
+ var modScore=doneCount()/12*20;parts.push(["模塊完成",modScore,20]);
  if(doneCount()<12)gaps.push("完成餘下 "+(12-doneCount())+" 個模塊（今日先攻 Mod "+String(firstUndone().id).padStart(2,"0")+"）");
- var qs=quizStats(),qScore=qs.rate===null?0:qs.rate/100*25;parts.push(["題庫正確率",qScore,25]);
+ var qs=quizStats(),qScore=qs.rate===null?0:qs.rate/100*20;parts.push(["題庫正確率",qScore,20]);
  if(qs.rate===null)gaps.push("做第一個模塊題庫，攞到真實正確率");
  else if(qs.rate<80)gaps.push("題庫正確率 "+qs.rate+"% → 目標 80%：先重練錯題本 "+S.wrong.length+" 題");
  var mocks=Object.keys(S.mockScores).map(function(k){return S.mockScores[k]});
  var mockScore=mocks.length?(mocks.reduce(function(a,b){return a+b},0)/mocks.length)/100*25:0;
  parts.push(["模擬考成績",mockScore,25]);
- if(!mocks.length)gaps.push("做一套 30 題計時模擬考，體驗考場節奏");
+ if(!mocks.length)gaps.push("做一套 30 項模擬考（含 case/Lab/拖放），體驗考場節奏");
  else if(Math.max.apply(null,mocks)<85)gaps.push("模擬考最佳 "+Math.max.apply(null,mocks)+"% → 目標 85%：跟診斷補弱點模塊");
+ var cs=(typeof caseStats==="function")?caseStats():{done:0,total:20,avg:0};
+ var caseScore=cs.done?Math.min(10,cs.done/cs.total*5+cs.avg/100*5):0;parts.push(["Case 處理（v2.0）",caseScore,10]);
+ if(!cs.done)gaps.push("做第一個引導版 case，練排錯流程反射");
+ else if(cs.done<10)gaps.push("Case 已試 "+cs.done+"/20，今日做一個弱點/不熟 case");
  var wrongScore=S.wrong.length===0?(qs.n?10:0):Math.max(0,10-S.wrong.length);
  parts.push(["錯題清零",wrongScore,10]);
  if(S.wrong.length>3)gaps.push("錯題本仲有 "+S.wrong.length+" 題未清——每日清 5 題好過一次過捱");
@@ -936,6 +988,7 @@ function readinessHTML(){
   '<div class="mini"><b>🏅 已掌握模塊</b>'+mastered+' / 12（題庫 ≥80%＋Lab 盲打 ≥80%）</div>'+
   '<div class="mini"><b>🔥 連續學習</b>'+streak()+' 日</div>'+
   '<div class="mini"><b>📕 錯題由錯變啱</b>'+S.wrongFixed+' 題</div>'+
+  '<div class="mini"><b>🧩 Case 證據</b>'+((typeof caseStats==="function")?("已試 "+caseStats().done+" / "+caseStats().total+"，平均最佳 "+caseStats().avg+"%"):"未開始")+'</div>'+
   '<div class="mini"><b>📝 模擬考紀錄</b>'+(S.mockHistory.length?S.mockHistory.map(function(m){return "卷"+m.set+"："+m.score+"%"}).join(" → "):"未做過——做完第一套就有曲線睇")+"</div></div>";
  return h;
 }
@@ -1160,10 +1213,11 @@ function questionHTML(q,idx,prefix,closed){
   h+='<label><input type="'+(multi?"checkbox":"radio")+'" name="'+prefix+"q"+idx+'" value="'+oi+'"><span>'+String.fromCharCode(65+oi)+". "+highlightEyes(o)+"</span></label>";});
  h+='<p class="small">信心度：<select data-conf="'+idx+'" aria-label="信心度"><option value="">未標記</option>'+
   '<option value="sure">肯定</option><option value="unsure">唔肯定</option><option value="guess">估</option></select> '+
-  '<button class="btn ghost" data-hint="'+idx+'">🛡️ 三刀流題眼提示</button> '+
+  '<button class="btn ghost" data-hint="'+idx+'">🛡️ 引導提示（逐級）</button> '+
+  '<button class="btn ghost" data-translate="'+idx+'">🇭🇰 中文翻譯</button> '+
   '<button class="btn ghost" data-wordsbtn="'+idx+'">🔤 生字</button></p>'+
   '<div data-wordpanel="'+idx+'" hidden></div>'+
-  '<p class="small mut" data-hintbox="'+idx+'" hidden></p>'+
+  '<p class="small mut" data-hintbox="'+idx+'" hidden></p><p class="small mut" data-transbox="'+idx+'" hidden></p>'+
   '<label class="small">計算草稿：<input type="text" placeholder="子網/成本草稿寫呢度" style="width:min(300px,80%)"></label></div>';
  return h;
 }
@@ -1176,7 +1230,18 @@ function bindQuestionTools(questions,prefix){
    else panel.hidden=true;};});
  Array.prototype.forEach.call(document.querySelectorAll("[data-hint]"),function(b){
   b.onclick=function(){var i=+b.getAttribute("data-hint"),box=document.querySelector('[data-hintbox="'+i+'"]');
-   box.hidden=false;box.innerHTML="🛡️ 第一刀睇最後一句問咩；第二刀圈題眼：<b>"+esc(questions[i][5])+"</b>；第三刀逐個選項判真假。";};});
+   var lv=+(box.getAttribute("data-lv")||0)+1;box.setAttribute("data-lv",lv);box.hidden=false;
+   if(!S.hintUsed)S.hintUsed={};S.hintUsed[questions[i][5]]=(S.hintUsed[questions[i][5]]||0)+1;
+   scheduleSRS("c:"+questions[i][5],false);save();
+   var levels=[
+    "🛡️ 第1級方向：先讀最後一句問咩，圈出題眼，唔好急住揀。",
+    "🛡️ 第2級關鍵詞：題眼係「"+esc(questions[i][5])+"」，唔符合呢個方向嘅選項先劃走。",
+    "🛡️ 第3級半答案：諗下機制——"+esc(questions[i][4].slice(0,40))+"…",
+    "🛡️ 第4級完整詳解："+esc(questions[i][4])+"（用提示唔羞辱，呢題已排重溫）"];
+   box.innerHTML=levels[Math.min(lv,4)-1]+(lv<4?"<br>再撳一次開下一級。熟練後自動建議減提示。":"");};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-translate]"),function(b){
+  b.onclick=function(){var i=+b.getAttribute("data-translate"),box=document.querySelector('[data-transbox="'+i+'"]');
+   box.hidden=false;box.innerHTML="🇭🇰 中文翻譯："+esc(questions[i][1])+"<br>題眼：<b>"+esc(questions[i][5])+"</b>";};});
 }
 function collectAnswers(questions,prefix){
  return questions.map(function(q,i){
@@ -1208,6 +1273,7 @@ function recordAnswer(modId,qIdx,ans){
  if(!ans.correct&&!inWrong)S.wrong.push({mod:modId,q:qIdx,stage:0,added:Date.now()});
  if(ans.correct&&inWrong){/* 保留錯題本俾三段式重練完成先移除 */}
  scheduleSRS("q:"+modId+":"+qIdx,ans.correct);
+ if(typeof trackMemory==="function")trackMemory("q:"+modId+":"+qIdx,ans.correct);
  save();
 }
 function tabQuiz(m){
@@ -1254,80 +1320,6 @@ function tabQuiz(m){
 }
 
 
-/* ============ 模擬考場 ============ */
-function mockWeights(){
- return examVersion()==="v2.0"
-  ?{1:8,2:4,3:8,4:9,5:9,6:8,7:8,8:8,9:12,10:8,11:8,12:10}
-  :{1:6,2:3,3:7,4:7,5:7,6:6,7:7,8:10,9:15,10:10,11:12,12:10};
-}
-function mockQuestions(set){
- var weights=mockWeights(),alloc={},remainders=[],assigned=0;
- MODS.forEach(function(m){
-  var exact=weights[m.id]*30/100,base=Math.floor(exact);
-  alloc[m.id]=base;assigned+=base;
-  remainders.push({id:m.id,r:exact-base});});
- remainders.sort(function(a,b){return b.r-a.r});
- for(var i=0;assigned<30;i=(i+1)%remainders.length){alloc[remainders[i].id]++;assigned++;}
- var out=[];
- MODS.forEach(function(m){
-  for(var j=0;j<alloc[m.id];j++){
-   var qi=((set-1)*3+j*7)%m.quiz.length;
-   out.push({mod:m.id,qi:qi,q:m.quiz[qi]});}});
- return out;
-}
-function mockDistText(){
- var counts={};mockQuestions(1).forEach(function(x){counts[x.mod]=(counts[x.mod]||0)+1});
- return MODS.map(function(m){return "Mod "+String(m.id).padStart(2,"0")+" ×"+(counts[m.id]||0)}).join("、");
-}
-var mockTimer=null;
-function renderMock(){
- var set=view.mock||1,items=mockQuestions(set),qs=items.map(function(x){return x.q});
- var best=S.mockScores[set];
- $("main").innerHTML='<div class="card"><h2>🏆 全真模擬試卷 '+set+'（30 題）</h2>'+
- '<p>按 <b>'+examVersion()+'</b> 領域權重組卷（'+mockDistText()+'）。模擬 Pearson VUE 節奏：全英文題幹、45 分鐘倒數（平均每題 1.5 分鐘）、<b>單題卡超過 60 秒會提醒你先跳過</b>。考場實際規則（可否回頭、題型分佈）以 Pearson VUE / Cisco 官方公布為準，呢度係節奏預演。'+
- (best?' 你呢套最佳成績：<b>'+best+'%</b>。':"")+'</p>'+
- '<p class="timer" id="mocktimer">45:00</p><p id="mockwarn" class="mut"></p>'+
- '<button class="btn" id="mockstart">▶️ 開始計時作答</button><div id="mockbody"></div></div>';
- $("mockstart").onclick=function(){
-  this.disabled=true;var left=45*60,qStart=Date.now(),warned={};
-  $("mockbody").innerHTML=items.map(function(x,i){return questionHTML(x.q,i,"k",true)}).join("")+
-   '<button class="btn bad" id="mocksubmit">交卷</button><div id="mockresult"></div>';
-  bindQuestionTools(qs,"k");
-  Array.prototype.forEach.call(document.querySelectorAll('#mockbody input[type=radio],#mockbody input[type=checkbox]'),function(inp){
-   inp.addEventListener("change",function(){qStart=Date.now();});});
-  clearInterval(mockTimer);
-  mockTimer=setInterval(function(){
-   left--;var mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
-   var el=$("mocktimer");if(!el){clearInterval(mockTimer);return;}
-   el.textContent=mm+":"+ss;el.className="timer"+(left<300?" hot":"");
-   if(Date.now()-qStart>60000)$("mockwarn").textContent="⏰ 呢題卡咗超過 60 秒——考場策略：標記信心度做「估」，揀最似嗰個，跳去下一題，唔好俾一題食晒時間。";
-   else $("mockwarn").textContent="";
-   if(left<=0){clearInterval(mockTimer);submitMock();}
-  },1000);
-  function submitMock(){
-   clearInterval(mockTimer);
-   var ans=collectAnswers(qs,"k"),ok=0,byDom={};
-   ans.forEach(function(a,i){if(a.correct)ok++;recordAnswer(items[i].mod,items[i].qi,a);
-    if(!a.correct)scheduleRetest(items[i].mod,items[i].qi);
-    var dom=modById(items[i].mod).dom;if(!byDom[dom])byDom[dom]={n:0,ok:0};byDom[dom].n++;if(a.correct)byDom[dom].ok++;
-    var box=$("kq"+i);box.classList.add(a.correct?"right":"wrong");
-    box.insertAdjacentHTML("beforeend",explainHTML(qs[i],a)+(a.correct?"":causePickerHTML(items[i].mod,items[i].qi)));});
-   bindCausePickers($("mockbody"));
-   var pct=Math.round(ok/30*100);
-   if(pct>(S.mockScores[set]||0))S.mockScores[set]=pct;
-   S.mockHistory.push({set:set,score:pct,ts:Date.now()});save();markStudy();renderNav();updatePace();
-   var weak=Object.keys(byDom).sort(function(a,b){return byDom[a].ok/byDom[a].n-byDom[b].ok/byDom[b].n});
-   $("mockresult").innerHTML='<div class="card"><h3>成績：'+ok+' / 30（'+pct+'%）</h3>'+
-    '<div class="tblwrap"><table><tr><th>考綱領域</th><th>得分率</th></tr>'+
-    Object.keys(byDom).map(function(d){return "<tr><td>"+esc(d)+"</td><td>"+Math.round(byDom[d].ok/byDom[d].n*100)+"%（"+byDom[d].ok+"/"+byDom[d].n+"）</td></tr>"}).join("")+"</table></div>"+
-    "<p>"+(pct>=85?"🏅 呢個分數好扎實。保持節奏，考前一晚早啲瞓。":pct>=65?"接近就緒——跟下面弱點傳送門補一補，下一套會更好。":"呢套係診斷，唔係判決。錯題已入錯題本，逐個領域補返就係進步嘅證據。")+"</p>"+
-    "<h3>弱點模塊傳送門</h3>"+MODS.filter(function(m){return weak.slice(0,2).indexOf(m.dom)>=0}).map(function(m){
-     return '<button class="btn ghost" onclick="go(\'mod\','+m.id+',5)">Mod '+String(m.id).padStart(2,"0")+" "+esc(m.t)+"</button>"}).join("")+"</div>";
-   $("mockresult").scrollIntoView({behavior:"smooth"});
-  }
-  $("mocksubmit").onclick=submitMock;
- };
-}
 /* ============ 翻卡 + 錯題本 ============ */
 function allCards(){
  var cards=[];
@@ -1341,6 +1333,10 @@ function allCards(){
 var fcState={filter:0,idx:0,flipped:false};
 function renderFlash(){
  var cards=allCards().filter(function(c){return !fcState.filter||c.mod===fcState.filter});
+ cards=cards.slice().sort(function(a,b){
+  var pa=S.cards["c:"+a.front]==="unknown"?0:(S.cards["c:"+a.front]?2:1);
+  var pb=S.cards["c:"+b.front]==="unknown"?0:(S.cards["c:"+b.front]?2:1);
+  return pa-pb;});
  if(fcState.idx>=cards.length)fcState.idx=0;
  var c=cards[fcState.idx],key=c?("c:"+c.front):"";
  $("main").innerHTML='<div class="card"><h2>🎧 3D 翻卡器</h2>'+
@@ -1426,23 +1422,36 @@ function paceAdvice(){
 }
 function depthLabel(m){
  var d=daysLeft();if(d===null)return "";
- var big=["1.0 Network Fundamentals","2.0 Network Access","3.0 IP Connectivity"].some(function(x){return m.dom.indexOf(x.split(" ")[0])===0});
+ var big=examVersion()==="v2.0"?[1,3,4,5,6,7].indexOf(m.id)>=0:["1.0 Network Fundamentals","2.0 Network Access","3.0 IP Connectivity"].some(function(x){return m.dom.indexOf(x.split(" ")[0])===0});
  if(d<=14&&!big)return '<span class="tag">精簡版必修｜深入內容可選</span>';
  if(d>45)return '<span class="tag">時間充裕：加深 Lab＋第二輪模擬</span>';
  return big?'<span class="tag red">重砲領域必修深入</span>':"";
 }
 function dailyTasks(){
  var today=firstUndone(),due=dueList().length,mins=S.plan.minutes||60,tasks=[];
- if(today&&today.id>1)tasks.push({id:"review",txt:"先重溫上一模塊 Mod "+String(today.id-1).padStart(2,"0")+" 重點 30 分鐘＋5 題快測",go:"go('mod',"+(today.id-1)+",5)"});
- if(today)tasks.push({id:"main",txt:"今日主攻 Mod "+String(today.id).padStart(2,"0")+"「"+today.t+"」：Tab 1 理論 → Tab 3 Lab 跟打 → Tab 5 題庫",go:"go('mod',"+today.id+",1)"});
- if(due)tasks.push({id:"due",txt:"清到期重溫 "+due+" 項（錯題/翻卡 1·3·7 日）",go:"go('wrong')"});
- if(S.wrong.length)tasks.push({id:"wrong",txt:"錯題本重練 5 題（現有 "+S.wrong.length+" 題）",go:"go('wrong')"});
+ var light=!!S.lightMode;
+ if(typeof zeroDoneCount==="function"&&zeroDoneCount()<ZERO_STAGES.length)
+  tasks.push({id:"zero",txt:"🌱 零基礎起步：完成下一站（"+zeroDoneCount()+"/"+ZERO_STAGES.length+"），先地圖後模塊",go:"go('zero')"});
+ if(due)tasks.push({id:"due",txt:"🔁 到期重溫 "+Math.min(due,8)+" 項（1/3/7/14/30 日，不熟優先，唔好一次塞晒）",go:"go('practice')"});
+ if(today&&today.id>1&&!light)tasks.push({id:"review",txt:"先重溫上一模塊 Mod "+String(today.id-1).padStart(2,"0")+" 重點＋5 題快測（由零一步步，唔跳級）",go:"go('mod',"+(today.id-1)+",5)"});
+ if(today)tasks.push({id:"main",txt:"今日主攻 Mod "+String(today.id).padStart(2,"0")+"「"+today.t+"」：理論 → Lab 跟打 → 題庫（掌握門檻未達唔跳級）",go:"go('mod',"+today.id+",1)"});
+ if(typeof nextCase==="function"){var nc=nextCase();
+  tasks.push({id:"case",txt:"🧩 Case 處理訓練："+nc.t+"（"+nc.dom+".0 領域，先引導版）",go:"openCase('"+nc.id+"','guided',false)"});}
+ if(examVersion()==="v2.0"&&typeof V2_TOPICS!=="undefined"){
+  var vt=V2_TOPICS.filter(function(v){return v.id!=="removed"});
+  var pick=vt[Math.floor(Date.now()/86400000)%vt.length];
+  tasks.push({id:"v2topic",txt:"🚀 v2.0 新增考點優先："+pick.t+"（"+pick.dom+"）",go:"go('v2')"});}
+ if(S.wrong.length&&!light)tasks.push({id:"wrong",txt:"錯題本三段重生 5 題（現有 "+S.wrong.length+" 題）＋錯題日記",go:"go('wrong')"});
  if(typeof nextVideos==="function"){var vq=nextVideos(Math.max(mins/2,30));
   if(vq.length)tasks.push({id:"video",txt:"今日排片："+vq.map(function(v){return v.title+"（約"+v.mins+"分鐘）"}).join("；"),go:"go('videos')"});}
- tasks.push({id:"subnet",txt:"子網速算 10 題計時（目標平均 30 秒內）",go:"go('subnet')"});
- tasks.push({id:"flash",txt:"翻卡 15 張，標記不熟/已掌握",go:"go('flash')"});
- if(mins>=120)tasks.push({id:"mock",txt:"加操：半套至一套模擬考或弱點模塊專項題庫",go:"view.mock=1;go('mock')"});
- if(mins<=30)tasks=tasks.slice(0,3);
+ if(typeof ARTICLES!=="undefined"){var art=ARTICLES.filter(function(a){return !(S.resDone&&S.resDone[a.id])})[0];
+  if(art)tasks.push({id:"article",txt:"📰 今日文章/資源："+art.t+"（約"+art.mins+"分鐘，"+art.cost+"）",go:"go('videos')"});}
+ tasks.push({id:"practice",txt:"🧠 5 分鐘碎片練習：配對/圖解/主動回憶一輪（單手易撳）",go:"go('practice')"});
+ if(!light)tasks.push({id:"flash",txt:"翻卡 15 張（不熟優先），標記不熟/已掌握",go:"go('flash')"});
+ if(mins>=120&&!light)tasks.push({id:"mock",txt:"加操：模擬考（練習模式逐項即評，或者考試模式交卷先評）",go:"view.mock=1;go('mock')"});
+ if(light)tasks=tasks.slice(0,3);
+ else if(mins<=30)tasks=tasks.slice(0,3);
+ else tasks=tasks.slice(0,6);
  return tasks;
 }
 function dailyCardHTML(){
@@ -1458,12 +1467,14 @@ function dailyCardHTML(){
    '</span><button class="btn ghost" onclick="'+t.go+'">去做</button></label>'}).join("");
  if(adv&&adv.tight){
   h+='<div class="explain"><b>📅 誠實配速建議：</b>仲有 '+adv.remain+' 個模塊未完成、距離考試 '+adv.d+' 日，按每模塊約 2.5 日＋7 日衝刺計，建議總溫習日數約 <b>'+adv.needDays+' 日</b>，即目標考試日約 <b>'+adv.sugDate+'</b> 前後會從容啲。延後唔係退步，係俾自己真信心；最終日期由你決定，唔保證任何結果。'+
-  '<br>追趕方案（唔延後就咁做）：每日加 30 分鐘、重砲三大領域優先、低佔分模塊用精簡版、錯題每日清 5 題。</div>';
+  '<br>追趕方案（唔延後就咁做）：每日加 30 分鐘、重砲領域（v2.0 25/25/20/20/10）優先、低佔分模塊用精簡版、錯題每日清 5 題。</div>';
  }else if(adv){
   h+='<p class="mut">配速健康：剩餘日數足夠完成模塊＋衝刺。時間充裕可以加深 Lab、做第二輪模擬考同弱點專項。</p>';
  }else{
   h+='<div class="explain">📅 <b>未設定考試日期。</b>今日任務照常可用；設定返你嘅 CCNA 目標考試日期之後，呢度會按剩餘日數自動調整深度同配速建議，唔設定就唔會假設日期。<br><button class="btn" id="setexamdatebtn">📅 設定考試日期</button></div>';
  }
+ h+='<p><label class="checkline"><input type="checkbox" id="lightmode" '+(S.lightMode?"checked":"")+'> 🌿 輕量模式（疲倦/緊張時：今日只做 3 項，唔計時唔加碼）</label> '+
+ '<span class="small mut">記憶負荷管理：每日只突出少量重點，到期同不熟優先；休息日唔斷鏈羞辱，進度只升不跌。</span></p>';
  h+='<button class="btn ghost" id="notifybtn">🔔 開啟每日溫習通知（自願）</button> <span class="small mut">通知視裝置/瀏覽器支援，唔開都唔影響學習。</span></div>';
  return h;
 }
@@ -1476,6 +1487,7 @@ function bindDaily(){
   cb.onchange=function(){var d=new Date().toISOString().slice(0,10);
    if(!S.dailyDone[d])S.dailyDone[d]={};S.dailyDone[d][cb.getAttribute("data-daily")]=cb.checked;
    save();markStudy();if(cb.checked)toast("✅ 今日任務完成一項——證據牆加一");render();};});
+ var lm=$("lightmode");if(lm)lm.onchange=function(){S.lightMode=this.checked;save();render();toast(this.checked?"🌿 輕量模式開：今日 3 項就夠":"輕量模式關");};
  var nb=$("notifybtn");
  if(nb)nb.onclick=function(){
   if(!("Notification" in window)){toast("此瀏覽器唔支援通知");return;}
@@ -1516,7 +1528,7 @@ function studySummary(){
 function renderAI(){
  var slots=aiSlots();
  var h='<div class="card"><h2>🤖 AI 學習分析（可選增強，最多 5 個槽位）</h2>'+
- '<p>無 AI 都唔怕：下面本機規則分析照常可用。配咗 AI 先有個人化計劃、錯題講解、弱點出題同 Lab 指令檢查。AI 回答只作學習輔助，考試內容以 Cisco 官方考綱為準，唔會捏造官方題目。</p>'+
+ '<p>無 AI 都唔怕：下面本機規則分析照常可用。配咗 AI 先有個人化計劃、錯題講解、弱點出題同 Lab 指令檢查。AI 答案要核對 Cisco 官方考綱，唔保證正確；只作學習輔助，考試內容以 Cisco 官方考綱為準，唔會捏造官方題目。</p>'+
  '<h3>📊 本機規則分析（免費、唔上傳）</h3>'+localAnalysisHTML()+
  '<h3>🎭 AI 教練角色分工（每個功能旁邊有一鍵入口）</h3><div class="grid">'+
  Object.keys(AI_ROLES).map(function(r){return '<div class="mini"><b>'+AI_ROLES[r].name+"</b>"+
@@ -2207,7 +2219,7 @@ var examSim=null,examTimer=null;
 function renderExamSim(){
  clearInterval(examTimer);
  $("main").innerHTML='<div class="card"><h2>🏛️ 真實考場介面仿真（Pearson VUE 節奏預演）</h2>'+
- '<p>按官方公開資料仿真（核實日期：2026-12-19）：CCNA 200-301 考試 <b>120 分鐘</b>，Cisco <b>無公布確實題數同合格分</b>（考生普遍報告約 100 題上下），題型包括單選、多選、<b>拖放配對</b>同<b>Lab 模擬題</b>。呢度用 20 題 / 24 分鐘等比例預演：<b>撳 Next 之後唔可以回頭改</b>、無標記回顧、時間到自動交卷——練嘅係「落決定唔回頭」嘅考場紀律。實際介面同規則以考試當日 Pearson VUE / Cisco 官方為準。</p>'+
+ '<p>按官方公開資料仿真（核實日期：2026-12-19）：CCNA 200-301 考試 <b>120 分鐘</b>，Cisco <b>無公布確實題數同合格分</b>（題數不公開，唔好估），題型可包括 multiple choice、drag-and-drop、lablets/performance-based（官方列明可包括，數量不公開）。呢度用 20 題 / 24 分鐘等比例預演：<b>撳 Next 之後唔可以回頭改</b>、無標記回顧、時間到自動交卷——練嘅係「落決定唔回頭」嘅考場紀律。實際介面同規則以考試當日 Pearson VUE / Cisco 官方為準。</p>'+
  (S.examSimBest?'<p>你最佳仿真成績：<b>'+S.examSimBest+'%</b></p>':"")+
  '<div class="grid"><div class="mini"><b>⏱️ 時間壓力</b>頂部倒數；剩一半時間、剩 5 分鐘、剩 1 分鐘會提示節奏。</div>'+
  '<div class="mini"><b>🚫 唔可回頭</b>每題撳 Next 即鎖定，同真考場一樣要即場落決定。</div>'+
@@ -2562,7 +2574,8 @@ function qrPayload(){
  var data={v:1,examDate:S.examDate,activated:S.activated,done:S.done,watched:S.watched,
   mockScores:S.mockScores,quizBest:S.quizBest,wrong:S.wrong,answered:S.answered,
   errCause:S.errCause,myWords:S.myWords,ptDone:S.ptDone,cards:S.cards,srs:S.srs,
-  labBlind:S.labBlind,examSimBest:S.examSimBest,simBest:S.simBest,faultBest:S.faultBest};
+  labBlind:S.labBlind,examSimBest:S.examSimBest,simBest:S.simBest,faultBest:S.faultBest,
+  examVersionPref:S.examVersionPref,examVersionManual:S.examVersionManual,caseBest:S.caseBest,zeroDone:S.zeroDone,memTrack:S.memTrack};
  var json=JSON.stringify(data);
  var b64=btoa(unescape(encodeURIComponent(json)));
  return {code:"CCNA1:"+b64,bytes:json.length,data:data};
@@ -2616,7 +2629,7 @@ function renderQR(){
    '<button class="btn bad" id="qrapply">確認套用（覆蓋本機進度）</button></div>';
   $("qrapply").onclick=function(){
    for(var k in data){if(k!=="v"&&S[k]!==undefined)S[k]=data[k];}
-   initExtras();save();Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"),function(b){
+   initExtras();initExtras3();save();Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"),function(b){
  b.onclick=function(){var n=b.getAttribute("data-thumb");
   if(n==="mock"){view.mock=1;}
   go(n);
@@ -2675,6 +2688,9 @@ var AI_ROLES={
  lab:{name:"🔍 Lab 檢查員",sys:"你係 Cisco Lab 檢查員。睇 show 輸出同配置指令，逐項指出達標/未達標同修正指令。"},
  quizmaker:{name:"✍️ 出題員",sys:"你係 CCNA 出題員。按弱點生成原創練習題，英文題幹＋中文詳解＋答案。必須標明係 AI 生成原創題，唔係官方題目，答案要自行核對。"},
  feynman:{name:"🎙️ 費曼評審",sys:"你係費曼講解評審。評口頭講解邊啲關鍵點講漏、邊度講錯，俾補講建議，語氣鼓勵。"},
+ casecoach:{name:"🧩 Case 教練",sys:"你係 CCNA Case 教練。用繁體中文逐步引導排錯：先問症狀同證據，俾提示唔直接俾答案，學生卡住先逐級加提示。"},
+ memory:{name:"🧠 記憶教練",sys:"你係記憶教練。用口訣、首字母、圖像聯想同香港生活故事幫零基礎學生記 CCNA 考點，排間隔重溫，語氣鼓勵唔羞辱。"},
+ voicecoach:{name:"🔊 語音陪練",sys:"你係語音陪練。用短句繁體中文逐題追問，俾學生講出答案，答錯俾提示試多一次。"},
  planner:{name:"🗓️ 溫習計劃師",sys:"你係溫習計劃師。按考試倒數同學習進度調整每日任務，誠實配速，唔保證合格，唔好俾假信心。"}};
 var AI_CTX=[];
 function aiBtn(role,label,context){
@@ -2794,6 +2810,7 @@ function buildWeakQuiz(){
  var levelByCause={concept:"b",english:"e",calc:"e",cmd:"e"};
  var level=levelByCause[topCause]||"e";
  var pool=[];
+ if(examVersion()==="v2.0"){V2_QUIZ.slice(0,4).forEach(function(q,i){pool.push({mod:[10,10,9,9][i],qi:-1,v2:i,q:q});});}
  var mods=weak.length?weak:[5,7,9];
  mods.forEach(function(mid){var m=modById(mid);
   m.quiz.forEach(function(q,i){if(qLevel(m,i)===level||qLevel(m,i)==="t")pool.push({mod:mid,qi:i,q:q});});});
@@ -2811,6 +2828,7 @@ function renderWeakQuiz(){
  $("main").innerHTML='<div class="card"><h2>🎯 弱點即時組卷（15 分鐘專項小測）</h2>'+
  '<p>按你最大錯因（<b>'+causeName+'</b>）同弱點模塊（'+built.mods.map(function(m){return "Mod "+String(m).padStart(2,"0")}).join("、")+'）即時組卷：12 題、15 分鐘，錯題優先、'+levelName(built.level)+'為主。'+
  (weakModules().some(function(w){return w.n>0})?"":"（未有作答數據，先用高頻模塊 05/07/09 示範組卷，操完題庫會自動個人化。）")+'</p>'+
+ '<p>v2.0 新增考點優先入卷；弱點 case：<button class="btn ghost" onclick="openCase(nextCase().id)">🧩 '+esc(nextCase().t)+'</button></p>'+
  '<p class="timer" id="weakquiztimer">15:00</p>'+
  '<button class="btn" id="weakquizstart">▶️ 開始 15 分鐘小測</button> '+
  aiBtn("quizmaker","AI 出題員按弱點加題","按我弱點模塊 "+built.mods.join(",")+" 同最大錯因 "+causeName+"，出 5 條原創練習題連詳解。")+
@@ -2834,7 +2852,7 @@ function renderWeakQuiz(){
    clearInterval(weakQuizTimer);
    var ans=collectAnswers(qs,"w"),ok=0;
    ans.forEach(function(a,pos){var x=built.items[pos];if(a.correct)ok++;
-    recordAnswer(x.mod,x.qi,a);
+    if(x.qi>=0)recordAnswer(x.mod,x.qi,a);else if(!a.correct&&S.v2Wrong.indexOf(x.v2)<0)S.v2Wrong.push(x.v2);
     var box=$("wq"+pos);if(box){box.classList.add(a.correct?"right":"wrong");
      box.insertAdjacentHTML("beforeend",explainHTML(x.q,a)+(a.correct?"":causePickerHTML(x.mod,x.qi)));}});
    bindCausePickers($("weakquizbody"));bindAIBtns($("weakquizbody"));
@@ -3165,6 +3183,8 @@ function renderEncBackup(){
 
 /* ---- 第二批 10. 更新通知中心 ---- */
 var NOTICES=[
+ {id:"n20261219h",date:"2026-12-19",cat:"平台更新",t:"v1.5.2：v2.0 主線 + Case/Lab/記憶/語音",
+  body:"預設 200-301 v2.0 主線（五領域 25/25/20/20/10），未手動揀 v1.1 自動遷移；新增 Case 庫 20、Lab 庫 22、對照表 20、圖解 12、配對 10 組、零基礎起步、語音溫習、引導答題同即時評分。模擬考每套含 case/Lab/show/拖放。"},
  {id:"n20261219g",date:"2026-12-19",cat:"平台更新",t:"CCNA 即時啟用，今日任務已開始",
   body:"每日任務與配速已經啟用，唔使再撳任何啟動掣。未設定考試日期都照常有今日任務；喺頂部「▸ 配速」設定返目標考試日期，系統會按剩餘日數倒數配速，唔會假設日期。"},
  {id:"n20261219f",date:"2026-12-19",cat:"平台更新",t:"第三批十項 + v2.0 雙軌 + 影片庫 + 預備日數上線",
@@ -3200,25 +3220,35 @@ function initExtras3(){
  if(!S.badges)S.badges={}; if(!S.labBest)S.labBest={}; if(!S.showBest)S.showBest={};
  if(!S.microDone)S.microDone={}; if(!S.videoDone)S.videoDone={}; if(!S.videoNotes)S.videoNotes={};
  if(!S.freshAck)S.freshAck={}; if(!S.v2Wrong)S.v2Wrong=[]; if(S.v2QuizBest===undefined)S.v2QuizBest=0;
- if(!S.examVersionPref)S.examVersionPref="auto"; if(!S.planTier)S.planTier="standard";
+ if(["auto","v1.1","v2.0"].indexOf(S.examVersionPref)<0)S.examVersionPref="auto";
+ /* v1.5.2 遷移：舊版預設 auto（無日期回 v1.1）；未明確手動揀 v1.1 者自動 v2.0 主線。
+    舊 localStorage 若 pref=v1.1/v2.0，代表曾經手動揀（舊預設係 auto），保留並標 manual。 */
+ if(S.examVersionPref==="auto")S.examVersionManual=false;
+ else if(S.examVersionManual===undefined)S.examVersionManual=true;
+ if(!S.planTier)S.planTier="standard";
+ if(!S.caseBest)S.caseBest={}; if(!S.caseAttempts)S.caseAttempts={}; if(!S.caseFav)S.caseFav={};
+ if(!S.caseWeak)S.caseWeak={}; if(!S.caseCause)S.caseCause={}; if(!S.zeroDone)S.zeroDone={};
+ if(!S.memTrack)S.memTrack={}; if(!S.myMnemonics)S.myMnemonics=[]; if(!S.wrongDiary)S.wrongDiary=[];
+ if(!S.resDone)S.resDone={}; if(S.lightMode===undefined)S.lightMode=false;
+ if(!S.mockTiming)S.mockTiming="relaxed"; if(!S.guideLevel)S.guideLevel="full"; if(!S.hintUsed)S.hintUsed={};
 }
 initExtras3();
 var VERIFIED_DATE="2026-12-19";
-function suggestedVersion(){if(!S.examDate)return "v1.1";return S.examDate<="2027-02-02"?"v1.1":"v2.0";}
+function suggestedVersion(){if(!S.examDate)return "v2.0";return S.examDate<="2027-02-02"?"v1.1":"v2.0";}
 function examVersion(){return S.examVersionPref==="auto"?suggestedVersion():S.examVersionPref;}
 function versionSwitchHTML(){
  var sug=suggestedVersion(),cur=examVersion();
  return '<p><label><b>考試版本：</b> <select id="versel" aria-label="考試版本切換">'+
-  '<option value="auto">自動（按考試日期建議）</option><option value="v1.1">v1.1（最後考日 2027-02-02）</option>'+
+  '<option value="auto">自動（預設 v2.0 主線；設定日期後按日期建議）</option><option value="v1.1">v1.1（最後考日 2027-02-02）</option>'+
   '<option value="v2.0">v2.0（首考日 2027-02-03）</option></select></label> '+
-  '<span class="tag">現用：'+cur+'</span><span class="tag">日期建議：'+sug+'</span></p>'+
-  '<p class="small mut">'+(S.examDate?("你嘅目標考試日 "+S.examDate+"，"+(sug==="v1.1"?"喺 2027-02-02 或之前，建議考 v1.1。":"喺 2027-02-03 或之後，將會係 v2.0。")):"未設定考試日期，暫以 v1.1 顯示；設定日期後會自動建議版本。")+
+  '<span class="tag">現用：'+cur+(S.examVersionManual?"（手動選擇，已記住）":"（自動）")+'</span><span class="tag">日期建議：'+sug+'</span></p>'+
+  '<p class="small mut">'+(S.examDate?("你嘅目標考試日 "+S.examDate+"，"+(sug==="v1.1"?"喺 2027-02-02 或之前，建議考 v1.1。":"喺 2027-02-03 或之後，將會係 v2.0。")):"未設定考試日期，預設以 v2.0 主線顯示（預計考新課程）；設定日期後會按日期建議，唔會假設日期。")+
   '手動切換只改溫習重點同模擬考組卷權重，唔會刪走任何一版內容。</p>';
 }
 function bindVersionSwitch(root){
  var sel=(root||document).querySelector("#versel");if(!sel)return;
  sel.value=S.examVersionPref;
- sel.onchange=function(){S.examVersionPref=this.value;save();renderNav();render();
+ sel.onchange=function(){S.examVersionPref=this.value;S.examVersionManual=this.value!=="auto";save();renderNav();render();
   toast("考試版本現用："+examVersion()+"（內容兩版保留）");};
 }
 var POINTS_V11=[
@@ -3738,6 +3768,9 @@ function searchIndex(){
  try{(S.wrong||[]).forEach(function(w){var mm=modById(w.mod),q=mm&&mm.quiz?w&&mm.quiz[w.q]:null;
   if(q)push("錯題",q[0],"Mod "+w.mod+" "+(q[4]||""),["wrong"]);});}catch(e){}
  try{V2_TOPICS.forEach(function(v){push("v2.0考點",v.t,(v.body||"")+" "+(v.cmd||""),["v2"]);});}catch(e){}
+ try{CASES.forEach(function(c){push("Case",c.t,c.org+" "+c.points+" "+c.type,["cases"]);});}catch(e){}
+ try{LABS.forEach(function(l){push("Lab",l.t,l.goal,["labs"]);});}catch(e){}
+ try{TABLES.forEach(function(t){push("對照表",t.t,t.m+" "+t.trap,["tables"]);});}catch(e){}
  try{RESOURCES.forEach(function(r){push("資源",r[0],(r[4]||"")+" "+(r[5]||""),["tool3"]);});}catch(e){}
  try{if(typeof VIDEOS!=="undefined")VIDEOS.forEach(function(v){
   push("影片",v.title+"（"+v.channel+"）",v.topic,["videos"]);});}catch(e){}
@@ -3965,9 +3998,9 @@ function renderMigrate(){
 
 /* ---- v2.0 雙軌預備 ---- */
 function renderV2(){
- var h='<div class="card"><h2>🚀 CCNA v2.0 雙軌預備</h2>'+versionSwitchHTML()+
+ var h='<div class="card"><h2>🚀 CCNA v2.0 主線（v1.1 參考）</h2>'+versionSwitchHTML()+
  '<p><b>v1.1 最後考日 2027-02-02；v2.0 首考日 2027-02-03</b>（Cisco Learning Network，核實 '+VERIFIED_DATE+'）。'+
- '現有 v1.1 內容全部保留，v2.0 新增考點喺下面專章補齊，唔使推倒重來。</p>'+
+ '預設 v2.0 主線；手動切換 v1.1 參考會記住。現有內容保留，v2.0 新增考點專章補齊。</p><p>'+OFFICIAL_FORMAT+'</p>'+
  '<h3>📊 v1.1 → v2.0 考綱對照表</h3><div class="tblwrap"><table><tr><th>v1.1 領域</th><th>權重</th><th>v2.0 領域</th><th>權重</th><th>變化</th></tr>'+
  [["1.0 Network Fundamentals","20%","1.0 Network Infrastructure and Connectivity","25%","加重，排錯導向"],
   ["2.0 Network Access","20%","2.0 Switching and Network Access","25%","加重，CDP/LLDP 文件驗證"],
@@ -3976,12 +4009,13 @@ function renderV2(){
   ["6.0 Automation & Programmability","10%","5.0 AI, Network Operations and Management","10%","Agentic AI、prompt 選擇、Ansible、SNMP、syslog"]]
  .map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td><b>"+r[2]+"</b></td><td>"+r[3]+"</td><td>"+r[4]+"</td></tr>"}).join("")+
  '</table></div>'+
- '<p><b>不再獨立列出：</b>QoS、NTP、REST API、JSON、SDN 架構、Terraform（相關概念仍可能出現，唔好完全唔溫）。</p>'+
+ '<p><b>降選修參考（不再獨立列出）：</b>QoS、NTP、REST API、JSON、SDN 架構、Terraform（相關概念仍可能出現，時間優先俾 v2 新增考點同排錯）。</p>'+
  '<p><a href="https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" target="_blank" rel="noopener">📄 Cisco 官方 v2.0 考綱</a>｜'+
  '<a href="https://learningnetwork.cisco.com/s/ccna-exam-topics" target="_blank" rel="noopener">📄 Cisco 官方 v1.1 考綱</a></p>'+
  '<p><button class="btn" onclick="go(\'audit\')">🔍 考綱覆蓋審計（兩版）</button>'+
  '<button class="btn ghost" onclick="view.mock=1;go(\'mock\')">🏆 按 '+examVersion()+' 權重組卷模擬考</button>'+
- '<button class="btn ghost" onclick="go(\'videos\')">🎬 v2.0 影片</button></p></div>'+
+ '<button class="btn ghost" onclick="go(\'videos\')">🎬 v2.0 影片</button>'+
+ '<button class="btn" onclick="go(\'cases\')">🧩 Case 訓練庫</button></p></div>'+
  '<div class="card"><h2>📚 v2.0 新增/加強考點專章</h2>'+
  V2_TOPICS.map(function(v){
   return '<div class="mini" style="margin:10px 0"><b>'+esc(v.t)+'</b> <span class="tag">'+esc(v.dom)+"</span>"+
@@ -4073,7 +4107,12 @@ function videoStats(){
 function nextVideos(budgetMins){
  var out=[],used=0;
  var pool=VIDEOS.filter(function(v){return !S.videoDone[v.id]})
-  .sort(function(a,b){return (a.must===b.must?a.order-b.order:(a.must==="必睇"?-1:1));});
+  .sort(function(a,b){
+   function score(v){var s=v.must==="必睇"?0:10;
+    if(examVersion()==="v2.0"){if(v.mod===13)s-=20;
+     if(/QoS|NTP|REST|JSON|SDN|Terraform/.test(v.title+" "+v.topic))s+=15;}
+    return s;}
+   return score(a)-score(b)||a.order-b.order;});
  pool.forEach(function(v){
   if(out.length<3&&used+v.mins<=Math.max(budgetMins,45)){out.push(v);used+=v.mins;}});
  if(!out.length&&pool.length)out=[pool[0]];
@@ -4085,7 +4124,7 @@ function renderVideos(){
  var queue=nextVideos((S.plan.minutes||60)/2);
  var list=VIDEOS.filter(function(v){return !videoFilter||v.mod===videoFilter});
  var h='<div class="card"><h2>🎬 影片庫（完整清單）</h2>'+
- '<p>主線 Jeremy\'s IT Lab 免費完整課程（63 日、126 條、約 58 小時，v1.1）逐日對應模塊；'+
+ '<p>主線 Jeremy\'s IT Lab 免費完整課程逐日對應模塊（v2.0 主線排片：v2 專章優先，QoS/NTP/REST/JSON/SDN/Terraform 降選修參考）；'+
  'Practical Networking 子網專項、Keith Barker 第二講解、Cisco U/NetAcad 官方、已購 Udemy 主線、'+
  'v2.0 專章影片全部列齊。連結逐條核實（'+VERIFIED_DATE+'），只用合法免費/已購/官方，付費只列可選唔自動購買。</p>'+
  '<p><span class="tag">總時數約 '+(st.total/60).toFixed(1)+' 小時</span>'+
@@ -4117,7 +4156,7 @@ function renderVideos(){
   var next=list[list.indexOf(v)+1];
   if(!next||next.mod!==curMod)h+="</div>";
  });
- $("main").innerHTML=h;
+ h+=articlesHTML();$("main").innerHTML=h;bindArticles($("main"));
  $("vidfilter").value=videoFilter;
  $("vidfilter").onchange=function(){videoFilter=+this.value;renderVideos();};
  Array.prototype.forEach.call(document.querySelectorAll("[data-viddone]"),function(cb){
@@ -4132,7 +4171,7 @@ function renderVideos(){
 function workload(){
  var st=videoStats();
  var mustVideoH=st.mustTotal/60, doneVideoH=st.mustDone/60;
- var labH=12*0.75, quizH=360*1.5/60, mockH=6*1, reviewH=12;
+ var labH=12*0.75+22*0.4, quizH=360*1.5/60, mockH=6*1, reviewH=12+20*0.4;
  var totalH=mustVideoH+labH+quizH+mockH+reviewH;
  var doneH=doneVideoH+doneCount()*0.75+Object.keys(S.answered).length*1.5/60+
   S.mockHistory.length*1;
@@ -4158,15 +4197,15 @@ function renderPlanner(){
  var exam=S.examDate,dleft=daysLeft();
  var h='<div class="card"><h2>📅 預備日數智能調整</h2>'+versionSwitchHTML()+
  '<p>按總工作量估算：必睇影片約 '+w.mustVideoH.toFixed(0)+' 小時＋Lab '+w.labH.toFixed(0)+
- ' 小時＋題庫 360 題約 '+w.quizH.toFixed(0)+' 小時＋模擬考 '+w.mockH+' 小時＋重溫 '+w.reviewH+
+ ' 小時（含 Lab 庫 22 個）＋題庫 360 題約 '+w.quizH.toFixed(0)+' 小時＋模擬考 '+w.mockH+' 小時＋重溫 '+w.reviewH+
  ' 小時，合共約 <b>'+w.totalH.toFixed(0)+' 小時</b>；你已完成約 '+w.doneH.toFixed(0)+
  ' 小時，仲剩約 <b>'+w.remainH.toFixed(0)+' 小時</b>（估算，實際因人而異）。</p>'+
- '<div class="tblwrap"><table><tr><th>計劃</th><th>每日</th><th>學習日</th><th>輕量日</th><th>Buffer</th><th>總日數</th><th>今日開始完成日</th><th>趕得切 v1.1？</th></tr>'+
+ '<div class="tblwrap"><table><tr><th>計劃</th><th>每日</th><th>學習日</th><th>輕量日</th><th>Buffer</th><th>總日數</th><th>今日開始完成日</th><th>版本提示</th></tr>'+
  tiers.map(function(t){
   var p=tierPlan(t[1]),finish=addDaysStr(today,p.totalDays);
   return "<tr><td><b>"+t[0]+"</b></td><td>"+t[1]+" 分鐘</td><td>"+p.studyDays+"</td><td>"+p.lightDays+
   "</td><td>"+p.bufferDays+"</td><td><b>"+p.totalDays+" 日</b></td><td>"+finish+"</td>"+
-  "<td>"+(finish<="2027-02-02"?"✅ 趕得切（2027-02-02 前）":"⚠️ 趕唔切 v1.1，建議轉 v2.0 或加速")+"</td></tr>"}).join("")+
+  "<td>"+(finish<="2027-02-02"?"完成日喺 v1.1 最後考日之前；預計考新課程就等 v2.0 首考 2027-02-03 後":"✅ v2.0 主線節奏（首考 2027-02-03）")+"</td></tr>"}).join("")+
  '</table></div>'+
  '<p class="small mut">輕量日：每 6 個學習日加 1 日只做翻卡/錯題；Buffer：每 14 日預留 1 日追落後。錯過一日用 buffer 補，唔好雪球式加倍。</p>'+
  '<h3>🎯 按你嘅考試日期倒推</h3>';
@@ -4215,16 +4254,21 @@ function homeBatch3HTML(){
  evaluateBadges();
  var st=videoStats(),f=forecast(),w=workload();
  var earned=Object.keys(S.badges).length;
- return '<div class="card"><h2>🚀 第三批加強 + v2.0 雙軌</h2>'+
+ return '<div class="card"><h2>🚀 v2.0 主線 + Case/Lab/練習/語音</h2>'+
  '<p><span class="tag">考試版本 '+examVersion()+'</span><span class="tag">影片已睇 '+st.pct+'%</span>'+
  '<span class="tag">預測 '+f.lo+"–"+f.hi+'%（估算）</span><span class="tag">徽章 '+earned+"/"+BADGES.length+'</span>'+
  '<span class="tag">剩餘工作量約 '+w.remainH.toFixed(0)+' 小時</span></p>'+
  '<p>考綱審計、Lab 訓練場、show 判讀、依賴地圖、微學習、全平台搜尋、信心預測、新鮮度、徽章、遷移精靈，'+
- '加 v1.1/v2.0 雙軌、完整影片庫、預備日數智能調整——左邊目錄逐項入。</p>'+
+ 'Case 庫 20、Lab 庫 22、對照表 20、圖解 12、配對 10 組、語音溫習——入口收納，首頁唔逼。</p>'+
  '<button class="btn" onclick="go(\'videos\')">🎬 影片庫</button>'+
  '<button class="btn ghost" onclick="go(\'planner\')">📅 預備日數</button>'+
  '<button class="btn ghost" onclick="go(\'v2\')">🚀 v2.0 雙軌</button>'+
  '<button class="btn ghost" onclick="go(\'search\')">🔍 搜尋</button>'+
+ '<button class="btn" onclick="go(\'cases\')">🧩 Case 庫</button>'+
+ '<button class="btn ghost" onclick="go(\'labs\')">⌨️ Lab 庫</button>'+
+ '<button class="btn ghost" onclick="go(\'practice\')">🧠 練習中心</button>'+
+ '<button class="btn ghost" onclick="go(\'tables\')">📊 對照表</button>'+
+ '<button class="btn ghost" onclick="go(\'voice\')">🔊 語音</button>'+
  '<button class="btn ghost" onclick="go(\'micro\')">⏱️ 5 分鐘微學習</button></div>';
 }
 
@@ -4276,7 +4320,7 @@ function renderSettings(){
  '<label class="checkline"><input type="checkbox" id="setremind"> 每日提醒（網頁開住時）</label>'+
  '<label>提醒時間</label><input type="time" id="setremindtime" value="'+esc(p.reminderTime||"20:00")+'">'+
  '<p class="small mut">誠實講：純網頁無背景推送，提醒只會喺平台開住嗰陣彈出；要定時提自己可用手機鬧鐘／日曆。</p>'+
- '<label>考試版本偏好</label><select id="setver"><option value="auto">自動（按考試日期建議）</option><option value="v1.1">v1.1</option><option value="v2.0">v2.0</option></select>'+
+ '<label>考試版本偏好</label><select id="setver"><option value="auto">自動（預設 v2.0 主線）</option><option value="v1.1">v1.1</option><option value="v2.0">v2.0</option></select>'+
  '<label>語言 / Language</label><select id="setlang"><option value="zhHant">繁體中文（香港）</option><option value="zhHans">简体中文</option><option value="en">English</option></select>'+
  '<p class="small mut">導航同設定即時切換；課程講解以繁體中文＋英文題幹為主（應付全英文考試）。</p>'+
  '<label>模式</label><select id="setmode"><option value="normal">一般模式（大字大掣、少步驟）</option><option value="advanced">進階模式（全部工具）</option></select></div>'+
@@ -4319,7 +4363,7 @@ function renderSettings(){
  $("setremind").onchange=function(){p.reminderOn=this.checked;prefSaved(this.checked?"提醒已開（平台開住時）":"提醒已關");
   if(this.checked&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission();};
  $("setremindtime").onchange=function(){p.reminderTime=this.value;prefSaved("提醒時間 "+this.value)};
- $("setver").onchange=function(){S.examVersionPref=this.value;prefSaved("考試版本偏好已更新");renderNav();updatePace();};
+ $("setver").onchange=function(){S.examVersionPref=this.value;S.examVersionManual=this.value!=="auto";prefSaved("考試版本偏好已更新");renderNav();updatePace();};
  $("setlang").onchange=function(){p.lang=this.value;prefSaved("語言已切換");renderNav();};
  $("setmode").onchange=function(){p.mode=this.value;prefSaved();renderNav();};
  $("setspeechrate").oninput=function(){p.speechRate=+this.value;$("raterate").textContent=(+this.value).toFixed(2);prefSaved("語速已更新")};
@@ -4783,8 +4827,1358 @@ function renderCloud(){
 }
 
 /* ============ 主渲染 / 匯出匯入 / 初始化 ============ */
+
+/* ============ v1.5.2：v2.0 主線 + 零基礎 + Case 庫 + 記憶/防慌/練習/對照表/圖解/拖拉/語音 ============ */
+var V2_DOMAINS=[
+ {n:1,t:"Network Infrastructure and Connectivity",zh:"網絡基建與連接",w:25},
+ {n:2,t:"Switching and Network Access",zh:"交換與網絡存取",w:25},
+ {n:3,t:"IP Routing",zh:"IP 路由",w:20},
+ {n:4,t:"Network Services and Security",zh:"網絡服務與保安",w:20},
+ {n:5,t:"AI and Network Operations and Management",zh:"AI 與網絡營運管理",w:10}];
+var OFFICIAL_FORMAT="官方形式（Cisco Learning Network，核實 "+VERIFIED_DATE+"）：200-301 v2.0 首考 2027-02-03，考試 120 分鐘；題型可包括 multiple choice（選擇題）、drag-and-drop（拖放題）、lablets／performance-based（虛擬環境配置／排錯）；官方無公布題數同各題型數量，平台唔會假稱一定有幾多 case/simlet。呢度嘅 case/Lab/拖放係原創練習，唔係官方題目。";
+var TROUBLE_MNEMONIC="排錯口訣「症層證改驗」：先睇症狀（邊個受影響）→ 分層（實體/二層/三層/服務）→ show 驗證（攞證據）→ 改一處（一次只改一樣）→ 再驗證（ping/show 確認先收工）。";
+function v2DomainLabel(n){var d=V2_DOMAINS[n-1];return d.n+".0 "+d.t+"（"+d.zh+"）"+d.w+"%";}
+function modV2Domain(mid){return {1:1,2:4,3:1,4:1,5:2,6:2,7:2,8:3,9:3,10:4,11:4,12:5}[mid]||1;}
+/* ---- 零基礎起步 ---- */
+var ZERO_STAGES=[
+ {id:"z1",t:"第 1 站：電腦點溝通？",body:"想像寄信：你部電腦要將訊息切成一小包一小包，叫封包（packet）。每包寫明寄俾邊個、邊個寄，經線路去到對方再砌返完整。網絡就係好多部設備用線或者無線連埋一齊，互相寄封包。唔使背，先記畫面：封包＝一封有地址嘅信。",
+  check:["封包（packet）最似咩？","一封寫咗地址嘅信|一條電線|一個螢幕",0,"封包有來源同目的地址，好似信封。"]},
+ {id:"z2",t:"第 2 站：IP 地址係乜？",body:"IP 地址（IP address）係設備喺網絡入面嘅門牌號碼，例如 192.168.1.10。前面部分代表邊條街（網絡），後面代表邊一戶（主機）。子網遮罩（subnet mask）就係分界線，話俾設備知邊部分係街、邊部分係戶。同一條街可以直接搵，唔同街要經路由器轉交。",
+  check:["IP 地址嘅作用最似咩？","門牌號碼|電郵密碼|螢幕亮度",0,"IP 地址用嚟喺網絡入面搵到設備。"]},
+ {id:"z3",t:"第 3 站：交換器同路由器有咩分別？",body:"交換器（switch）好似大廈管理處：喺同一座大廈（同一網絡）入面，按房號（MAC 地址）派信。路由器（router）好似郵局：負責將信由一條街送去另一條街（唔同網絡），按 IP 地址揀路。記法：switch 管屋內，router 管出街。",
+  check:["要去另一個網絡（出街），主要靠邊部設備？","交換器 switch|路由器 router|顯示器",1,"Router 負責唔同網絡之間轉交。"]},
+ {id:"z4",t:"第 4 站：線材與接口",body:"銅線（copper，常見 Cat5e/Cat6）用電訊號，適合短距離（一般 100 米內）。光纖（fiber）用光訊號，距離遠、快、唔怕電磁干擾，但接頭要乾淨、唔好拗得太勁。接口（interface）就係設備上面插線嘅埠，例如 Gi0/1。線鬆、線壞、速度雙工唔夾，都會令連線時好時壞。",
+  check:["長距離、怕干擾，邊種線較合適？","銅線|光纖 fiber|麻繩",1,"光纖距離遠又唔怕電磁干擾。"]}];
+var ZERO_GLOSSARY=[["packet 封包","一小包有地址嘅數據，好似一封信"],["IP address IP 地址","設備嘅門牌號碼"],["MAC address MAC 地址","網卡出廠編號，好似房號"],["switch 交換器","同一網絡入面派信"],["router 路由器","唔同網絡之間揀路轉交"],["VLAN 虛擬區域網","一部交換器入面間開幾個獨立小組"],["gateway 閘道","出街嘅大門，通常係路由器地址"],["DHCP 自動派 IP","自動派門牌號碼俾新設備"],["DNS 名稱解析","將網站名翻譯成 IP 地址"],["trunk 中繼線","一條線同時載多個 VLAN 嘅標籤流量"]];
+var MEMORY_TIPS=[
+ ["口訣法","排錯「症層證改驗」；OSI 七層由下而上「物數網傳會表應」（Physical, Data Link, Network, Transport, Session, Presentation, Application）。"],
+ ["首字母法","DNS 記錄：A=Address(IPv4)、AAAA=IPv6 地址、CNAME=別名、MX=Mail、NS=Name Server、PTR=Pointer 反查。"],
+ ["圖像記憶","將 switch 想像管理處、router 想像郵局、VLAN 想像間房、trunk 想像一條走廊載唔同顏色嘅信。"],
+ ["主動回憶","遮住答案先自己講一次，講唔出先睇——咁記得耐過齋睇十次。"],
+ ["間隔重溫","答錯/不熟自動排 1→3→7→14→30 日重溫；到期先做，唔使一次過塞晒。"],
+ ["費曼講解","用自己話講俾一個零基礎朋友聽，講到卡住嘅位就係未明嘅位。"]];
+function zeroDoneCount(){return ZERO_STAGES.filter(function(z){return S.zeroDone&&S.zeroDone[z.id]}).length;}
+function renderZero(){
+ var h='<div class="card hero"><h2>🌱 零基礎起步（由零開始一步步）</h2>'+
+ '<p>唔假設你識 IP、子網、VLAN 或者路由。先睇地圖，再入 12 模塊；每一站有生活化解釋＋一題即學即練。完成 '+zeroDoneCount()+' / '+ZERO_STAGES.length+' 站，進度只升不跌。</p>'+
+ '<p>'+TROUBLE_MNEMONIC+'</p></div>';
+ ZERO_STAGES.forEach(function(z,i){
+  h+='<div class="card"><h3>'+esc(z.t)+(S.zeroDone&&S.zeroDone[z.id]?' ✅':'')+'</h3><p>'+esc(z.body)+'</p>'+
+  '<div class="q" id="zq'+i+'"><p><b>即學即練：</b>'+esc(z.check[0])+'</p>'+
+  z.check[1].split("|").map(function(o,oi){return '<label><input type="radio" name="zero'+i+'" value="'+oi+'"><span>'+esc(o)+'</span></label>'}).join("")+
+  '<button class="btn" data-zero="'+i+'">核對</button> <span id="zfb'+i+'"></span></div></div>';});
+ h+='<div class="card"><h3>📖 新術語即解（首次出現先睇呢度）</h3><div class="tblwrap"><table><tr><th>術語</th><th>白話解釋</th></tr>'+
+  ZERO_GLOSSARY.map(function(g){return "<tr><td><b>"+esc(g[0])+"</b></td><td>"+esc(g[1])+"</td></tr>"}).join("")+'</table></div>'+
+  '<h3>🧠 記憶法工具箱</h3>'+MEMORY_TIPS.map(function(m){return '<p><b>'+esc(m[0])+'：</b>'+esc(m[1])+'</p>'}).join("")+
+  '<p><button class="btn" onclick="go(\'mod\',1,1)">入 Mod 01（地圖之後第一站）</button>'+
+  '<button class="btn ghost" onclick="go(\'cases\')">🧩 去 Case 訓練（先引導版）</button>'+
+  '<button class="btn ghost" onclick="go(\'voice\')">🔊 語音溫習</button></p></div>';
+ $("main").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-zero]"),function(b){
+  b.onclick=function(){var i=+b.getAttribute("data-zero"),z=ZERO_STAGES[i];
+   var sel=document.querySelector('input[name="zero'+i+'"]:checked');
+   if(sel&&+sel.value===z.check[2]){if(!S.zeroDone)S.zeroDone={};S.zeroDone[z.id]=true;save();markStudy();
+    $("zfb"+i).innerHTML='✅ 啱！'+esc(z.check[3])+' <button class="btn ghost" onclick="go(\'zero\')">更新進度</button>';}
+   else $("zfb"+i).innerHTML='💪 試多一次，唔扣分。提示：'+esc(z.check[3]);};});
+}
+/* ---- 試場防慌 ---- */
+function calmHTML(){
+ return '<div class="card"><h3>🧘 試場防慌：開考首 2 分鐘安定流程</h3>'+
+ '<ol><li>坐低先深呼吸三次，肩膊放鬆，唔好急住撳。</li><li>睇清楚時間同題目介面，心入面講一次口訣「症層證改驗」。</li>'+
+ '<li>第一題慢慢讀最後一句問咩；卡住超過約 60–90 秒就標記（flag）、揀最似答案、跳下一題。</li>'+
+ '<li>時間檢查點：用咗一半時間要做完約一半題；剩四分一時間先返去處理標記題。</li>'+
+ '<li>唔留空：估都有機會，空白一定無分（練習模式計分方式以平台顯示為準）。</li></ol>'+
+ '<p>呼吸短練習（4 秒吸、4 秒停、6 秒呼，重複 3 次）：<button class="btn" id="breathbtn">▶️ 開始呼吸練習</button> '+
+ '<span id="breathmsg" aria-live="polite"></span></p>'+
+ '<p class="small mut">緊張好正常，唔代表你唔識。平台唔保證考試結果；我哋做嘅係將流程練到變反射，入場少啲慌。</p></div>';
+}
+function bindCalm(root){
+ var b=(root||document).querySelector("#breathbtn");if(!b)return;
+ b.onclick=function(){var msg=$("breathmsg"),steps=[["吸氣… 4 秒",4],["停一停… 4 秒",4],["慢慢呼氣… 6 秒",6]],round=0;
+  b.disabled=true;
+  function next(){if(round>=3){msg.textContent="✅ 完成。肩膊放鬆，慢慢嚟。";b.disabled=false;return;}
+   var i=0;function step(){if(i>=steps.length){round++;next();return;}
+    msg.textContent="第 "+(round+1)+" 次："+steps[i][0];
+    setTimeout(function(){i++;step();},steps[i][1]*1000);}step();}
+  next();};
+}
+/* ---- Case Reference 來源（合法官方/免費/已購，逐條核實日期見 VERIFIED_DATE） ---- */
+var CASE_REFS=[
+ {id:"cisco-v2",t:"Cisco Learning Network：CCNA v2.0 Exam Topics（官方考綱）",cost:"免費・官方",url:"https://learningnetwork.cisco.com/s/ccna-v2-exam-topics",dom:"全部領域",note:"考點以官方原文為準"},
+ {id:"cisco-v11",t:"Cisco Learning Network：CCNA v1.1 Exam Topics（官方考綱，參考）",cost:"免費・官方",url:"https://learningnetwork.cisco.com/s/ccna-exam-topics",dom:"v1.1 參考",note:"手動切換 v1.1 時對照"},
+ {id:"netacad-pt",t:"Cisco NetAcad：Packet Tracer 入門與下載（官方）",cost:"免費・官方",url:"https://www.netacad.com/courses/getting-started-cisco-packet-tracer?courseLang=en-US",dom:"Case Lab 練習",note:"用 Packet Tracer 重做 case 拓撲"},
+ {id:"cisco-u",t:"Cisco U. 免費教學（官方短片）",cost:"免費・官方",url:"https://learningnetwork.cisco.com/s/topic/0TO6e000002N5qPGAS/cisco-u-tutorials",dom:"領域 5 營運/AI",note:"補營運概念"},
+ {id:"jeremy",t:"Jeremy's IT Lab：CCNA 免費完整課程播放清單",cost:"免費",url:"https://www.youtube.com/playlist?list=PLhTW6Fulbw1Tqaa9cTEpAZo86TCO6xfYS",dom:"領域 1–4",note:"主線影片，逐日對應模塊"},
+ {id:"keith",t:"Keith Barker：CCNA Labs 播放清單",cost:"免費",url:"https://ogit.online/sloth",dom:"領域 2–3",note:"VLAN/EtherChannel/OSPF 第二講法"},
+ {id:"practical",t:"Practical Networking：Subnetting Mastery",cost:"免費",url:"https://www.practicalnetworking.net/stand-alone/subnetting-mastery/",dom:"領域 1 子網",note:"子網速算專項"},
+ {id:"anthony",t:"Anthony Sequeira：CCNA V2 Packet Tracer Setup",cost:"免費",url:"https://www.youtube.com/watch?v=cpE70n-bXnw",dom:"v2.0 入口",note:"v2 系列跟官方次序"},
+ {id:"ipnb",t:"IP Network Basics：CCNA v2.0 Explained",cost:"免費",url:"https://ipnetworkbasics.com/ccna-course/ccna-v2-exam-explained/",dom:"v2.0 五領域",note:"五大領域同新增考點概覽"},
+ {id:"udemy",t:"Udemy：CCNA Complete（Kenny 已購主線）",cost:"已購",url:"https://www.udemy.com/course/ccna-complete/",dom:"全部領域",note:"按 case 對應章節重溫；付費課程只列已購對應，唔自動購買"}];
+function refById(id){for(var i=0;i<CASE_REFS.length;i++)if(CASE_REFS[i].id===id)return CASE_REFS[i];return CASE_REFS[0];}
+/* ---- Case Reference 資料庫（全部原創，唔用 dumps/真題） ---- */
+/* steps: [問題, 選項(|分隔), 正解index, 提示, 詳解]；fix: [任務, 關鍵字陣列, 參考指令] */
+var CASES=[
+{id:"c01",dom:1,type:"故障診斷",lv:"基礎",t:"學校新課室攞唔到 IP（DHCP 中繼）",org:"香港中學",ref:"jeremy",
+ bg:"新翼課室電腦開機後上唔到網，舊翼正常。DHCP 伺服器喺伺服器房網段 10.10.1.0/24，新課室係 10.10.20.0/24。",
+ topo:"PC(新課室 VLAN20) — SW1 — R1(Gi0/1: 10.10.20.1) — 伺服器房 DHCP 10.10.1.10",
+ complaint:"老師投訴：「電腦顯示無網絡，IP 係 169.254.x.x。」",
+ show:"PC ipconfig: IPv4 169.254.33.8, Gateway (blank)\nR1# show running-config interface Gi0/1\n ip address 10.10.20.1 255.255.255.0\n (no helper-address line)",
+ steps:[["169.254.x.x 代表咩？","正常 DHCP 地址|APIPA：DHCP 無回應|IPv6 地址|VPN 地址",1,"諗下邊個地址段係攞唔到 IP 先出現。","169.254/16 係 APIPA，代表 DHCP Discover 無人回 Offer。"],
+ ["點解舊翼得、新翼唔得？","新翼電腦壞晒|DHCP 廣播跨唔過路由器，新網段無中繼|DNS 壞咗|交換器無電",1,"DHCP 第一句係廣播，廣播去唔到邊？","DHCP Discover 係廣播，路由器唔轉發廣播；跨網段要 ip helper-address 中繼。"],
+ ["改之前先用邊句驗證伺服器有派地址？","show ip dhcp binding|show vlan brief|show spanning-tree|show ip route",0,"喺伺服器/路由器睇邊個攞咗地址。","show ip dhcp binding 睇已派地址，確認 pool 正常。"]],
+ fix:["喺 R1 Gi0/1 加 DHCP 中繼指向 10.10.1.10（打完整指令）",["helper-address","10.10.1.10"],"interface Gi0/1 → ip helper-address 10.10.1.10"],
+ trap:"唔好一嚟就換線換機；先分層：有 APIPA 即係三層服務（DHCP）未通，唔係 DNS。",
+ points:"1.7 DHCP 排錯、1.6 客戶端連線",variant:"變體：pool 地址派晒（excluded-address 食晒）或者 helper 指錯伺服器 IP，症狀一樣點分？",
+ terms:"DHCP 自動派 IP；APIPA 攞唔到 IP 時自己編嘅臨時地址；helper-address 幫廣播轉交嘅中繼設定"},
+{id:"c02",dom:1,type:"故障診斷",lv:"進階",t:"企業光纖鏈路時斷時續（CRC/雙工）",org:"物流公司倉庫",ref:"jeremy",
+ bg:"倉庫同辦公室之間鏈路間歇斷線，ping 有時通有時唔通，用戶話「下晝特別慢」。",
+ topo:"SW-Warehouse Gi0/1 —(光纖/銅線轉換)— SW-Office Gi0/1",
+ complaint:"倉務員投訴：「掃描槍成日斷線，要重連。」",
+ show:"SW-Warehouse# show interfaces Gi0/1\n Half-duplex, 100Mb/s\n 15234 input errors, 14980 CRC, 3210 late collisions",
+ steps:[["CRC 錯誤大量上升最可能係？","VLAN 錯|線材/接頭問題或雙工不匹配|DNS 慢|路由表錯",1,"CRC 係收到嘅幀損壞。","CRC 多數係線材、接頭污糟或 duplex mismatch。"],
+ ["Late collisions 配合 half-duplex 提示咩？","正常|一邊全雙工一邊半雙工，雙工不匹配|STP 封鎖|NAT 問題",1,"全雙工唔應該有 collision。","Late collisions 係 duplex mismatch 經典症狀。"],
+ ["第一步應該點做？","即刻改晒所有設定|檢查線材/光功率，兩邊速度雙工改一致再驗證|換路由器|關閉 STP",1,"口訣：改一處再驗證。","先查實體層同協商，改一處，睇 error counter 有無再升。"]],
+ fix:["將 Gi0/1 設為全雙工（打指令）",["duplex","full"],"interface Gi0/1 → duplex full（兩邊一致，最好 auto/auto 或手動一致）"],
+ trap:"一邊手動全雙工、一邊 auto，往往令 auto 嗰邊跌去半雙工——兩邊要一致。",
+ points:"1.1 線材光纖診斷",variant:"變體：光纖單模/多模撈亂、距離超標，show 會見到咩？",
+ terms:"CRC 幀損壞檢查；duplex 雙工（同時收發定輪流）；late collision 遲到碰撞，雙工不匹配訊號"},
+{id:"c03",dom:1,type:"故障診斷",lv:"基礎",t:"NGO 辦公室入到 IP 入唔到網站名",org:"社福機構",ref:"ipnb",
+ bg:"同事用 IP 入到內部系統，但打網站名就話搵唔到伺服器。",
+ topo:"PC — SW1 — R1 — Internet；DNS 伺服器 10.0.0.53",
+ complaint:"同事投訴：「上唔到網，但 IT 話網絡通。」",
+ show:"PC: ping 8.8.8.8 OK; ping www.example.org -> could not find host\nnslookup www.example.org -> server 10.0.0.53 timeout",
+ steps:[["Ping IP 通、ping 名唔通，問題多數喺邊層服務？","實體層|DNS 名稱解析|STP|EtherChannel",1,"名變 IP 邊個負責？","DNS 負責名稱→IP；IP 通代表連通性大致正常。"],
+ ["先查邊種 DNS 記錄（網站 IPv4）？","MX|A|PTR|NS",1,"A = Address。","A 記錄係名稱→IPv4。"],
+ ["客戶端先用邊句指令睇 DNS 設定（Windows）？","ipconfig /all|show vlan|ip addr|show ip route",0,"Windows 客戶端指令。","ipconfig /all 睇 IP、gateway、DNS 伺服器。"]],
+ fix:["喺路由器指定 DNS 伺服器 10.0.0.53（打指令）",["name-server","10.0.0.53"],"ip name-server 10.0.0.53"],
+ trap:"唔好未分層就換線；IP 通名唔通，九成係 DNS。",
+ points:"1.6 客戶端排錯、4.4 DNS 記錄",variant:"變體：電郵收唔到查 MX；別名失效查 CNAME 目標。",
+ terms:"DNS 將名翻譯成 IP；A 記錄 名→IPv4；gateway 出街大門"},
+{id:"c04",dom:1,type:"擴充",lv:"進階",t:"新課室擴充：子網劃分唔好撞地址",org:"小學新翼",ref:"practical",
+ bg:"學校要加 3 間電腦室，每間約 25 部機，現有網段 192.168.10.0/24 已經用緊一半。",
+ topo:"核心 R1 — SW1 — 電腦室 A/B/C（各一 VLAN）",
+ complaint:"校長要求：「唔好影響現有課室，下星期要用。」",
+ show:"現有：192.168.10.0/24 已用 .1–.120\n需求：3 個網段，每段至少 25 主機",
+ steps:[["每段 25 主機，最細夠用前綴係？","/24|/26（62 主機）|/28（14 主機）|/30",1,"2^h-2 >= 25。","/26 有 62 個可用地址，啱啱夠又唔浪費；/27 有 30 個亦可，考試揀最細夠用要睇選項。"],
+ ["點解唔直接全部塞入現有 /24？","無問題|廣播域太大、故障影響全校、難管理|IP 會變 IPv6|交換器唔支援",1,"諗故障隔離。","分 VLAN/子網隔離故障同廣播，方便保安政策。"],
+ ["新網段 gateway 一般放邊？","廣播地址|網段第一個可用地址（如 .1）|網絡地址|隨機",1,"慣例 .1。","Gateway 通常用第一個可用地址，文件要寫明。"]],
+ fix:["寫出其中一個新網段（例如 192.168.20.0/26）",["192.168.","/26"],"例如 192.168.20.0/26、192.168.20.64/26、192.168.20.128/26"],
+ trap:"唔好用網絡地址同廣播地址派俾主機；文件（IP 表）要同步更新。",
+ points:"1.3 IPv4 子網排錯",variant:"變體：每間 50 部機又點劃？VLSM 由大到細排。",
+ terms:"subnet 子網（將大網絡切細）；prefix 前綴長度；broadcast 廣播地址"},
+{id:"c05",dom:2,type:"故障診斷",lv:"進階",t:"VLAN 用戶互通唔到（Trunk/native VLAN）",org:"會計師樓",ref:"keith",
+ bg:"財務部 VLAN 10 電腦去唔到伺服器 VLAN 20，同一 switch 內 VLAN 10 互通正常。",
+ topo:"PC(VLAN10) — SW1 —Trunk— SW2 — Server(VLAN20)；R1 做 inter-VLAN",
+ complaint:"財務同事投訴：「入唔到會計系統。」",
+ show:"SW1# show interfaces trunk\nGi0/24 trunking 802.1q native vlan 1, allowed 10,20\nSW2# show interfaces trunk\nGi0/24 trunking 802.1q native vlan 99, allowed 10,20\nSW1 log: %CDP-4-NATIVE_VLAN_MISMATCH",
+ steps:[["Log 最直接指出咩問題？","Native VLAN 兩邊不一致|OSPF 壞|DHCP 派晒|光纖斷",0,"睇 log 關鍵字。","Native VLAN mismatch 令未標籤流量入錯 VLAN。"],
+ ["Trunk 上邊種流量唔帶標籤？","所有流量|Native VLAN 流量|VLAN 10|廣播",1,"Native = 本地唔標籤。","Native VLAN 幀唔帶 802.1Q 標籤，兩邊要一致。"],
+ ["改完點驗證？","show interfaces trunk + ping 跨 VLAN|換線|重啟全公司|改 DNS",0,"改一處再驗證。","睇 trunk 狀態同 allowed VLAN，再 ping 伺服器。"]],
+ fix:["將 SW2 Gi0/24 native VLAN 改返 1（打指令）",["native","vlan 1"],"interface Gi0/24 → switchport trunk native vlan 1"],
+ trap:"Allowed VLAN 無包目標 VLAN 都會唔通，兩個位都要查。",
+ points:"2.1 Trunk/SVI、2.3 CDP/LLDP",variant:"變體：allowed vlan 漏咗 VLAN 20，症狀點分？",
+ terms:"VLAN 間房分組；trunk 一條線載多組；native VLAN 唔帶標籤嗰組"},
+{id:"c06",dom:2,type:"保安",lv:"考試級",t:"廣播風暴拖冧全層（STP/storm control）",org:"零售連鎖總部",ref:"jeremy",
+ bg:"有人將一條線兩頭插返同一部 switch，全層網絡幾分鐘內癱瘓，switch CPU 100%。",
+ topo:"SW1 — SW2 — SW3 環狀連接；用戶埠 Gi0/5 被私駁線形成迴圈",
+ complaint:"全層同事投訴：「所有嘢都 load 唔到。」",
+ show:"SW1# show interfaces Gi0/5\n broadcast input rate 980000 pps\nSW1# show spanning-tree\n VLAN0001 root bridge is SW2",
+ steps:[["廣播率異常高最可能係？","二層迴圈廣播風暴|DNS 攻擊|子網太大|IPv6",0,"迴圈令廣播無限複製。","Loop 令 broadcast 無限循環，拖冧 LAN。"],
+ ["邊個功能限制埠廣播流量？","Storm control|PortFast|CDP|NAT",0,"Storm = 風暴。","Storm control 按百分比/pps 限制，超標 drop 或 err-disable。"],
+ ["用戶埠防私駁 switch 應該開咩？","BPDU Guard + PortFast|Trunk|OSPF|SSH",0,"收到 BPDU 即封埠。","PortFast 加 BPDU Guard：用戶埠收到 BPDU 即 err-disable。"]],
+ fix:["喺 Gi0/5 開 storm control 廣播上限 20%（打指令）",["storm-control","broadcast"],"interface Gi0/5 → storm-control broadcast level 20.00"],
+ trap:"唔好亂關 STP；STP 係防迴圈嘅安全網，問題係私駁同無 guard。",
+ points:"2.5 Rapid PVST+、4.7 storm control",variant:"變體：Rogue RA 派錯 IPv6 gateway，用 RA guard 防。",
+ terms:"STP 防迴圈；broadcast storm 廣播風暴；err-disable 埠被保護性關閉"},
+{id:"c07",dom:2,type:"擴充",lv:"進階",t:"直播室頻寬唔夠：EtherChannel 擴充",org:"學校直播室",ref:"keith",
+ bg:"直播時畫面窒，單條 1G 鏈路飽和，學校想加多條線又唔想直播中斷。",
+ topo:"SW-Live Gi0/1+Gi0/2 — SW-Core Gi0/1+Gi0/2",
+ complaint:"老師投訴：「直播一開就窒。」",
+ show:"SW-Live# show etherchannel summary\nGroup 1 Po1(SD) LACP Gi0/1(I) Gi0/2(I)\n(I)=individual, not bundled",
+ steps:[["Po1(SD) 同 (I) 代表咩？","已綁好|未成功綁定，成員獨立運作|已關閉|速度加倍",1,"I = individual。","成員未入 bundle，常見兩邊模式唔夾。"],
+ ["LACP 兩邊都 passive 會點？","成功|永遠唔成，無人主動|變半速|變 trunk",1,"Passive 唔主動。","至少一邊 active。"],
+ ["成員埠邊啲設定要一致？","速度/雙工/VLAN 設定|描述文字|線顏色|主機名",0,"綁埋一齊要同規格。","Speed/duplex/VLAN/trunk 設定要一致。"]],
+ fix:["將 Gi0/1 加入 channel-group 1 用 LACP active（打指令）",["channel-group","active"],"interface Gi0/1 → channel-group 1 mode active"],
+ trap:"唔好喺已綁埠逐個改 VLAN，要改 port-channel 邏輯介面。",
+ points:"2.1 LACP、2.2 邊緣埠",variant:"變體：一邊 active 一邊 on（唔協商）會點？",
+ terms:"EtherChannel 多線綁一條；LACP 自動協商綁線；bundle 綁埋一齊"},
+{id:"c08",dom:2,type:"營運",lv:"基礎",t:"網絡文件同現實唔符（CDP/LLDP）",org:"NGO 分會",ref:"jeremy",
+ bg:"文件寫 SW1 Gi0/1 駁 SW2，但維護時拔線影響咗另一間房，懷疑文件過時。",
+ topo:"文件：SW1 Gi0/1—SW2；現實待核實",
+ complaint:"義工投訴：「跟文件拔線，成間房斷網。」",
+ show:"SW1# show cdp neighbors detail\nDevice ID: SW3, Interface: Gi0/1, Port ID: Gi0/24\nIP address: 10.0.0.3",
+ steps:[["現實 Gi0/1 駁住邊部？","SW2|SW3|R1|AP",1,"睇 Device ID。","CDP 顯示鄰居係 SW3，文件錯。"],
+ ["跨品牌設備要用邊個協定查鄰居？","CDP|LLDP|STP|DHCP",1,"LLDP 開放標準。","LLDP 係開放標準，CDP Cisco 專有。"],
+ ["維護前正確做法係？","照文件拔|先 show cdp/lldp neighbors 核實再改文件|重啟|改 VLAN",1,"證據先行。","用鄰居輸出驗證文件準確性，更新文件先動手。"]],
+ fix:["打一句查 LLDP 鄰居詳情嘅指令",["lldp","neighbors"],"show lldp neighbors detail"],
+ trap:"文件唔係證據，show 輸出先係；改完要更新文件。",
+ points:"2.3 CDP/LLDP 文件驗證",variant:"變體：鄰居 IP 同文件唔同，可能係換咗設備未更新。",
+ terms:"CDP Cisco 鄰居發現；LLDP 開放標準鄰居發現；neighbor 鄰居設備"},
+{id:"c09",dom:3,type:"故障診斷",lv:"考試級",t:"OSPF 鄰居起唔到（EXSTART 卡住）",org:"企業分行",ref:"jeremy",
+ bg:"新分行路由器同總部 OSPF 鄰居一直唔到 FULL，分行網絡學唔到路由。",
+ topo:"R-Branch Gi0/0 10.0.12.2/30 — R-HQ Gi0/0 10.0.12.1/30，Area 0",
+ complaint:"分行同事投訴：「入唔到總部系統。」",
+ show:"R-Branch# show ip ospf neighbor\n10.0.0.1 1 EXSTART/DR 00:00:31 10.0.12.1 Gi0/0\nR-Branch MTU 1500, R-HQ MTU 1400 (tunnel)",
+ steps:[["EXSTART 卡住常見原因係？","MTU 唔一致|VLAN 錯|DNS 錯|密碼錯",0,"DBD 交換受 MTU 影響。","MTU mismatch 令 DBD 大包過唔到，卡 EXSTART。"],
+ ["OSPF 鄰居要一致嘅包括邊啲？","Area、hello/dead timer、子網、認證|主機名|線顏色|描述",0,"鄰居條件清單。","Area/timer/mask/auth 唔夾都起唔到鄰居。"],
+ ["驗證鄰居狀態用邊句？","show ip ospf neighbor|show vlan|show mac address-table|show users",0,"Neighbor 狀態。","FULL 先係同步完成。"]],
+ fix:["打一句睇 OSPF 介面詳情核對 MTU/timer",["ospf","interface"],"show ip ospf interface Gi0/0"],
+ trap:"見到鄰居唔等於 FULL；2-WAY 喺 DROTHER 之間可以正常。",
+ points:"3.3 OSPFv2/v3",variant:"變體：hello timer 一邊 10 一邊 30，鄰居會點？",
+ terms:"OSPF 自動學路由嘅協定；neighbor 鄰居；MTU 一包最大幾大"},
+{id:"c10",dom:3,type:"擴充",lv:"進階",t:"分行加後備線路（浮動靜態路由）",org:"零售分行",ref:"jeremy",
+ bg:"分行只有一條寬頻，斷線就停業。加 4G 後備，要求平時行主線、主線斷先轉後備。",
+ topo:"R1 —主線 ISP-A— 總部；R1 —4G 後備— 總部",
+ complaint:"店長要求：「斷網唔好停收銀。」",
+ show:"R1# show ip route\nS* 0.0.0.0/0 [1/0] via 203.0.113.1 (主線)",
+ steps:[["後備路由點寫先唔會平時搶路？","AD 較高嘅浮動靜態路由|AD 較低|刪除主線|改 DNS",0,"AD 大 = 較唔優先。","Floating static 用高 AD，主線在時唔入表。"],
+ ["AD（administrative distance）係咩？","路線可信度，細者優先|速度|距離公里|密碼強度",0,"細 AD 贏。","AD 細代表來源較可信，優先入路由表。"],
+ ["點驗證後備生效？","拔主線測試 show ip route 轉 via 後備|睇 VLAN|ping DNS 名|重啟",0,"真故障演練。","模擬主線斷，確認預設路由切換同收銀通。"]],
+ fix:["寫後備預設路由經 198.51.100.1，AD 10（打指令）",["ip route","0.0.0.0","10"],"ip route 0.0.0.0 0.0.0.0 198.51.100.1 10"],
+ trap:"後備線路平時都要定期測試，唔好出事先知後備都壞。",
+ points:"3.2 靜態路由排錯、3.1 路由表",variant:"變體：主線半斷（ping 通但丟包）浮動路由唔切換點算？",
+ terms:"default route 預設出街路；AD 可信度；floating static 後備路由"},
+{id:"c11",dom:3,type:"故障診斷",lv:"進階",t:"全公司 gateway 唔通（HSRP/VRRP）",org:"貿易公司",ref:"jeremy",
+ bg:"兩部路由器做備援 gateway 10.0.0.1，今朝全公司上唔到網，ping gateway 唔通。",
+ topo:"PC gateway 10.0.0.1 — R1(Active/Master) + R2(Standby/Backup)",
+ complaint:"全公司投訴：「有 IP 但上唔到網。」",
+ show:"R1# show standby brief\nGi0/0 1 110 P Active local 10.0.0.1\nR2# show standby brief\nGi0/0 1 100 P Active local 10.0.0.1",
+ steps:[["兩邊都 Active 代表咩？","正常備援|腦裂：兩邊互通唔到，各自以為自己係主|速度加倍|DNS 問題",1,"兩個主 = 衝突。","兩邊 Active 多數係 hello 互通唔到（鏈路/ACL 擋 multicast）。"],
+ ["VRRP 入面負責轉發嘅叫咩？","Active|Master|Root|DR",1,"VRRP 用 Master。","VRRP Master/Backup；HSRP Active/Standby。"],
+ ["Priority 邊個大邊個做主？","細者|大者|隨機|MAC 大者",1,"Priority 大優先。","HSRP/VRRP 都係 priority 大者做主（配合 preempt）。"]],
+ fix:["打一句睇 VRRP 狀態簡表",["vrrp","brief"],"show vrrp brief"],
+ trap:"虛擬 IP 要同真實介面 IP 分開，唔好重複派俾主機。",
+ points:"3.4 HSRP/VRRP 狀態判讀",variant:"變體：主路由器壞咗但 preempt 無開，修好後點解唔切返？",
+ terms:"gateway 出街大門；HSRP/VRRP 雙路由器共用一個虛擬 gateway；priority 優先級"},
+{id:"c12",dom:3,type:"配置",lv:"考試級",t:"IPv6 新網絡 OSPFv3 配置",org:"大學實驗室",ref:"anthony",
+ bg:"實驗室新起 IPv6 網絡，兩部路由器要互學路由，IPv4 正常但 IPv6 ping 唔通跨網段。",
+ topo:"R1 Gi0/0 2001:db8:12::1/64 — R2 Gi0/0 2001:db8:12::2/64",
+ complaint:"研究生投訴：「IPv6 地址有，但去唔到隔離網段。」",
+ show:"R1# show ipv6 route\nC 2001:db8:12::/64 Gi0/0\n(no OSPF routes)\nR1# show ipv6 ospf neighbor\n(no neighbors)",
+ steps:[["OSPFv3 喺邊度啟用？","router ospf network 句|介面 ipv6 ospf <pid> area <area>|VLAN|DHCP pool",1,"v3 介面啟用。","OSPFv3 用 interface 指令 ipv6 ospf 1 area 0。"],
+ ["OSPFv3 鄰居用邊種地址溝通？","Global unicast|Link-local|廣播|MAC",1,"同網段本地地址。","OSPFv3 用 link-local 建鄰居。"],
+ ["配置前要先開咩？","ipv6 unicast-routing|ip routing only|NAT|STP",0,"IPv6 轉發開關。","無 ipv6 unicast-routing 就唔轉發 IPv6。"]],
+ fix:["喺 Gi0/0 啟用 OSPFv3 process 1 area 0（打指令）",["ipv6 ospf","area 0"],"interface Gi0/0 → ipv6 ospf 1 area 0"],
+ trap:"Router-id 仍然要 32-bit，純 IPv6 環境要手動 set。",
+ points:"3.3 OSPFv3、1.4 IPv6 排錯",variant:"變體：RA guard 擋咗合法 RA，用戶攞唔到 gateway 點分？",
+ terms:"IPv6 新一代地址；link-local 同網段本地地址；OSPFv3 IPv6 版 OSPF"},
+{id:"c13",dom:4,type:"保安",lv:"進階",t:"ACL 誤擋財務系統",org:"會計師樓",ref:"jeremy",
+ bg:"加咗保安 ACL 之後，財務部入唔到伺服器 10.0.5.10 其他部門正常。",
+ topo:"財務 VLAN10 — R1(ACL OUT) — Server 10.0.5.10",
+ complaint:"財務同事投訴：「加保安之後反而用唔到。」",
+ show:"R1# show access-lists\nExtended IP access list SECURE\n 10 deny ip 10.0.10.0 0.0.0.255 host 10.0.5.10 (152 matches)\n 20 permit ip any any",
+ steps:[["152 matches 代表咩？","無人用|呢條 deny 真係擋緊財務流量|ACL 未生效|DNS 命中",1,"命中數係證據。","Matches 證明流量撞中 deny 規則。"],
+ ["ACL 處理次序係？","由下而上|由上而下，第一條符合即決定|隨機|最寬鬆優先",1,"逐條由上睇。","ACL top-down，first match 決定 permit/deny。"],
+ ["Wildcard mask 0.0.0.255 代表？","只配一部機|配 /24 網段|配所有|唔配任何",1,"0=要對，255=唔理。","Wildcard 0.0.0.255 對應 /24。"]],
+ fix:["打一句睇 ACL 同命中數",["access-lists"],"show access-lists"],
+ trap:"ACL 最尾有隱含 deny any；改之前諗清楚方向（in/out）同位置。",
+ points:"4.6 ACL",variant:"變體：標準 ACL 放錯位置擋多咗，點解標準要放近目的？",
+ terms:"ACL 出入管制清單；wildcard 反遮罩；match 命中"},
+{id:"c14",dom:4,type:"保安",lv:"考試級",t:"假 DHCP 派錯 gateway（snooping/DAI）",org:"學校宿舍",ref:"jeremy",
+ bg:"宿舍有人私駁路由器，學生電腦攞到錯誤 gateway，間歇上唔到網。",
+ topo:"學生 PC — SW1 Gi0/5(私駁 rogue router)；合法 DHCP 經 Gi0/24 uplink",
+ complaint:"學生投訴：「Wi-Fi 有訊號但上唔到網。」",
+ show:"PC ipconfig: IP 192.168.0.55, Gateway 192.168.0.1 (應為 10.10.20.1)\nSW1# show ip dhcp snooping binding\n(no binding for student MAC)",
+ steps:[["邊個功能擋假 DHCP 伺服器？","DHCP snooping|Storm control|CDP|NAT",0,"Snooping 監察 DHCP。","DHCP snooping 只准 trusted 埠派地址。"],
+ ["邊個埠應該 set trusted？","學生埠|駁合法 DHCP/uplink 嘅埠|所有埠|無埠",1,"信任來源先准派。","Uplink/伺服器埠 trusted，用戶埠 untrusted。"],
+ ["DAI（dynamic ARP inspection）防咩？","ARP 欺騙|廣播風暴|DNS 慢|光纖斷",0,"ARP 假冒 gateway。","DAI 用 snooping binding 表驗證 ARP。"]],
+ fix:["喺 uplink Gi0/24 set DHCP snooping trust（打指令）",["dhcp snooping","trust"],"interface Gi0/24 → ip dhcp snooping trust"],
+ trap:"開 snooping 前先 set trusted，唔係合法 DHCP 都俾你擋埋。",
+ points:"4.7 二層安全",variant:"變體：Port security 擋咗新電腦，err-disable 點恢復？",
+ terms:"rogue 未授權私駁設備；snooping 監察；trusted 受信任埠"},
+{id:"c15",dom:4,type:"配置",lv:"進階",t:"全公司共用一個公網 IP（NAT/PAT）",org:"中小企",ref:"jeremy",
+ bg:"公司 50 部電腦只有一個公網 IP，新增電腦後部分人上唔到網。",
+ topo:"LAN 192.168.1.0/24 — R1 — ISP 公網 203.0.113.5",
+ complaint:"同事投訴：「有啲人上到，有啲上唔到。」",
+ show:"R1# show ip nat translations\n--- 203.0.113.5:1025 192.168.1.10:5000 ...\nR1 config: ip nat inside source list 1 interface Gi0/1 (no overload)",
+ steps:[["一個公網 IP 多部機共用要用咩？","PAT（overload，用 port 分辨）|靜態 NAT 一對一|ACL|VLAN",0,"Port 分辨邊部機。","PAT/overload 用不同 source port 共用一個 IP。"],
+ ["無 overload 會點？","全部正常|第一部機佔咗 IP，其餘無地址轉換|變快|DNS 壞",1,"一對一用晒。","無 overload 係一對一，IP 用完就無得轉。"],
+ ["驗證轉換表用邊句？","show ip nat translations|show vlan|show ip ospf neighbor|show users",0,"Translations 表。","睇 inside local/global 對照。"]],
+ fix:["寫 NAT overload 指令（list 1 經 Gi0/1）",["nat inside source","overload"],"ip nat inside source list 1 interface Gi0/1 overload"],
+ trap:"Inside/outside 介面標錯方向，NAT 完全唔生效。",
+ points:"4.3 NAT/PAT",variant:"變體：伺服器要俾外面入，靜態 NAT/port forwarding 點揀？",
+ terms:"NAT 地址轉換；PAT 多機共用一 IP；inside local 內部真地址"},
+{id:"c16",dom:4,type:"營運",lv:"進階",t:"電郵收唔到 + 安全備份配置",org:"NGO 總部",ref:"cisco-u",
+ bg:"機構電郵突然收唔到外來信；同時 IT 要將路由器配置安全備份，唔可以用明文傳輸。",
+ topo:"Mail server mail.ngo.example；R1 配置備份去檔案伺服器",
+ complaint:"同事投訴：「寄得出，收唔到。」",
+ show:"nslookup -type=mx ngo.example\nngo.example MX preference = 10, mail exchanger = mail-old.ngo.example\n(新郵件伺服器係 mail.ngo.example)",
+ steps:[["MX 記錄指錯舊伺服器，影響係？","網站打唔開|外來電郵送去舊機收唔到|Wi-Fi 斷|IP 派唔到",1,"MX 管收信。","MX 決定外來郵件送去邊部伺服器。"],
+ ["MX preference 數字點解？","大者優先|細者優先|無意義|係 port",1,"細優先。","Preference 細嘅 MX 先試。"],
+ ["安全傳配置應該用邊啲協定？","TFTP/FTP 明文|SCP/SFTP 經 SSH 加密|Telnet|HTTP",1,"Secure 關鍵字。","SCP/SFTP 經 SSH 加密，取代明文 TFTP/FTP。"]],
+ fix:["打一句用 SCP 備份 running-config",["copy","scp"],"copy running-config scp:"],
+ trap:"改 DNS 後要等 TTL 傳播，唔好即刻以為未改好。",
+ points:"4.4 DNS 記錄、4.2 SFTP/SCP",variant:"變體：CNAME 指去已刪名稱，別名失效點查？",
+ terms:"MX 電郵記錄；TTL DNS 快取時間；SCP/SFTP 加密傳檔"},
+{id:"c17",dom:5,type:"營運",lv:"基礎",t:"半夜告警點分真假（syslog/SNMP）",org:"企業 IT 部",ref:"cisco-u",
+ bg:"監察系統半夜彈出大量告警，值班同事唔知邊啲要即刻處理。",
+ topo:"SW1/R1 — syslog/SNMP 監察伺服器",
+ complaint:"值班同事：「幾百條告警，邊條先重要？」",
+ show:"%LINK-3-UPDOWN: Interface Gi0/1, changed state to down\n%SYS-5-CONFIG_I: Configured from console\nSNMP trap: linkDown Gi0/1",
+ steps:[["Syslog severity 數字細代表？","越唔重要|越嚴重（0 最嚴重）|越新|速度越快",1,"0=emergency。","Severity 0 最嚴重，7 最輕（debug）。"],
+ ["LINK-3-UPDOWN 同 CONFIG_I 邊個優先處理？","CONFIG_I|LINK down（鏈路斷）|一樣|都唔使理",1,"3 比 5 嚴重。","先處理鏈路斷，再睇配置變更紀錄。"],
+ ["SNMP trap 係咩？","設備主動通知監察系統嘅告警|密碼|路由協定|線材",0,"Trap 主動上報。","Trap 係設備主動發俾管理站嘅事件通知。"]],
+ fix:["打一句睇最近 syslog 紀錄",["show logging"],"show logging"],
+ trap:"告警多唔等於全部嚴重；先按 severity 同影響範圍分流。",
+ points:"5.4 SNMP、5.6 syslog",variant:"變體：同一介面反覆 up/down（flapping）點判斷係線定設備？",
+ terms:"syslog 系統紀錄；severity 嚴重級別；SNMP 網絡監察協定；trap 主動告警"},
+{id:"c18",dom:5,type:"配置",lv:"進階",t:"20 部 switch 統一改設定（Ansible）",org:"學校集團",ref:"jeremy",
+ bg:"集團 20 部 switch 要統一加 banner 同 NTP 指向，人手逐部登入又慢又易錯。",
+ topo:"管理電腦 — Ansible — SW1…SW20",
+ complaint:"IT 主任要求：「今晚改晒，唔好逐部打。」",
+ show:"playbook.yml:\n- hosts: switches\n  tasks:\n  - name: Set banner\n    ios_banner: banner: motd, text: Authorized only",
+ steps:[["Ansible playbook 用咩格式寫？","YAML|JSON only|二進制|SQL",0,"Playbook = YAML。","Ansible playbook 用 YAML 描述任務。"],
+ ["自動化最大好處係？","一致性、少人手錯誤、可重複|唔使驗證|唔使備份|自動合格",0,"一致同可重複。","自動化減少逐部人手錯誤，但仍要驗證結果。"],
+ ["執行前應該先做咩？","直接全推|備份配置 + 先試一部/檢查模式|刪晒舊設定|關監察",1,"先試點。","先備份、試一部，確認先推全部。"]],
+ fix:["打 Ansible 執行 playbook 嘅指令（ansible-playbook ...）",["ansible-playbook"],"ansible-playbook playbook.yml"],
+ trap:"自動化推錯會一次錯晒 20 部；試點同備份唔可以省。",
+ points:"5.5 Ansible、5.3 管理方式",variant:"變體：其中 3 部失敗，點睇邊啲成功邊啲要重跑？",
+ terms:"Ansible 自動化配置工具；playbook 任務清單；YAML 易讀設定格式"},
+{id:"c19",dom:5,type:"保安",lv:"考試級",t:"用 AI 幫手排錯唔好洩密（agentic AI/prompt）",org:"企業 IT 部",ref:"ipnb",
+ bg:"同事想將成份 running-config 連密碼貼俾生成式 AI 問點排錯，又想俾 AI agent 直接改生產設備。",
+ topo:"工程師 — AI 助手 — 生產路由器（待審核）",
+ complaint:"同事問：「貼晒俾 AI 係咪最快？」",
+ show:"擬貼內容包括：username admin secret 5 $1$..., SNMP community private123, 客戶 IP 清單",
+ steps:[["貼之前第一件事係？","直接貼|數據分類：刪密碼/community/客戶資料先|加多啲資料|公開分享",1,"先分類脫敏。","敏感資料唔入 prompt；先刪憑證同客戶資料。"],
+ ["好 prompt 應該包括邊啲？","Persona + 任務指示 + 輸出格式 + 限制|一句「幫我」|密碼|越短越好",0,"四要素。","好 prompt 有角色、指示、格式、限制，兼安全。"],
+ ["Agentic AI 改生產設備前要咩？","直接執行|人定邊界、最小權限、審核先執行|俾最高權限|唔使紀錄",1,"Human oversight。","Agentic AI 要人審核、最小權限、留紀錄。"]],
+ fix:["寫一句安全 prompt 開頭（包括 senior network engineer 同 do not include credentials）",["senior network engineer","credentials"],"As a senior network engineer, draft commands only; do not include credentials."],
+ trap:"AI 建議唔等於正確配置；入生產前要自己驗證同備份。",
+ points:"5.1 Agentic AI、5.2 Prompt 選擇",variant:"變體：AI 俾咗刪除路由嘅指令，點用 show 驗證先執行？",
+ terms:"agentic AI 可自主多步做事嘅 AI；prompt 俾 AI 嘅指示；persona 角色設定"},
+{id:"c20",dom:5,type:"擴充",lv:"考試級",t:"新分校開幕：營運驗收清單",org:"教育集團新分校",ref:"netacad-pt",
+ bg:"新分校網絡裝好，開幕前要驗收：連通、DHCP、DNS、監察、備份、文件，唔好開幕先出事。",
+ topo:"PC/AP — SW1 — R1 — Internet；監察/備份伺服器",
+ complaint:"校長要求：「開幕日唔可以斷網。」",
+ show:"驗收清單：ping gateway OK / DHCP 派地址 OK / DNS 解析 OK\nsyslog 未收到 / 配置未備份 / 文件未更新",
+ steps:[["邊兩項未完成最影響出事時排錯？","syslog 監察 + 配置備份|牆紙顏色|主機名|線顏色",0,"無紀錄無備份最難救。","監察同備份係營運基本功，出事靠佢哋。"],
+ ["Packet capture 見 DHCP Discover 無 Offer，代表？","DNS 壞|DHCP 伺服器/中繼無回應|STP 封鎖|NAT 滿",1,"Discover 無人應。","查伺服器、pool、helper-address。"],
+ ["驗收文件應該包括？","拓撲圖、IP 表、鄰居核實、配置備份位置|淨係相片|密碼明文|無需要",0,"文件係營運一部分。","文件準確先維護到；密碼唔好明文寫入文件。"]],
+ fix:["打一句用 SCP 備份配置作驗收",["copy","scp"],"copy running-config scp:"],
+ trap:"「而家通」唔等於營運就緒；監察、備份、文件缺一不可。",
+ points:"5.3 管理方式、2.4 packet capture、4.2 SCP",variant:"變體：開幕前一晚 syslog 爆量，點分流先唔慌？",
+ terms:"packet capture 擷取封包睇內容；驗收 開幕前逐項確認；備份 配置副本"}];
+function caseById(id){for(var i=0;i<CASES.length;i++)if(CASES[i].id===id)return CASES[i];return CASES[0];}
+function caseStats(){var done=CASES.filter(function(c){return S.caseBest&&S.caseBest[c.id]!==undefined}).length;
+ var avg=done?Math.round(CASES.reduce(function(a,c){return a+((S.caseBest&&S.caseBest[c.id])||0)},0)/done):0;
+ return {done:done,total:CASES.length,avg:avg};}
+function nextCase(){var weak=CASES.filter(function(c){return S.caseWeak&&S.caseWeak[c.id]});
+ if(weak.length)return weak[0];
+ var un=CASES.filter(function(c){return !S.caseBest||S.caseBest[c.id]===undefined});
+ if(un.length)return un[0];
+ return CASES.slice().sort(function(a,b){return (S.caseBest[a.id]||0)-(S.caseBest[b.id]||0)})[0];}
+var caseState={q:"",dom:0,type:"",lv:"",fav:false,weak:false,mode:"guided",variant:false,timer:null,left:0};
+function openCase(id,mode,variant){view.name="cases";view.caseId=id;
+ if(mode)caseState.mode=mode;caseState.variant=!!variant;renderNav();render();window.scrollTo({top:0});}
+function renderCases(){
+ clearInterval(caseState.timer);
+ if(view.caseId)return renderCaseDetail(caseById(view.caseId));
+ var st=caseStats();
+ var h='<div class="card hero"><h2>🧩 Case 處理訓練 + Reference 資料庫</h2>'+
+ '<p>共 <b>'+CASES.length+'</b> 個原創 case（五大領域各 4 個）：故障診斷、配置、保安、擴充、營運。先引導版（提示＋詞彙表），熟練後半提示，再考試版無提示計時。答錯唔扣分，顯示「試多一次」同提示階梯。</p>'+
+ '<p><b>'+TROUBLE_MNEMONIC+'</b></p><p>'+OFFICIAL_FORMAT+'</p>'+
+ '<p><span class="tag">已試 '+st.done+' / '+st.total+'</span><span class="tag">平均最佳 '+st.avg+'%</span>'+
+ '<button class="btn" onclick="openCase(nextCase().id)">▶️ 今日 case：'+esc(nextCase().t)+'</button></p></div>';
+ h+='<div class="card"><h3>🔍 搜尋篩選</h3><p style="display:flex;flex-wrap:wrap;gap:8px">'+
+ '<input type="search" id="caseq" placeholder="搜尋 case/考點/機構…" value="'+esc(caseState.q)+'" aria-label="搜尋 case" style="flex:1 1 220px;padding:10px">'+
+ '<select id="casedom" aria-label="領域"><option value="0">全部領域</option>'+V2_DOMAINS.map(function(d){return '<option value="'+d.n+'">'+d.n+'.0 '+esc(d.zh)+' '+d.w+'%</option>'}).join("")+'</select>'+
+ '<select id="casetype" aria-label="題型"><option value="">全部題型</option>'+["故障診斷","配置","保安","擴充","營運"].map(function(x){return '<option>'+x+'</option>'}).join("")+'</select>'+
+ '<select id="caselv" aria-label="難度"><option value="">全部難度</option>'+["基礎","進階","考試級"].map(function(x){return '<option>'+x+'</option>'}).join("")+'</select>'+
+ '<label class="checkline"><input type="checkbox" id="casefav" '+(caseState.fav?"checked":"")+'> 只睇收藏</label>'+
+ '<label class="checkline"><input type="checkbox" id="caseweak" '+(caseState.weak?"checked":"")+'> 只睇不熟</label></p><div id="caselist"></div></div>';
+ h+=calmHTML();
+ h+='<div class="card"><h3>📚 Case Reference 來源（合法官方/免費/已購，核實 '+VERIFIED_DATE+'）</h3>'+
+ '<p class="small mut">嚴禁 dumps/盜版/真題外洩；下面只收官方、合法免費同已購課程對應，摘要用自己說話，唔抄原文。付費唔自動購買/註冊。</p>'+
+ CASE_REFS.map(function(r){return '<div class="mini" style="margin:8px 0"><b>'+esc(r.t)+'</b> <span class="tag">'+esc(r.cost)+'</span><span class="tag">'+esc(r.dom)+'</span><br><span class="small">'+esc(r.note)+'</span> <a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟</a></div>'}).join("")+'</div>';
+ $("main").innerHTML=h;bindCalm($("main"));
+ $("casedom").value=caseState.dom;$("casetype").value=caseState.type;$("caselv").value=caseState.lv;
+ function drawList(){
+  var q=caseState.q.trim().toLowerCase();
+  var list=CASES.filter(function(c){
+   if(caseState.dom&&c.dom!==caseState.dom)return false;
+   if(caseState.type&&c.type!==caseState.type)return false;
+   if(caseState.lv&&c.lv!==caseState.lv)return false;
+   if(caseState.fav&&!(S.caseFav&&S.caseFav[c.id]))return false;
+   if(caseState.weak&&!(S.caseWeak&&S.caseWeak[c.id]))return false;
+   if(q&&(c.t+" "+c.org+" "+c.points+" "+c.type).toLowerCase().indexOf(q)<0)return false;
+   return true;});
+  $("caselist").innerHTML=list.length?list.map(function(c){
+   var best=S.caseBest&&S.caseBest[c.id];
+   return '<div class="mini" style="margin:10px 0"><b>'+esc(c.t)+'</b><br>'+
+   '<span class="tag">'+c.dom+'.0 '+esc(V2_DOMAINS[c.dom-1].zh)+' '+V2_DOMAINS[c.dom-1].w+'%</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
+   (best!==undefined?'<span class="tag">最佳 '+best+'%</span>':"")+(S.caseFav&&S.caseFav[c.id]?'<span class="tag">⭐收藏</span>':"")+(S.caseWeak&&S.caseWeak[c.id]?'<span class="tag red">🔁不熟</span>':"")+
+   '<br><span class="small mut">考點：'+esc(c.points)+'｜試過 '+((S.caseAttempts&&S.caseAttempts[c.id])||0)+' 次</span><br>'+
+   '<button class="btn" data-opencase="'+c.id+'">開始 case</button>'+
+   '<button class="btn ghost" data-favcase="'+c.id+'">'+(S.caseFav&&S.caseFav[c.id]?"取消收藏":"⭐ 收藏")+'</button>'+
+   '<button class="btn ghost" data-weakcase="'+c.id+'">'+(S.caseWeak&&S.caseWeak[c.id]?"取消不熟":"🔁 標記不熟")+'</button></div>'}).join("")
+   :'<p class="mut">無符合嘅 case，試下放寬篩選。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-opencase]"),function(b){b.onclick=function(){openCase(b.getAttribute("data-opencase"),"guided",false)};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-favcase]"),function(b){b.onclick=function(){var id=b.getAttribute("data-favcase");if(!S.caseFav)S.caseFav={};S.caseFav[id]=!S.caseFav[id];save();drawList();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-weakcase]"),function(b){b.onclick=function(){var id=b.getAttribute("data-weakcase");if(!S.caseWeak)S.caseWeak={};S.caseWeak[id]=!S.caseWeak[id];save();drawList();};});
+ }
+ drawList();
+ $("caseq").oninput=function(){caseState.q=this.value;drawList();};
+ $("casedom").onchange=function(){caseState.dom=+this.value;drawList();};
+ $("casetype").onchange=function(){caseState.type=this.value;drawList();};
+ $("caselv").onchange=function(){caseState.lv=this.value;drawList();};
+ $("casefav").onchange=function(){caseState.fav=this.checked;drawList();};
+ $("caseweak").onchange=function(){caseState.weak=this.checked;drawList();};
+}
+function shuffledOpts(step,seed){var opts=step[1].split("|").map(function(o,i){return {o:o,i:i}});
+ if(seed){for(var i=opts.length-1;i>0;i--){var j=(seed*(i+3))%(i+1);var t=opts[i];opts[i]=opts[j];opts[j]=t;}}
+ return opts;}
+function caseStepsHTML(c,prefix,mode,variant){
+ var seed=variant?((S.caseAttempts&&S.caseAttempts[c.id])||0)+2:0;
+ return c.steps.map(function(s,i){
+  var opts=shuffledOpts(s,seed);
+  return '<div class="q" id="'+prefix+'q'+i+'"><p><b>步驟 '+(i+1)+'：</b>'+esc(s[0])+'</p>'+
+  opts.map(function(x){return '<label><input type="radio" name="'+prefix+'s'+i+'" value="'+x.i+'"><span>'+esc(x.o)+'</span></label>'}).join("")+
+  (mode==="guided"?'<p class="small mut">💡 提示：'+esc(s[3])+'</p>':mode==="half"?'<details><summary>提示（需要先開）</summary><p class="small mut">'+esc(s[3])+'</p></details>':"")+
+  '</div>'}).join("")+
+ '<div class="q" id="'+prefix+'fix"><p><b>改設定：</b>'+esc(c.fix[0])+'</p>'+
+ '<input type="text" id="'+prefix+'fixinput" placeholder="打指令（唔分大小楷）" aria-label="修正指令" style="width:min(520px,100%);padding:10px">'+
+ (mode==="guided"?'<p class="small mut">💡 參考方向：'+esc(c.fix[2])+'</p>':"")+'</div>';
+}
+function scoreCase(c,prefix){
+ var parts=[],score=0;
+ c.steps.forEach(function(s,i){
+  var sel=document.querySelector('input[name="'+prefix+'s'+i+'"]:checked');
+  var ok=sel&&+sel.value===s[2];if(ok)score++;
+  parts.push({ok:!!ok,why:s[4]});});
+ var inp=$(prefix+"fixinput"),txt=inp?inp.value.toLowerCase():"";
+ var fixOk=c.fix[1].every(function(k){return txt.indexOf(k.toLowerCase())>=0});
+ if(fixOk)score++;parts.push({ok:fixOk,why:"參考指令："+c.fix[2]});
+ return {score:score,total:c.steps.length+1,parts:parts,pct:Math.round(score/(c.steps.length+1)*100)};
+}
+function caseExplainHTML(c,res){
+ return '<div class="explain"><b>五層詳解</b><br>'+
+ '① 症狀分層：'+esc(c.complaint)+' 先分影響範圍同層次。<br>'+
+ '② 證據判讀：<pre style="white-space:pre-wrap">'+esc(c.show)+'</pre>'+
+ '③ 根因同逐步判斷：'+res.parts.map(function(p,i){return (p.ok?"✅":"💪")+" 第"+(i+1)+"步 "+esc(p.why)}).join("<br>")+'<br>'+
+ '④ 修正：'+esc(c.fix[2])+'（一次只改一處）<br>'+
+ '⑤ 驗證＋陷阱：改完 ping/show 再驗證。常見陷阱：'+esc(c.trap)+'<br>'+
+ '<b>對應考點：</b>'+esc(c.points)+'｜<b>變體重練：</b>'+esc(c.variant)+'</div>';
+}
+function renderCaseDetail(c){
+ var best=S.caseBest&&S.caseBest[c.id];
+ var mode=caseState.mode||"guided";
+ var h='<div class="card"><button class="btn ghost" onclick="view.caseId=null;render()">⬅ Case 庫</button>'+
+ '<h2>🧩 '+esc(c.t)+'</h2><p><span class="tag">'+v2DomainLabel(c.dom)+'</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
+ (best!==undefined?'<span class="tag">最佳 '+best+'%（只升不跌）</span>':"")+'<span class="tag">試過 '+((S.caseAttempts&&S.caseAttempts[c.id])||0)+' 次</span></p>'+
+ '<p><b>模式（提示淡出）：</b>'+[["guided","引導版（提示+詞彙）"],["half","半提示版"],["exam","考試版（無提示計時）"]].map(function(m){
+  return '<button class="btn '+(mode===m[0]?"":"ghost")+'" data-casemode="'+m[0]+'">'+m[1]+'</button>'}).join("")+
+ '<button class="btn ghost" id="casevariant">'+(caseState.variant?"變體進行中":"🔁 變體重練")+'</button></p>'+
+ (caseState.variant?'<div class="explain"><b>變體情境：</b>'+esc(c.variant)+' 選項次序已打亂，唔好背位置，要背流程。</div>':"")+
+ '<p><b>背景：</b>'+esc(c.bg)+'</p><p><b>拓撲（文字圖）：</b></p><pre style="white-space:pre-wrap">'+esc(c.topo)+'</pre>'+
+ diagramForCase(c)+
+ '<p><b>用戶投訴：</b>'+esc(c.complaint)+'</p><p><b>show 輸出證據：</b></p><pre style="white-space:pre-wrap">'+esc(c.show)+'</pre>'+
+ (mode!=="exam"?'<p class="small"><b>詞彙表：</b>'+esc(c.terms)+'</p>':"")+
+ '<p><b>'+TROUBLE_MNEMONIC+'</b></p>'+
+ '<p class="timer" id="casetimer">'+(mode==="exam"?"08:00":"唔計時，慢慢諗")+'</p>'+
+ caseStepsHTML(c,"case",mode,caseState.variant)+
+ '<p><label>錯因（交卷後標記都得）：<select id="casecause"><option value="">未標記</option><option>概念唔明</option><option>英文誤解</option><option>睇漏證據</option><option>指令記錯</option><option>緊張跳步</option></select></label></p>'+
+ '<button class="btn bad" id="casesubmit">交卷計分（部分分）</button> '+
+ '<button class="btn ghost" id="casefavbtn">'+(S.caseFav&&S.caseFav[c.id]?"取消收藏":"⭐ 收藏")+'</button>'+
+ '<button class="btn ghost" id="caseweakbtn">'+(S.caseWeak&&S.caseWeak[c.id]?"取消不熟":"🔁 標記不熟")+'</button>'+
+ '<button class="btn ghost" onclick="go(\'voice\')">🔊 語音播報呢個 case</button>'+
+ '<div id="caseresult"></div>'+
+ '<p class="small mut">Reference：<a href="'+esc(refById(c.ref).url)+'" target="_blank" rel="noopener">'+esc(refById(c.ref).t)+'</a>（'+esc(refById(c.ref).cost)+'，核實 '+VERIFIED_DATE+'）</p></div>';
+ $("main").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-casemode]"),function(b){
+  b.onclick=function(){caseState.mode=b.getAttribute("data-casemode");renderCaseDetail(c);};});
+ $("casevariant").onclick=function(){caseState.variant=true;caseState.mode=(best!==undefined&&best>=75)?"exam":"half";renderCaseDetail(c);};
+ $("casefavbtn").onclick=function(){if(!S.caseFav)S.caseFav={};S.caseFav[c.id]=!S.caseFav[c.id];save();renderCaseDetail(c);};
+ $("caseweakbtn").onclick=function(){if(!S.caseWeak)S.caseWeak={};S.caseWeak[c.id]=!S.caseWeak[c.id];save();renderCaseDetail(c);};
+ if(mode==="exam"){caseState.left=8*60;clearInterval(caseState.timer);
+  caseState.timer=setInterval(function(){caseState.left--;var el=$("casetimer");
+   if(!el){clearInterval(caseState.timer);return;}
+   var mm=String(Math.max(Math.floor(caseState.left/60),0)).padStart(2,"0"),ss=String(Math.max(caseState.left%60,0)).padStart(2,"0");
+   el.textContent=mm+":"+ss+(caseState.left<=60?" 🔴 最後一分鐘：先揀最似答案":"");
+   if(caseState.left<=0){clearInterval(caseState.timer);$("casesubmit").click();}},1000);}
+ $("casesubmit").onclick=function(){
+  clearInterval(caseState.timer);
+  var res=scoreCase(c,"case");
+  if(!S.caseBest)S.caseBest={};if(!S.caseAttempts)S.caseAttempts={};if(!S.caseCause)S.caseCause={};
+  S.caseAttempts[c.id]=(S.caseAttempts[c.id]||0)+1;
+  if(res.pct>(S.caseBest[c.id]||0))S.caseBest[c.id]=res.pct;
+  var cause=$("casecause").value;if(cause)S.caseCause[c.id]=cause;
+  if(res.pct<75){if(!S.caseWeak)S.caseWeak={};S.caseWeak[c.id]=true;}
+  else if(S.caseWeak)S.caseWeak[c.id]=false;
+  trackMemory("case:"+c.id,res.pct>=75);
+  scheduleSRS("case:"+c.id,res.pct>=75);
+  save();markStudy();
+  $("caseresult").innerHTML='<div class="card"><h3>成績：'+res.score+' / '+res.total+'（'+res.pct+'%，部分分）</h3>'+
+   '<p>'+(res.pct>=75?"🏅 流程好穩。下一步試考試版或者變體重練，練到反射。":"💪 試多一次，唔扣分。睇五層詳解，標記錯因，聽日到期重溫再戰。")+'</p>'+
+   caseExplainHTML(c,res)+
+   '<p><button class="btn" onclick="openCase(\''+c.id+'\',\'half\',true)">🔁 變體重練</button>'+
+   '<button class="btn ghost" onclick="view.caseId=null;render()">返 Case 庫</button></p></div>';
+  $("caseresult").scrollIntoView({behavior:"smooth"});};
+}
+/* ---- 圖解溫習（原創 SVG） ---- */
+var DIAGRAMS=[
+ {id:"osi",t:"OSI 分層圖",dom:1,steps:["應用層 Application：用戶見到嘅程式","傳輸層 Transport：TCP/UDP 分段","網絡層 Network：IP 揀路","數據鏈路層 Data Link：MAC 派送","實體層 Physical：線同訊號"],labels:["Application 應用","Transport 傳輸","Network 網絡","Data Link 數據鏈路","Physical 實體"]},
+ {id:"packet",t:"封包旅程圖",dom:1,steps:["PC 寫封包：來源 IP → 目的 IP","Switch 按 MAC 派去 gateway","Router 按 IP 揀下一跳","去到目的網絡，switch 派俾伺服器"],labels:["PC 電腦","Switch 交換器","Router 路由器","Server 伺服器"]},
+ {id:"subnet",t:"子網切割圖",dom:1,steps:["/24 一大段 256 地址","切 /26：四小段，每段 64","每段扣網絡+廣播，可用 62"],labels:[".0/26",".64/26",".128/26",".192/26"]},
+ {id:"vlan",t:"VLAN Trunk 圖",dom:2,steps:["VLAN10 橙色流量入 trunk 加標籤 10","VLAN20 藍色流量加標籤 20","對面 switch 按標籤分返開"],labels:["VLAN 10","Trunk 中繼","VLAN 20"]},
+ {id:"stp",t:"STP Root 圖",dom:2,steps:["Root Bridge 喺最上，所有路向佢收斂","多餘埠被封鎖防迴圈","線斷咗後備埠先開"],labels:["Root Bridge 根橋","Blocked 封鎖埠","Forwarding 轉發埠"]},
+ {id:"ospf",t:"OSPF 鄰居圖",dom:3,steps:["Hello 打招呼","交換資料庫 DBD","同步完成 FULL，先學路由"],labels:["Hello","EXSTART/Exchange","FULL 完成"]},
+ {id:"nat",t:"NAT 轉換圖",dom:4,steps:["內部 192.168.1.10 出街","Router 換成公網 IP + port","回程按轉換表派返入嚟"],labels:["Inside Local 內部地址","PAT 轉換","Inside Global 公網地址"]},
+ {id:"acl",t:"ACL 流程圖",dom:4,steps:["封包入嚟由第一條規則睇起","第一條符合就 permit/deny","無符合就隱含 deny"],labels:["Rule 10","Rule 20","Implicit Deny 隱含拒絕"]},
+ {id:"dns",t:"DNS 查詢圖",dom:4,steps:["PC 問 DNS：網站名係咩 IP？","DNS 回 A 記錄","PC 用 IP 連伺服器"],labels:["Query 查詢","A Record 回答","Connect 連接"]},
+ {id:"fhrp",t:"HSRP/VRRP 備援圖",dom:3,steps:["虛擬 gateway 10.0.0.1","主路由器轉發，後備監聽","主壞咗後備接手，PC 唔使改設定"],labels:["Virtual IP 虛擬地址","Active/Master 主","Standby/Backup 後備"]},
+ {id:"wireless",t:"無線覆蓋圖",dom:2,steps:["AP 發 SSID 訊號覆蓋範圍","信道唔好同鄰居重疊太多","WPA2/WPA3 加密保護"],labels:["AP 無線接入點","SSID 網絡名","WPA3 加密"]},
+ {id:"topo",t:"校園拓撲圖",dom:2,steps:["核心層高速轉發","分佈層做 VLAN gateway/政策","存取層駁用戶設備"],labels:["Core 核心","Distribution 分佈","Access 存取"]}];
+function diagramSVG(d,step,hide){
+ var boxes=d.labels.map(function(l,i){
+  var x=20+i*(560/Math.max(d.labels.length,1)),w=560/Math.max(d.labels.length,1)-16;
+  var on=i===step;
+  return '<g><rect x="'+x+'" y="55" width="'+w+'" height="70" rx="12" fill="'+(on?"#f2b705":"#e8f2fa")+'" stroke="#0b3d66" stroke-width="'+(on?4:2)+'"/>'+
+  '<text x="'+(x+w/2)+'" y="95" text-anchor="middle" font-size="15" font-weight="700" fill="#14202b">'+esc(hide?"？":l)+'</text>'+
+  (i<d.labels.length-1?'<text x="'+(x+w+2)+'" y="95" font-size="20" fill="#0b3d66">➜</text>':"")+'</g>'}).join("");
+ return '<svg class="diagram" viewBox="0 0 600 160" role="img" aria-label="'+esc(d.t)+'：'+esc(d.steps.join("；"))+'" style="width:100%;height:auto;max-width:720px">'+boxes+
+ '<text x="300" y="150" text-anchor="middle" font-size="14" fill="currentColor">'+esc(d.steps[Math.min(step,d.steps.length-1)]||"")+'</text></svg>';
+}
+function diagramForCase(c){
+ var map={1:"packet",2:"vlan",3:"ospf",4:"acl",5:"dns"};
+ var d=DIAGRAMS.filter(function(x){return x.id===map[c.dom]})[0]||DIAGRAMS[0];
+ return '<details><summary>🖼️ 圖解（'+esc(d.t)+'，原創圖）</summary>'+diagramSVG(d,0,false)+'</details>';
+}
+/* ---- 對照表溫習中心 ---- */
+var TABLES=[
+ {id:"osi",t:"OSI vs TCP/IP",cols:["OSI 層","TCP/IP 層","白話例子"],rows:[["7 Application 應用","Application","瀏覽器/電郵"],["4 Transport 傳輸","Transport","TCP 可靠/UDP 快"],["3 Network 網絡","Internet","IP 揀路"],["2 Data Link 數據鏈路","Network Access","MAC/Switch"],["1 Physical 實體","Network Access","線/光纖"]],m:"口訣：物數網傳會表應（由下而上）",trap:"Switch 主要二層，Router 三層，唔好調轉。",ex:"寄信：內容=應用，門牌=IP，房號=MAC。"},
+ {id:"hub",t:"Hub / Switch / Router",cols:["設備","按咩派","白話"],rows:[["Hub 集線器","全部埠廣播","大聲公，全場聽到"],["Switch 交換器","MAC 地址","管理處按房號派"],["Router 路由器","IP 地址","郵局跨街揀路"]],m:"Hub 全播、Switch 房號、Router 門牌",trap:"Hub 無智能，現代網絡少用。",ex:"同屋企用 switch，出街用 router。"},
+ {id:"macip",t:"MAC vs IP",cols:["","MAC","IP"],rows:[["代表","網卡編號","網絡門牌"],["範圍","同一網絡","跨網絡"],["例子","AA:BB:CC:DD:EE:FF","192.168.1.10"]],m:"MAC 房號、IP 門牌",trap:"跨網段 MAC 會換，IP 目的唔變。",ex:"信封門牌唔變，經手人逐站換。"},
+ {id:"v46",t:"IPv4 vs IPv6",cols:["","IPv4","IPv6"],rows:[["長度","32-bit","128-bit"],["寫法","192.168.1.1","2001:db8::1"],["自動地址","DHCP","SLAAC/DHCPv6"]],m:"v4 四段十進制，v6 冒號十六進制",trap:"IPv6 無廣播，用 multicast。",ex:"地址唔夠用先有 IPv6。"},
+ {id:"tcpudp",t:"TCP vs UDP",cols:["","TCP","UDP"],rows:[["可靠性","確認重傳","唔保證"],["速度","較慢","較快"],["例子","網頁/電郵","DNS/串流/遊戲"]],m:"TCP 掛號信、UDP 明信片",trap:"DNS 多數 UDP，唔係 TCP。",ex:"唔可以錯用 TCP，快要緊用 UDP。"},
+ {id:"ports",t:"常用 Port",cols:["服務","Port","記法"],rows:[["SSH","22","安全登入"],["Telnet","23","明文登入"],["DNS","53","名解析"],["DHCP server/client","67/68","派 IP"],["HTTP/HTTPS","80/443","網頁/加密網頁"],["SNMP","161","監察"]],m:"22 SSH、53 DNS、80/443 網頁",trap:"HTTPS 443 唔係 80。",ex:"Port 好似大廈唔同部門窗口。"},
+ {id:"ad",t:"AD 值",cols:["來源","AD","意思"],rows:[["Connected 直連","0","最可信"],["Static 靜態","1","人手寫"],["OSPF","110","自動學"],["浮動靜態",">1 自訂","後備"]],m:"AD 細者贏",trap:"AD 唔係 metric，係來源可信度。",ex:"兩條路去同一度，揀 AD 細。"},
+ {id:"routes",t:"靜態 / OSPF / 浮動路由",cols:["類型","點嚟","幾時用"],rows:[["Static","人手寫","簡單/預設出街"],["OSPF","自動學","大網絡自動適應"],["Floating","高 AD 靜態","後備線路"]],m:"靜態人寫、OSPF 自學、浮動後備",trap:"浮動 AD 要高過主線先唔搶路。",ex:"主線斷，浮動先浮上嚟。"},
+ {id:"vlan",t:"VLAN / Trunk / Access",cols:["埠類型","載幾多 VLAN","標籤"],rows:[["Access","1 個","唔帶標籤"],["Trunk","多個","802.1Q 標籤"],["Native VLAN","trunk 上 1 個","唔帶標籤"]],m:"Access 一房、Trunk 走廊多房",trap:"Native 兩邊要一致。",ex:"用戶埠 access，switch 之間 trunk。"},
+ {id:"stp",t:"STP/RSTP 狀態同 Guard/Filter",cols:["名稱","作用","陷阱"],rows:[["Root Bridge","全網中心","Priority 細者做"],["PortFast","用戶埠快轉發","唔好開喺 switch 連接埠"],["BPDU Guard","收到 BPDU 封埠","防私駁 switch"],["Root Guard","唔准變 Root Port","防外來搶 Root"],["BPDU Filter","唔發唔收 BPDU","慎用，易生迴圈"]],m:"Guard 保護、Filter 遮住（危險）",trap:"Filter 唔等於 Guard。",ex:"用戶埠 PortFast+BPDU Guard。"},
+ {id:"ether",t:"EtherChannel LACP / PAgP",cols:["協定","主動","被動"],rows:[["LACP（標準）","active","passive"],["PAgP（Cisco）","desirable","auto"]],m:"LACP active/passive，PAgP desirable/auto",trap:"兩邊 passive/auto 永遠唔成。",ex:"至少一邊主動。"},
+ {id:"fhrp",t:"HSRP vs VRRP",cols:["","HSRP","VRRP"],rows:[["標準","Cisco 專有","開放標準"],["主/備叫法","Active/Standby","Master/Backup"],["虛擬 MAC","0000.0c07.acXX","0000.5e00.01XX"]],m:"HSRP Active、VRRP Master",trap:"Priority 大者做主。",ex:"PC gateway 指虛擬 IP。"},
+ {id:"nat",t:"NAT 類型",cols:["類型","對照","例子"],rows:[["Static NAT","一對一固定","伺服器公開"],["Dynamic NAT","一對一池","臨時對外"],["PAT/overload","多對一用 port 分","全公司共用一 IP"]],m:"PAT 多人共用",trap:"無 overload 一對一好快用晒 IP。",ex:"屋企路由器就係 PAT。"},
+ {id:"acl",t:"ACL 標準 / 擴展",cols:["","Standard","Extended"],rows:[["睇咩","來源 IP","來源/目的/協定/port"],["放邊","近目的","近來源"],["編號","1–99","100–199"]],m:"標準只睇來源，擴展睇晒",trap:"最尾隱含 deny any。",ex:"擋某服務要用擴展 ACL。"},
+ {id:"dns",t:"DNS 記錄",cols:["記錄","用途","例子"],rows:[["A","名→IPv4","www→192.0.2.1"],["AAAA","名→IPv6","www→2001:db8::1"],["CNAME","別名→另一名","blog→www"],["MX","電郵伺服器","mail.example"],["NS","權威伺服器","ns1.example"],["PTR","IP→名反查","1.2.0.192.in-addr.arpa"]],m:"A 地址、MX Mail、PTR 反查",trap:"MX preference 細優先。",ex:"網站查 A，電郵查 MX。"},
+ {id:"wpa",t:"WPA2 vs WPA3",cols:["","WPA2","WPA3"],rows:[["加密","AES-CCMP","SAE 更強"],["密碼攻擊防護","較弱","較強"],["相容","廣泛","新設備"]],m:"WPA3 新啲強啲",trap:"WEP 已唔安全，唔好用。",ex:"屋企 Wi-Fi 至少 WPA2。"},
+ {id:"file",t:"SFTP / SCP / TFTP / FTP",cols:["協定","加密","用途"],rows:[["SCP/SFTP","SSH 加密","安全傳配置/映像"],["TFTP","明文 UDP","舊式簡單傳檔"],["FTP","明文","舊式傳檔"]],m:"S 開頭 = Secure",trap:"考試見 secure 就揀 SCP/SFTP。",ex:"備份配置用 SCP。"},
+ {id:"subnet",t:"子網速算",cols:["前綴","可用主機","遮罩尾段"],rows:[["/24","254",".0"],["/25","126",".128"],["/26","62",".192"],["/27","30",".224"],["/28","14",".240"],["/30","2",".252"]],m:"可用 = 2^主機位 - 2",trap:"扣網絡同廣播地址。",ex:"25 部機用 /26 或 /27。"},
+ {id:"cable",t:"線材 / 光纖",cols:["類型","距離","注意"],rows:[["Cat5e/6 銅線","100 米內","唔好超距、查雙工"],["多模光纖","短中距","接頭乾淨"],["單模光纖","長距","唔好同多模撈亂"]],m:"銅短、光遠",trap:"CRC 多 = 線/接頭/雙工問題。",ex:"大廈之間用光纖。"},
+ {id:"versions",t:"v1.1 vs v2.0 考綱",cols:["v1.1","v2.0","變化"],rows:[["Fundamentals 20%","Infrastructure 25%","加重排錯"],["Network Access 20%","Switching 25%","CDP/LLDP 文件"],["IP Connectivity 25%","IP Routing 20%","加 OSPFv3/VRRP"],["IP Services+Security 25%","Services+Security 20%","DNS/SFTP/storm/RA"],["Automation 10%","AI/Ops 10%","Agentic AI/prompt/Ansible"]],m:"v2 五領域 25/25/20/20/10",trap:"QoS/NTP/REST/JSON/SDN/Terraform 降選修，概念仍可能出現。",ex:"預計考新課程就以 v2 主線溫。"}];
+var tableState={q:"",hide:false};
+function renderTables(){
+ var h='<div class="card hero"><h2>📊 對照表溫習中心（'+TABLES.length+' 張）</h2>'+
+ '<p>每張有白話、英文術語、口訣、陷阱、例子。可以遮一欄自測、轉翻卡/練習、語音朗讀、搜尋、列印/匯出精簡包、加入間隔重溫。手機表格可橫捲，唔溢出。</p>'+
+ '<p><input type="search" id="tableq" placeholder="搜尋對照表…" value="'+esc(tableState.q)+'" aria-label="搜尋對照表" style="padding:10px;flex:1"> '+
+ '<button class="btn ghost" id="tablehide">'+(tableState.hide?"顯示答案欄":"🙈 遮一欄自測")+'</button>'+
+ '<button class="btn ghost" id="tableprint">🖨️ 列印/匯出精簡包</button></p><div id="tablelist"></div></div>';
+ $("main").innerHTML=h;
+ function draw(){
+  var q=tableState.q.trim().toLowerCase();
+  var list=TABLES.filter(function(t){return !q||(t.t+" "+t.rows.join(" ")).toLowerCase().indexOf(q)>=0});
+  $("tablelist").innerHTML=list.map(function(t){
+   return '<div class="mini" style="margin:12px 0"><h3>'+esc(t.t)+'</h3><div class="tblwrap"><table><tr>'+
+   t.cols.map(function(c){return "<th>"+esc(c)+"</th>"}).join("")+"</tr>"+
+   t.rows.map(function(r){return "<tr>"+r.map(function(c,i){
+     return "<td>"+(tableState.hide&&i===r.length-1?"<details><summary>諗完先開</summary>"+esc(c)+"</details>":esc(c))+"</td>"}).join("")+"</tr>"}).join("")+
+   '</table></div><p><b>口訣：</b>'+esc(t.m)+'<br><b>陷阱：</b>'+esc(t.trap)+'<br><b>例子：</b>'+esc(t.ex)+'</p>'+
+   '<button class="btn ghost" data-tablevoice="'+t.id+'">🔊 朗讀</button>'+
+   '<button class="btn ghost" data-tablesrs="'+t.id+'">🔁 入間隔重溫</button>'+
+   '<button class="btn ghost" onclick="go(\'practice\')">🧠 去練習</button></div>'}).join("")||'<p class="mut">搵唔到，試下英文術語。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tablevoice]"),function(b){
+   b.onclick=function(){var t=TABLES.filter(function(x){return x.id===b.getAttribute("data-tablevoice")})[0];
+    speakText(t.t+"。"+t.m+"。陷阱："+t.trap,"zh-HK");};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tablesrs]"),function(b){
+   b.onclick=function(){scheduleSRS("table:"+b.getAttribute("data-tablesrs"),false);toast("🔁 已排入聽日重溫");};});
+ }
+ draw();
+ $("tableq").oninput=function(){tableState.q=this.value;draw();};
+ $("tablehide").onclick=function(){tableState.hide=!tableState.hide;renderTables();};
+ $("tableprint").onclick=function(){
+  var txt=TABLES.map(function(t){return "【"+t.t+"】\n"+t.rows.map(function(r){return r.join(" | ")}).join("\n")+"\n口訣："+t.m+"\n陷阱："+t.trap+"\n"}).join("\n");
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="ccna-tables-cheatsheet.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("⬇ 已匯出精簡包（可列印）");};
+}
+/* ---- 拖拉/配對中心 ---- */
+var MATCH_SETS=[
+ {id:"terms",t:"術語 ↔ 定義",pairs:[["VLAN","間房分組"],["Trunk","一線載多 VLAN"],["Gateway","出街大門"],["DHCP","自動派 IP"],["DNS","名變 IP"]]},
+ {id:"ports",t:"Port ↔ 服務",pairs:[["SSH","22"],["HTTPS","443"],["DNS","53"],["DHCP server","67"],["SNMP","161"]]},
+ {id:"ad",t:"AD ↔ 協定/來源",pairs:[["Connected","0"],["Static","1"],["OSPF","110"],["Floating static","高 AD 後備"]]},
+ {id:"cmds",t:"指令 ↔ 用途",pairs:[["show vlan brief","睇 VLAN 清單"],["show ip route","睇路由表"],["show cdp neighbors detail","睇鄰居"],["show access-lists","睇 ACL 命中"],["show ip dhcp binding","睇派地址"]]},
+ {id:"show",t:"show 輸出 ↔ 結論",pairs:[["169.254.x.x","DHCP 無回應"],["CRC 大量上升","線材/雙工問題"],["EXSTART 卡住","OSPF MTU 唔夾"],["兩邊 Active","HSRP 腦裂"],["ARP 無 reply","唔同 VLAN/目標唔存在"]]},
+ {id:"dnsrec",t:"DNS 記錄 ↔ 用途",pairs:[["A","名→IPv4"],["AAAA","名→IPv6"],["CNAME","別名"],["MX","電郵"],["PTR","反查"]]},
+ {id:"osi",t:"OSI 層配對",pairs:[["Application","瀏覽器"],["Transport","TCP/UDP"],["Network","IP"],["Data Link","MAC"],["Physical","線材"]]},
+ {id:"device",t:"拓撲設備/線材配對",pairs:[["Switch","同一網絡派送"],["Router","跨網絡揀路"],["AP","無線接入"],["光纖","長距離"],["銅線 Cat6","100 米內"]]},
+ {id:"order",t:"排錯步驟排序",order:true,pairs:[["1","先睇症狀"],["2","分層定位"],["3","show 驗證"],["4","改一處"],["5","再驗證"]]},
+ {id:"fhrp",t:"HSRP/VRRP 配對",pairs:[["HSRP 主","Active"],["VRRP 主","Master"],["HSRP 備","Standby"],["VRRP 備","Backup"]]}];
+var matchState={set:"terms",sel:null,map:{},checked:false};
+function renderMatchInto(el){
+ var set=MATCH_SETS.filter(function(s){return s.id===matchState.set})[0];
+ var targets=set.pairs.map(function(p){return p[1]}).slice().reverse();
+ el.innerHTML='<p><label>題組：<select id="matchset">'+MATCH_SETS.map(function(s){
+  return '<option value="'+s.id+'">'+esc(s.t)+'</option>'}).join("")+'</select></label> '+
+ '<span class="small mut">手機：點左邊再點右邊（拖拉亦得）；鍵盤 Tab+Enter 都得。即時回饋，唔扣分。</span></p>'+
+ '<div class="grid"><div>'+set.pairs.map(function(p,i){
+  return '<button class="btn ghost" data-matchsrc="'+i+'" draggable="true" style="display:block;width:100%;margin:6px 0">'+esc(p[0])+'</button>'}).join("")+'</div>'+
+ '<div>'+targets.map(function(tg){
+  var assigned=Object.keys(matchState.map).filter(function(k){return matchState.map[k]===tg})[0];
+  var cls="btn";
+  if(matchState.checked&&assigned!==undefined)cls+=set.pairs[+assigned][1]===tg?" good":" bad";
+  return '<button class="'+cls+'" data-matchtgt="'+esc(tg)+'" style="display:block;width:100%;margin:6px 0">'+esc(tg)+(assigned!==undefined?" ← "+esc(set.pairs[+assigned][0]):"")+'</button>'}).join("")+'</div></div>'+
+ '<button class="btn" id="matchcheck">即時核對</button> <button class="btn ghost" id="matchreset">變體重練（重置）</button> <span id="matchfb"></span>';
+ $("matchset").value=matchState.set;
+ $("matchset").onchange=function(){matchState.set=this.value;matchState.map={};matchState.sel=null;matchState.checked=false;renderMatchInto(el);};
+ Array.prototype.forEach.call(el.querySelectorAll("[data-matchsrc]"),function(b){
+  b.onclick=function(){matchState.sel=+b.getAttribute("data-matchsrc");toast("已揀「"+set.pairs[matchState.sel][0]+"」，再點右邊配對");};
+  b.addEventListener("dragstart",function(e){matchState.sel=+b.getAttribute("data-matchsrc");
+   if(e.dataTransfer)e.dataTransfer.setData("text/plain",String(matchState.sel));});});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-matchtgt]"),function(b){
+  function assign(){if(matchState.sel===null){toast("先點左邊項目");return;}
+   matchState.map[matchState.sel]=b.getAttribute("data-matchtgt");matchState.sel=null;matchState.checked=false;renderMatchInto(el);}
+  b.onclick=assign;
+  b.addEventListener("dragover",function(e){e.preventDefault();});
+  b.addEventListener("drop",function(e){e.preventDefault();assign();});});
+ $("matchreset").onclick=function(){matchState.map={};matchState.checked=false;renderMatchInto(el);};
+ $("matchcheck").onclick=function(){
+  var ok=0;set.pairs.forEach(function(p,i){if(matchState.map[i]===p[1])ok++;});
+  matchState.checked=true;renderMatchInto(el);
+  var fb=$("matchfb");
+  fb.innerHTML='<b>'+ok+' / '+set.pairs.length+' 配對正確</b> '+(ok===set.pairs.length?"🏅 全啱！入間隔重溫鞏固。":"💪 試多一次，唔扣分。提示階梯：先諗口訣，再逐對排除。");
+  trackMemory("match:"+set.id,ok===set.pairs.length);
+  scheduleSRS("match:"+set.id,ok===set.pairs.length);save();markStudy();};
+}
+/* ---- 記憶追蹤 ---- */
+function trackMemory(key,correct){
+ if(!S.memTrack)S.memTrack={};
+ var m=S.memTrack[key]||{attempts:0,firstCorrect:null,lastCorrect:null,bestStreak:0,streak:0};
+ m.attempts++;m.streak=correct?m.streak+1:0;
+ if(m.streak>m.bestStreak)m.bestStreak=m.streak;
+ if(correct&&!m.firstCorrect)m.firstCorrect=Date.now();
+ if(correct)m.lastCorrect=Date.now();
+ S.memTrack[key]=m;save();
+}
+function memoryTrackHTML(){
+ var keys=Object.keys(S.memTrack||{});
+ if(!keys.length)return '<p class="mut">未有記憶追蹤紀錄——做一次 case/配對/練習就會開始記：試過幾多次、幾時開始記得、幾時到期。紀錄只升不跌。</p>';
+ return '<div class="tblwrap"><table><tr><th>項目</th><th>試過</th><th>開始記得</th><th>最佳連續</th><th>到期重溫</th></tr>'+
+ keys.slice(-15).reverse().map(function(k){var m=S.memTrack[k],srs=S.srs[k];
+  return "<tr><td>"+esc(k)+"</td><td>"+m.attempts+" 次</td><td>"+(m.firstCorrect?new Date(m.firstCorrect).toLocaleDateString("zh-HK"):"未")+
+  "</td><td>"+m.bestStreak+"</td><td>"+(srs?new Date(srs.due).toLocaleDateString("zh-HK"):"已畢業/未排")+"</td></tr>"}).join("")+'</table></div>';
+}
+function confidenceCalibrationHTML(){
+ var ids=Object.keys(S.answered||{}),sure=ids.filter(function(k){return S.conf&&S.conf[k]==="sure"});
+ var sureOk=sure.filter(function(k){return S.answered[k].correct}).length;
+ var guess=ids.filter(function(k){return S.conf&&S.conf[k]==="guess"});
+ var guessOk=guess.filter(function(k){return S.answered[k].correct}).length;
+ return '<p>信心校準：標「肯定」'+sure.length+' 題，答啱 '+(sure.length?Math.round(sureOk/sure.length*100):0)+'%；'+
+ '標「估」'+guess.length+' 題，答啱 '+(guess.length?Math.round(guessOk/guess.length*100):0)+'%。'+
+ '肯定但答錯嘅位最值得補；估啱嘅要翻卡鞏固，唔好當識咗。</p>';
+}
+/* ---- 練習中心（5 分鐘碎片/交錯/主動回憶/圖解/錯題日記/口訣庫） ---- */
+var practiceState={diagram:"osi",step:0,hide:false,recallIdx:0};
+function renderPractice(){
+ var due=dueList();
+ var h='<div class="card hero"><h2>🧠 練習中心（多練習、多嘗試、記得耐）</h2>'+
+ '<p>5 分鐘一輪、單手易撳、答錯唔扣分唔羞辱。今日到期重溫 '+due.length+' 項，不熟優先。入口收納喺呢度，首頁唔逼。</p>'+
+ '<p><button class="btn" onclick="go(\'flash\')">🎧 翻卡主動回憶</button>'+
+ '<button class="btn ghost" onclick="go(\'subnet\')">🔢 子網短練</button>'+
+ '<button class="btn ghost" onclick="go(\'typing\')">⌨️ 指令短練</button>'+
+ '<button class="btn ghost" onclick="go(\'showdrill\')">👀 show 判讀</button>'+
+ '<button class="btn ghost" onclick="go(\'micro\')">⏱️ 5 分鐘微學習</button>'+
+ '<button class="btn ghost" onclick="go(\'feynman\')">🎙️ 費曼講解</button></p></div>';
+ h+='<div class="card"><h3>🖐️ 拖拉/配對溫習（'+MATCH_SETS.length+' 組）</h3><div id="matchbox"></div></div>';
+ var d=DIAGRAMS.filter(function(x){return x.id===practiceState.diagram})[0]||DIAGRAMS[0];
+ h+='<div class="card"><h3>🖼️ 圖解溫習（'+DIAGRAMS.length+' 幅原創圖）</h3>'+
+ '<p><label>揀圖：<select id="diagramsel">'+DIAGRAMS.map(function(x){return '<option value="'+x.id+'">'+esc(x.t)+'</option>'}).join("")+'</select></label> '+
+ '<button class="btn ghost" id="diagprev">⬅ 上一步</button><button class="btn ghost" id="diagnext">下一步 ➡</button>'+
+ '<button class="btn ghost" id="diaghide">'+(practiceState.hide?"顯示標籤":"🙈 遮標籤自測")+'</button>'+
+ '<button class="btn ghost" id="diagvoice">🔊 語音講圖</button></p>'+
+ '<div style="overflow-x:auto">'+diagramSVG(d,practiceState.step,practiceState.hide)+'</div>'+
+ '<p class="small mut">一步步高亮，可暫停（唔撳就唔郁）、可重播（返第一步）；減少動畫模式下無自動動畫。手機可橫捲放大睇。</p>'+
+ '<div id="diagquiz"><p><b>看圖答題：</b>圖入面第 '+(practiceState.step+1)+' 個標籤係咩？</p>'+
+ d.labels.map(function(l,i){return '<button class="btn ghost" data-diagans="'+i+'">'+esc(l)+'</button>'}).join("")+
+ ' <span id="diagfb"></span></div></div>';
+ h+='<div class="card"><h3>🔀 混合交錯練習（唔同考點撈埋做，記得耐啲）</h3>'+
+ '<p>即學即練小題，同一考點多種問法變體；提交即時核對、部分分、正確線索。</p><div id="mixbox"></div>'+
+ '<button class="btn" id="mixnew">🎲 抽 5 題交錯練習</button></div>';
+ h+='<div class="card"><h3>🌙 睡前/起身輕重溫清單（5 分鐘唔計時）</h3>'+
+ '<p>只睇三樣：① 今日到期 '+(due.length?due.slice(0,5).map(function(x){return esc(srsLabel(x.key))}).join("、"):"（無到期，睇一張對照表）")+
+ ' ② 一句口訣：'+esc(TROUBLE_MNEMONIC)+' ③ 一個 case 變體或者一張圖。做完就休息，唔加碼。</p>'+
+ '<button class="btn ghost" onclick="go(\'tables\')">📊 對照表</button><button class="btn ghost" onclick="go(\'cases\')">🧩 Case</button></div>';
+ h+='<div class="card"><h3>📖 故事串連（香港場景記考點）</h3>'+
+ '<p>想像一間香港學校開學日：新課室攞唔到 IP（DHCP 中繼）→ 財務 VLAN 入唔到伺服器（Trunk）→ 直播室窒（EtherChannel）→ 校長 gateway 唔通（VRRP）→ 半夜告警（syslog）→ 用 AI 幫手但唔貼密碼。用故事順序諗返每個 case，考點就串埋一齊。</p>'+
+ '<button class="btn" onclick="openCase(\'c01\',\'guided\',false)">由故事第一幕開始</button></div>';
+ h+='<div class="card"><h3>✍️ 我的口訣庫（自訂儲存，只存裝置）</h3><div id="mnemlist">'+
+ ((S.myMnemonics||[]).map(function(m,i){return '<p>• '+esc(m)+' <button class="btn ghost" data-mnemdel="'+i+'">刪除</button></p>'}).join("")||'<p class="mut">未有自訂口訣，寫一句你自己記得嘅。</p>')+
+ '</div><p><input type="text" id="mneminput" placeholder="例如：症層證改驗，唔慌唔亂改" style="width:min(420px,100%);padding:10px"> '+
+ '<button class="btn" id="mnemadd">儲存口訣</button></p>'+
+ MEMORY_TIPS.map(function(m){return '<p><b>'+esc(m[0])+'：</b>'+esc(m[1])+'</p>'}).join("")+'</div>';
+ h+='<div class="card"><h3>📓 錯題日記（點解錯／正確線索／下次點認）</h3>'+
+ '<p><input type="text" id="diarywhy" placeholder="點解錯？" style="width:min(300px,100%);padding:10px"> '+
+ '<input type="text" id="diaryclue" placeholder="正確線索係？" style="width:min(300px,100%);padding:10px"> '+
+ '<input type="text" id="diarynext" placeholder="下次點認？" style="width:min(300px,100%);padding:10px"> '+
+ '<button class="btn" id="diaryadd">記低</button></p><div id="diarylist">'+
+ ((S.wrongDiary||[]).slice(-8).reverse().map(function(d){return '<p>• '+esc(d.why)+'｜線索：'+esc(d.clue)+'｜下次：'+esc(d.next)+'</p>'}).join("")||'<p class="mut">未有日記。錯題唔係羞辱，係線索。</p>')+
+ '</div></div>';
+ h+='<div class="card"><h3>🎯 信心校準 + 記憶追蹤</h3>'+confidenceCalibrationHTML()+memoryTrackHTML()+'</div>';
+ h+='<div class="card"><h3>🃏 Anki 匯入（補重溫）</h3><p>貼上 Anki 匯出文字（正面;背面，每行一張），匯入做生字翻卡，入間隔重溫。</p>'+
+ '<textarea id="ankiimport" placeholder="VLAN;間房分組" style="width:100%;min-height:80px"></textarea>'+
+ '<button class="btn" id="ankiimportbtn">匯入翻卡</button> <span id="ankiimportfb"></span></div>';
+ h+='<div class="card"><h3>📄 一頁精華卡（每模塊一頁）</h3>'+
+ '<p><label>模塊：<select id="onepage">'+MODS.map(function(m){return '<option value="'+m.id+'">Mod '+String(m.id).padStart(2,"0")+" "+esc(m.t)+'</option>'}).join("")+'</select></label> '+
+ '<button class="btn ghost" id="onepagevoice">🔊 語音讀精華</button> <button class="btn ghost" id="onepagedl">⬇ 匯出列印</button></p><div id="onepagebody"></div></div>';
+ $("main").innerHTML=h;
+ renderMatchInto($("matchbox"));
+ $("diagramsel").value=practiceState.diagram;
+ $("diagramsel").onchange=function(){practiceState.diagram=this.value;practiceState.step=0;renderPractice();};
+ $("diagprev").onclick=function(){practiceState.step=Math.max(0,practiceState.step-1);renderPractice();};
+ $("diagnext").onclick=function(){practiceState.step=Math.min(d.steps.length-1,practiceState.step+1);renderPractice();};
+ $("diaghide").onclick=function(){practiceState.hide=!practiceState.hide;renderPractice();};
+ $("diagvoice").onclick=function(){speakText(d.t+"。"+d.steps.join("。"),"zh-HK");};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-diagans]"),function(b){
+  b.onclick=function(){var ok=+b.getAttribute("data-diagans")===practiceState.step;
+   $("diagfb").innerHTML=ok?"✅ 啱！":"💪 試多一次，唔扣分。提示：睇下面步驟文字。";
+   trackMemory("diagram:"+d.id,ok);scheduleSRS("diagram:"+d.id,ok);save();};});
+ $("mixnew").onclick=function(){
+  var pool=[];
+  V2_QUIZ.forEach(function(q,i){pool.push({q:q,tag:"v2.0 新增考點"});});
+  MODS.forEach(function(m){m.quiz.slice(0,6).forEach(function(q){pool.push({q:q,tag:"Mod "+String(m.id).padStart(2,"0")});});});
+  var picks=[];for(var i=0;i<5;i++)picks.push(pool[Math.floor(Math.random()*pool.length)]);
+  $("mixbox").innerHTML=picks.map(function(p,i){
+   return '<p class="small mut"><span class="tag">'+esc(p.tag)+'</span></p>'+questionHTML(p.q,i,"x",false)}).join("")+
+   '<button class="btn bad" id="mixsubmit">即時核對</button><div id="mixresult"></div>';
+  bindQuestionTools(picks.map(function(p){return p.q}),"x");
+  $("mixsubmit").onclick=function(){
+   var ans=collectAnswers(picks.map(function(p){return p.q}),"x"),ok=0;
+   ans.forEach(function(a,i){if(a.correct)ok++;var box=$("xq"+i);box.classList.add(a.correct?"right":"wrong");
+    box.insertAdjacentHTML("beforeend",explainHTML(picks[i].q,a));});
+   trackMemory("mix",ok>=4);save();markStudy();
+   $("mixresult").innerHTML='<div class="explain"><b>'+ok+' / 5</b> '+(ok>=4?"🏅 交錯練習好穩。":"💪 試多一次，睇詳解線索，錯嘅入錯題日記。")+'</div>';};};
+ $("mnemadd").onclick=function(){var v=$("mneminput").value.trim();if(!v)return;
+  if(!S.myMnemonics)S.myMnemonics=[];S.myMnemonics.push(v);save();renderPractice();};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-mnemdel]"),function(b){
+  b.onclick=function(){S.myMnemonics.splice(+b.getAttribute("data-mnemdel"),1);save();renderPractice();};});
+ $("diaryadd").onclick=function(){
+  if(!S.wrongDiary)S.wrongDiary=[];
+  S.wrongDiary.push({why:$("diarywhy").value,clue:$("diaryclue").value,next:$("diarynext").value,ts:Date.now()});
+  save();renderPractice();};
+ $("ankiimportbtn").onclick=function(){
+  var lines=$("ankiimport").value.split("\n").filter(Boolean),n=0;
+  if(!S.myWords)S.myWords=[];
+  lines.forEach(function(line){var parts=line.split(";");if(parts.length>=2){
+   S.myWords.push({word:parts[0].trim(),zh:parts.slice(1).join(";").trim()});
+   scheduleSRS("c:"+parts[0].trim(),false);n++;}});
+  save();$("ankiimportfb").textContent="✅ 匯入 "+n+" 張，已排重溫。";};
+ function drawOnePage(){
+  var m=modById(+$("onepage").value);
+  $("onepagebody").innerHTML='<div class="mini"><b>Mod '+String(m.id).padStart(2,"0")+" "+esc(m.t)+'</b><p>'+esc(m.goal||"")+'</p>'+
+  (m.concepts?m.concepts.slice(0,5).map(function(c){return '<p><b>'+esc(c[0])+'：</b>'+esc(c[1])+'</p>'}).join(""):"")+
+  (m.specs?'<p>'+m.specs.map(function(s){return '<span class="tag">'+esc(s[0])+" "+esc(s[1])+'</span>'}).join("")+'</p>':"")+'</div>';
+ }
+ drawOnePage();$("onepage").onchange=drawOnePage;
+ $("onepagevoice").onclick=function(){var m=modById(+$("onepage").value);
+  speakText(m.t+"。"+(m.goal||"")+"。"+(m.concepts?m.concepts.slice(0,3).map(function(c){return c[0]+"，"+c[1]}).join("。"):""),"zh-HK");};
+ $("onepagedl").onclick=function(){var m=modById(+$("onepage").value);
+  var txt="Mod "+m.id+" "+m.t+"\n"+(m.goal||"")+"\n"+(m.concepts?m.concepts.map(function(c){return c[0]+"："+c[1]}).join("\n"):"");
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="ccna-onepage-mod"+m.id+".txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);};
+}
+/* ---- Lab 庫（20 個，原創） ---- */
+var LABS=[
+{id:"l01",dom:1,lv:"基礎",t:"IOS 基本操作與儲存",goal:"識入特權/全局模式，改主機名，儲存配置。",topo:"PC — console — R1",steps:["enable","configure terminal","hostname R1","copy running-config startup-config"],check:"show running-config | include hostname",trap:"唔儲存重啟就無晒。",variant:"變體：加 banner motd。"},
+{id:"l02",dom:4,lv:"基礎",t:"SSH 安全登入",goal:"關 Telnet，開 SSH 用本地用戶登入。",topo:"PC — SW1",steps:["hostname SW1","ip domain-name school.local","crypto key generate rsa modulus 1024","username admin secret StrongPass1","line vty 0 4","transport input ssh","login local"],check:"show ip ssh",trap:"無 hostname/domain 就生唔到 key。",variant:"變體：只准管理網段 SSH（ACL）。"},
+{id:"l03",dom:2,lv:"基礎",t:"VLAN 與 Access 埠",goal:"建 VLAN 10/20，用戶埠入啱 VLAN。",topo:"PC — SW1 Gi0/5",steps:["vlan 10","name STAFF","interface Gi0/5","switchport mode access","switchport access vlan 10"],check:"show vlan brief",trap:"唔 set mode access 可能變 trunk。",variant:"變體：語音 VLAN。"},
+{id:"l04",dom:2,lv:"進階",t:"Trunk 與 Native VLAN",goal:"Switch 之間 trunk 載 VLAN 10/20，native 一致。",topo:"SW1 Gi0/24 — SW2 Gi0/24",steps:["interface Gi0/24","switchport mode trunk","switchport trunk allowed vlan 10,20","switchport trunk native vlan 1"],check:"show interfaces trunk",trap:"Allowed 漏 VLAN 就唔通。",variant:"變體：allowed 加 VLAN 30。"},
+{id:"l05",dom:2,lv:"進階",t:"Inter-VLAN Routing（SVI）",goal:"L3 switch SVI 做 VLAN gateway 互通。",topo:"SW1 SVI VLAN10/20",steps:["ip routing","interface vlan 10","ip address 10.0.10.1 255.255.255.0","interface vlan 20","ip address 10.0.20.1 255.255.255.0"],check:"show ip route",trap:"唔開 ip routing SVI 唔轉發。",variant:"變體：Router-on-a-stick 子介面。"},
+{id:"l06",dom:2,lv:"進階",t:"EtherChannel LACP",goal:"雙線綁一條加頻寬同備援。",topo:"SW1 Gi0/1-2 — SW2 Gi0/1-2",steps:["interface range Gi0/1-2","channel-group 1 mode active","interface port-channel 1","switchport mode trunk"],check:"show etherchannel summary",trap:"兩邊 passive 唔成。",variant:"變體：PAgP desirable/auto。"},
+{id:"l07",dom:2,lv:"進階",t:"STP Root 與 Guard",goal:"指定核心做 Root，用戶埠 PortFast+BPDU Guard。",topo:"SW-Core — SW-Access Gi0/5 用戶",steps:["spanning-tree vlan 1 priority 4096","interface Gi0/5","spanning-tree portfast","spanning-tree bpduguard enable"],check:"show spanning-tree",trap:"PortFast 唔好開喺 switch 連接埠。",variant:"變體：Root Guard。"},
+{id:"l08",dom:3,lv:"基礎",t:"靜態與預設路由",goal:"寫去總部同出街嘅路。",topo:"R1 — ISP 203.0.113.1",steps:["ip route 0.0.0.0 0.0.0.0 203.0.113.1","ip route 10.10.0.0 255.255.0.0 10.0.12.1"],check:"show ip route",trap:"下一跳要喺直連網段。",variant:"變體：主機路由 /32。"},
+{id:"l09",dom:3,lv:"進階",t:"浮動靜態後備路由",goal:"主線斷先轉後備。",topo:"R1 主線+4G 後備",steps:["ip route 0.0.0.0 0.0.0.0 203.0.113.1","ip route 0.0.0.0 0.0.0.0 198.51.100.1 10"],check:"show ip route",trap:"後備 AD 要較高。",variant:"變體：AD 改 50。"},
+{id:"l10",dom:3,lv:"進階",t:"OSPFv2 單區域",goal:"兩部 router 互學路由到 FULL。",topo:"R1 — R2 Area 0",steps:["router ospf 1","network 10.0.12.0 0.0.0.3 area 0","network 192.168.1.0 0.0.0.255 area 0"],check:"show ip ospf neighbor",trap:"Wildcard 唔好寫成遮罩。",variant:"變體：Passive-interface 用戶段。"},
+{id:"l11",dom:3,lv:"考試級",t:"OSPFv3 IPv6",goal:"IPv6 網絡互學路由。",topo:"R1 — R2 IPv6",steps:["ipv6 unicast-routing","interface Gi0/0","ipv6 ospf 1 area 0"],check:"show ipv6 ospf neighbor",trap:"先開 ipv6 unicast-routing。",variant:"變體：手動 router-id。"},
+{id:"l12",dom:3,lv:"進階",t:"HSRP/VRRP 備援 Gateway",goal:"雙 router 共用虛擬 gateway。",topo:"R1+R2 gateway 10.0.0.1",steps:["interface Gi0/0","standby 1 ip 10.0.0.1","standby 1 priority 110","standby 1 preempt"],check:"show standby brief",trap:"虛擬 IP 唔好同真 IP 重複。",variant:"變體：VRRP vrrp 1 ip。"},
+{id:"l13",dom:4,lv:"進階",t:"DHCP 伺服器與中繼排錯",goal:"派地址加跨網段中繼。",topo:"R1 DHCP + 遠端 VLAN",steps:["ip dhcp excluded-address 10.0.20.1 10.0.20.10","ip dhcp pool STAFF","network 10.0.20.0 255.255.255.0","default-router 10.0.20.1","interface Gi0/1","ip helper-address 10.0.1.10"],check:"show ip dhcp binding",trap:"Excluded 食晒 pool 就無地址派。",variant:"變體：DNS server 選項。"},
+{id:"l14",dom:4,lv:"基礎",t:"DNS 記錄判讀",goal:"分清 A/AAAA/CNAME/MX/NS/PTR 用途。",topo:"PC — DNS 10.0.0.53",steps:["nslookup www.example.org","nslookup -type=mx example.org","ip name-server 10.0.0.53"],check:"show hosts",trap:"電郵查 MX 唔係 A。",variant:"變體：PTR 反查。"},
+{id:"l15",dom:4,lv:"進階",t:"NAT/PAT 配置",goal:"全公司共用一公網 IP。",topo:"LAN — R1 — ISP",steps:["access-list 1 permit 192.168.1.0 0.0.0.255","ip nat inside source list 1 interface Gi0/1 overload","interface Gi0/0","ip nat inside","interface Gi0/1","ip nat outside"],check:"show ip nat translations",trap:"Inside/outside 標錯唔生效。",variant:"變體：靜態 NAT 伺服器。"},
+{id:"l16",dom:4,lv:"進階",t:"ACL 保安配置",goal:"只准財務入伺服器某服務。",topo:"財務 VLAN — R1 — Server",steps:["access-list 110 permit tcp 10.0.10.0 0.0.0.255 host 10.0.5.10 eq 443","access-list 110 deny ip any any log","interface Gi0/1","ip access-group 110 out"],check:"show access-lists",trap:"隱含 deny，方向要諗清。",variant:"變體：標準 ACL。"},
+{id:"l17",dom:2,lv:"基礎",t:"無線 WLAN 基礎",goal:"SSID + WPA2/WPA3 安全設定概念。",topo:"AP — WLC — SW1",steps:["wlan STAFF 1 STAFF","security wpa akm psk","security wpa wpa2 ciphers aes enable","no shutdown"],check:"show wlan summary",trap:"WEP 唔安全唔好用。",variant:"變體：訪客 SSID 隔離。"},
+{id:"l18",dom:4,lv:"基礎",t:"SFTP/SCP 安全備份",goal:"加密傳配置，唔用明文。",topo:"R1 — 檔案伺服器",steps:["ip ssh version 2","copy running-config scp:"],check:"show ip ssh",trap:"先開 SSH 先用到 SCP。",variant:"變體：copy scp: flash: 升級映像。"},
+{id:"l19",dom:2,lv:"基礎",t:"CDP/LLDP 文件核實",goal:"用鄰居輸出核對拓撲文件。",topo:"SW1 — SW2/SW3",steps:["show cdp neighbors detail","show lldp neighbors detail"],check:"show cdp neighbors",trap:"文件唔係證據，輸出先係。",variant:"變體：關閉用戶埠 CDP 保安。"},
+{id:"l20",dom:5,lv:"考試級",t:"Packet Capture + AI 營運情境",goal:"睇擷取判讀 DHCP/ARP，安全用 AI 幫手。",topo:"PC — SW1（mirror）— 監察",steps:["show ip dhcp binding","show arp","show logging"],check:"show interfaces",trap:"貼 AI 前刪密碼同客戶資料。",variant:"變體：Syslog severity 分流。"},
+{id:"l21",dom:1,lv:"基礎",t:"客戶端連線排錯（Win/mac/Linux）",goal:"三系統查 IP/gateway/DNS 順序。",topo:"PC — SW1 — R1",steps:["ipconfig /all","ping 10.0.20.1","nslookup www.example.org"],check:"ipconfig /all",trap:"APIPA 先查 DHCP 唔查 DNS。",variant:"變體：Linux ip addr / ip route。"},
+{id:"l22",dom:1,lv:"進階",t:"線材光纖診斷",goal:"睇 CRC/雙工/速度判讀實體層。",topo:"SW1 Gi0/1 — SW2",steps:["show interfaces Gi0/1","show interfaces status","interface Gi0/1","duplex full","speed 1000"],check:"show interfaces Gi0/1",trap:"兩邊協商要一致。",variant:"變體：光功率異常點查。"}];
+var labState={dom:0,mode:"guided",open:null};
+function renderLabs(){
+ if(labState.open)return renderLabDetail(LABS.filter(function(l){return l.id===labState.open})[0]);
+ var h='<div class="card hero"><h2>⌨️ Lab 庫（'+LABS.length+' 個）</h2>'+
+ '<p>v2 五領域＋零基礎分級：跟做逐行 → 半提示 → 盲打考試版。每 Lab 白話目標、拓撲、逐步指令 Copy、驗證 show、常見錯、自動檢查/盲打比對、變體。Packet Tracer 合法免費下載見 Reference。</p>'+
+ '<p><a href="https://www.netacad.com/courses/getting-started-cisco-packet-tracer?courseLang=en-US" target="_blank" rel="noopener">📥 Cisco NetAcad Packet Tracer（官方免費）</a></p>'+
+ '<p><label>領域：<select id="labdom"><option value="0">全部</option>'+V2_DOMAINS.map(function(d){return '<option value="'+d.n+'">'+d.n+'.0 '+esc(d.zh)+'</option>'}).join("")+'</select></label></p><div id="lablist"></div></div>';
+ $("main").innerHTML=h;$("labdom").value=labState.dom;
+ function draw(){
+  var list=LABS.filter(function(l){return !labState.dom||l.dom===labState.dom});
+  $("lablist").innerHTML=list.map(function(l){
+   return '<div class="mini" style="margin:10px 0"><b>'+esc(l.t)+'</b> <span class="tag">'+l.dom+'.0 '+esc(V2_DOMAINS[l.dom-1].zh)+'</span><span class="tag">'+esc(l.lv)+'</span>'+
+   (S.labBest&&S.labBest[l.id]!==undefined?'<span class="tag">最佳 '+S.labBest[l.id]+'%</span>':"")+
+   '<br><span class="small">'+esc(l.goal)+'</span><br><button class="btn" data-openlab="'+l.id+'">開始 Lab</button></div>'}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-openlab]"),function(b){
+   b.onclick=function(){labState.open=b.getAttribute("data-openlab");renderLabs();};});
+ }
+ draw();$("labdom").onchange=function(){labState.dom=+this.value;draw();};
+}
+function renderLabDetail(l){
+ var mode=labState.mode;
+ var h='<div class="card"><button class="btn ghost" id="labback">⬅ Lab 庫</button>'+
+ '<h2>⌨️ '+esc(l.t)+'</h2><p><span class="tag">'+v2DomainLabel(l.dom)+'</span><span class="tag">'+esc(l.lv)+'</span></p>'+
+ '<p><b>白話目標：</b>'+esc(l.goal)+'</p><p><b>拓撲：</b></p><pre style="white-space:pre-wrap">'+esc(l.topo)+'</pre>'+
+ diagramForCase({dom:l.dom})+
+ '<p><b>模式：</b>'+[["guided","跟做逐行"],["half","半提示"],["blind","盲打考試版"]].map(function(m){
+  return '<button class="btn '+(mode===m[0]?"":"ghost")+'" data-labmode="'+m[0]+'">'+m[1]+'</button>'}).join("")+'</p>';
+ if(mode==="guided"){
+  h+='<h3>逐步指令（逐行打，唔跳步）</h3>'+l.steps.map(function(s,i){
+   return '<p>'+(i+1)+'. <code>'+esc(s)+'</code> <button class="btn ghost" data-copycmd="'+esc(s)+'">複製</button></p>'}).join("");
+ }else if(mode==="half"){
+  h+='<p>提示：共 '+l.steps.length+' 步，第一步係 <code>'+esc(l.steps[0])+'</code>。其餘自己諗，唔明開下面參考。</p>'+
+  '<details><summary>參考指令（需要先開）</summary>'+l.steps.map(function(s){return '<p><code>'+esc(s)+'</code></p>'}).join("")+'</details>';
+ }
+ h+='<h3>盲打/自動檢查</h3><p>逐行打你嘅指令，提交即時核對邊行啱邊行錯（部分分）。</p>'+
+ '<textarea id="labinput" placeholder="逐行輸入指令…" aria-label="Lab 指令輸入" style="width:100%;min-height:140px"></textarea>'+
+ '<p><button class="btn bad" id="labcheck">即時核對評分</button> '+
+ aiBtn("lab","AI Lab 檢查員評語","Lab："+l.t+"，目標："+l.goal+"，參考步驟："+l.steps.join("；")+"。請評我貼出嘅指令/show，唔好直接俾晒答案，先提示。")+'</p>'+
+ '<div id="labresult"></div>'+
+ '<p><b>驗證 show：</b><code>'+esc(l.check)+'</code>——見到預期輸出先算啱。</p>'+
+ '<p><b>常見錯：</b>'+esc(l.trap)+'</p><p><b>變體：</b>'+esc(l.variant)+'</p>'+
+ '<p class="small mut">Packet Tracer：用官方免費版重建拓撲再打一次，肌肉記憶會深啲。</p></div>';
+ $("main").innerHTML=h;bindAIBtns($("main"));
+ $("labback").onclick=function(){labState.open=null;renderLabs();};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-labmode]"),function(b){
+  b.onclick=function(){labState.mode=b.getAttribute("data-labmode");renderLabDetail(l);};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-copycmd]"),function(b){
+  b.onclick=function(){copyText(b.getAttribute("data-copycmd"),"已複製指令 ✓");};});
+ $("labcheck").onclick=function(){
+  var lines=$("labinput").value.split("\n").map(function(x){return x.trim().toLowerCase()}).filter(Boolean);
+  var ok=0,rows=l.steps.map(function(s,i){
+   var hit=lines.indexOf(s.toLowerCase())>=0;if(hit)ok++;
+   return '<p>'+(hit?"✅":"💪")+' 第'+(i+1)+'步 <code>'+esc(s)+'</code>'+(hit?"":" —— 未打啱，試多一次")+'</p>'}).join("");
+  var pct=Math.round(ok/l.steps.length*100);
+  if(!S.labBest)S.labBest={};if(pct>(S.labBest[l.id]||0))S.labBest[l.id]=pct;
+  trackMemory("lab:"+l.id,pct>=75);scheduleSRS("lab:"+l.id,pct>=75);save();markStudy();
+  $("labresult").innerHTML='<div class="explain"><b>'+ok+' / '+l.steps.length+'（'+pct+'%，部分分）</b>'+rows+
+  '<p>下一步：'+(pct>=75?"試盲打考試版或者變體。":"睇常見錯："+esc(l.trap)+"，再試一次。")+'</p></div>';};
+}
+/* ---- 文章/文件資源（已核實連結） ---- */
+var ARTICLES=[
+ {id:"a1",t:"Cisco 官方 v2.0 考綱（逐點對照）",kind:"官方文件",cost:"免費・官方",lang:"English",mins:30,dom:"全部",must:"必睇",url:"https://learningnetwork.cisco.com/s/ccna-v2-exam-topics"},
+ {id:"a2",t:"Cisco 官方 v1.1 考綱（參考對照）",kind:"官方文件",cost:"免費・官方",lang:"English",mins:30,dom:"v1.1 參考",must:"選睇",url:"https://learningnetwork.cisco.com/s/ccna-exam-topics"},
+ {id:"a3",t:"IP Network Basics：v2.0 Explained（五領域概覽）",kind:"免費教學",cost:"免費",lang:"English",mins:20,dom:"全部",must:"必睇",url:"https://ipnetworkbasics.com/ccna-course/ccna-v2-exam-explained/"},
+ {id:"a4",t:"Practical Networking：Subnetting Mastery",kind:"免費教學",cost:"免費",lang:"English",mins:75,dom:"領域1 子網",must:"必睇",url:"https://www.practicalnetworking.net/stand-alone/subnetting-mastery/"},
+ {id:"a5",t:"Cisco NetAcad Packet Tracer 入門",kind:"官方 Lab",cost:"免費・官方",lang:"English",mins:30,dom:"Lab",must:"必睇",url:"https://www.netacad.com/courses/getting-started-cisco-packet-tracer?courseLang=en-US"},
+ {id:"a6",t:"Cisco U. 免費教學短片",kind:"官方影片",cost:"免費・官方",lang:"English",mins:60,dom:"領域5",must:"選睇",url:"https://learningnetwork.cisco.com/s/topic/0TO6e000002N5qPGAS/cisco-u-tutorials"},
+ {id:"a7",t:"Jeremy's IT Lab 完整課程播放清單",kind:"免費影片",cost:"免費",lang:"English",mins:3480,dom:"領域1-4",must:"必睇",url:"https://www.youtube.com/playlist?list=PLhTW6Fulbw1Tqaa9cTEpAZo86TCO6xfYS"},
+ {id:"a8",t:"Keith Barker CCNA Labs",kind:"免費影片",cost:"免費",lang:"English",mins:600,dom:"領域2-3",must:"選睇",url:"https://ogit.online/sloth"},
+ {id:"a9",t:"Anthony Sequeira CCNA V2 系列入口",kind:"免費影片",cost:"免費",lang:"English",mins:25,dom:"v2 入口",must:"必睇",url:"https://www.youtube.com/watch?v=cpE70n-bXnw"},
+ {id:"a10",t:"Udemy CCNA Complete（已購章節對應）",kind:"已購課程",cost:"已購",lang:"English",mins:1800,dom:"全部",must:"選睇",url:"https://www.udemy.com/course/ccna-complete/"}];
+function articlesHTML(){
+ return productCompareHTML()+'<div class="card"><h3>📰 文章/文件/影片資源中心（'+ARTICLES.length+' 條，核實 '+VERIFIED_DATE+'）</h3>'+
+ '<p class="small mut">逐條標免費/已購、語言、時長、對應領域、必睇次序。付費唔自動購買/註冊；嚴禁 dumps/盜版。摘要自己說話，唔抄原文。</p>'+
+ ARTICLES.map(function(a,i){
+  return '<div class="mini" style="margin:8px 0"><label class="checkline"><input type="checkbox" data-resdone="'+a.id+'" '+(S.resDone&&S.resDone[a.id]?"checked":"")+'> <span><b>'+(i+1)+'. '+esc(a.t)+'</b></span></label>'+
+  '<span class="tag">'+esc(a.kind)+'</span><span class="tag">'+esc(a.cost)+'</span><span class="tag">'+esc(a.lang)+'</span><span class="tag">約 '+a.mins+' 分鐘</span><span class="tag">'+esc(a.dom)+'</span><span class="tag'+(a.must==="必睇"?" red":"")+'">'+a.must+'</span> '+
+  '<a href="'+esc(a.url)+'" target="_blank" rel="noopener">開啟</a> '+
+  '<button class="btn ghost" onclick="go(\'tables\')">📊 對照表</button><button class="btn ghost" onclick="go(\'practice\')">🖼️ 圖解</button></div>'}).join("")+'</div>';
+}
+function bindArticles(root){
+ Array.prototype.forEach.call((root||document).querySelectorAll("[data-resdone]"),function(cb){
+  cb.onchange=function(){if(!S.resDone)S.resDone={};S.resDone[cb.getAttribute("data-resdone")]=cb.checked;save();};});
+}
+/* ---- 語音溫習 ---- */
+function speakText(txt,lang){
+ if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀，可以自己讀出嚟");return false;}
+ speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(txt);u.lang=lang||"zh-HK";
+ u.rate=(S.prefs&&S.prefs.speechRate)||0.95;
+ var allv=speechSynthesis.getVoices();
+ var pref=allv.filter(function(v){return v.voiceURI===(S.prefs&&S.prefs.speechVoice)});
+ var vs=allv.filter(function(v){return v.lang&&(lang==="en-US"?v.lang.indexOf("en")===0:/zh|yue/i.test(v.lang))});
+ if(pref.length)u.voice=pref[0];else if(vs.length)u.voice=vs[0];
+ speechSynthesis.speak(u);return true;
+}
+var voiceState={queue:[],i:0,playing:false,auto:true,pauseSec:3};
+function voiceQueueBuild(mode){
+ var q=[];
+ if(mode==="flash"){
+  allCards().filter(function(c){return S.cards["c:"+c.front]==="unknown"}).concat(allCards().slice(0,10)).slice(0,10)
+   .forEach(function(c){q.push({t:"翻卡："+c.front,lang:"en-US",a:c.back});});
+ }else if(mode==="case"){
+  var c=nextCase();q.push({t:"Case 情境："+c.t+"。"+c.bg+" 用戶投訴："+c.complaint,lang:"zh-HK",a:"口訣："+TROUBLE_MNEMONIC});
+ }else if(mode==="mnemonic"){
+  MEMORY_TIPS.forEach(function(m){q.push({t:m[0]+"："+m[1],lang:"zh-HK",a:m[1]});});
+  (S.myMnemonics||[]).forEach(function(m){q.push({t:"我的口訣："+m,lang:"zh-HK",a:m});});
+ }else if(mode==="wrong"){
+  if(S.wrong.length)S.wrong.slice(0,8).forEach(function(w){var qq=modById(w.mod).quiz[w.q];
+   q.push({t:qq[0],lang:"en-US",a:"中文："+qq[1]+"。機制："+qq[4]});});
+  else q.push({t:"錯題本係空嘅，做得好。去做一個 case 保持手感。",lang:"zh-HK",a:""});
+ }else if(mode==="terms"){
+  ZERO_GLOSSARY.forEach(function(g){q.push({t:g[0],lang:"en-US",a:g[1]});});
+ }else{
+  var vt=V2_TOPICS[Math.floor(Math.random()*V2_TOPICS.length)];
+  q.push({t:"5 分鐘語音微學習："+vt.t+"。"+vt.body,lang:"zh-HK",a:vt.cmd});
+ }
+ return q;
+}
+function renderVoice(){
+ var voices=("speechSynthesis" in window)?speechSynthesis.getVoices():[];
+ var zhVoices=voices.filter(function(v){return /zh|yue/i.test(v.lang||"")});
+ var h='<div class="card hero"><h2>🔊 語音溫習</h2>'+
+ '<p>繁中/廣東話講解朗讀、英文題幹術語跟讀、翻卡語音問答（聽問題→停頓→播答案）、case 播報、口訣重複、錯題復盤。speechSynthesis 本機朗讀，唔上傳。</p>'+
+ '<p class="small mut">誠實限制：WebApp 以前景播放為主，鎖屏/背景可能被系統暫停；廣東話質素同辨識視裝置而定，廣東話辨識未驗。唔支援朗讀嘅裝置會提示，唔假裝。</p>'+
+ '<p><span class="tag">裝置聲音 '+voices.length+' 個</span><span class="tag">中文/粵語聲音 '+zhVoices.length+' 個</span>'+
+ (voices.length?"":'<span class="tag red">未偵測到聲音（可能要等載入或裝置唔支援）</span>')+'</p>'+
+ '<p><label>模式：<select id="voicemode"><option value="flash">翻卡問答（不熟優先）</option><option value="case">Case 情境播報</option>'+
+ '<option value="mnemonic">口訣重複</option><option value="wrong">錯題語音復盤</option><option value="terms">術語跟讀</option><option value="micro">5 分鐘微學習</option></select></label> '+
+ '<label>語速 <input type="range" id="voicerate" min="0.6" max="1.4" step="0.05" value="'+((S.prefs&&S.prefs.speechRate)||0.95)+'"></label> '+
+ '<label class="checkline"><input type="checkbox" id="voiceauto" checked> 自動連播</label></p>'+
+ '<p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="voiceplay" style="min-height:52px;flex:1">▶️ 播放</button>'+
+ '<button class="btn ghost" id="voicepause" style="min-height:52px">⏸️ 暫停/繼續</button>'+
+ '<button class="btn ghost" id="voicereplay" style="min-height:52px">🔁 重播</button>'+
+ '<button class="btn ghost" id="voiceprev" style="min-height:52px">⬅ 上一張</button>'+
+ '<button class="btn ghost" id="voicenext" style="min-height:52px">下一張 ➡</button>'+
+ '<button class="btn bad" id="voicestop" style="min-height:52px">⏹️ 停止</button></p>'+
+ '<div id="voicebody" aria-live="polite"><p class="mut">揀模式撳播放。翻卡模式會先播問題，停頓 '+voiceState.pauseSec+' 秒俾你諗，再播答案。</p></div>'+
+ '<h3>🎙️ 可選語音答題（唔支援就打字）</h3>'+
+ '<p><button class="btn ghost" id="voicerec">🎙️ 講答案/指令</button> <span id="voicerecmsg" class="small mut"></span></p>'+
+ '<p><input type="text" id="voiceanswer" placeholder="打字後備：打你嘅答案/指令" style="width:min(420px,100%);padding:10px"> '+
+ '<button class="btn ghost" id="voiceanscheck">核對（同目前卡答案關鍵字比對）</button> <span id="voiceansfb"></span></p>'+
+ aiBtn("voicecoach","AI 語音陪練追問","用繁體中文陪我溫習：逐題問我，俾提示唔直接答案，答錯鼓勵試多一次。")+
+ '</div>';
+ $("main").innerHTML=h;bindAIBtns($("main"));
+ function showItem(){
+  var item=voiceState.queue[voiceState.i];
+  $("voicebody").innerHTML=item?'<div class="mini"><b>第 '+(voiceState.i+1)+' / '+voiceState.queue.length+'</b><p>'+esc(item.t)+'</p><p class="mut" id="voiceans">（諗一諗，答案稍後播）</p></div>'
+   :'<p class="mut">播完喇。休息下，或者換模式再嚟。</p>';
+ }
+ function playItem(){
+  var item=voiceState.queue[voiceState.i];if(!item){showItem();return;}
+  showItem();
+  if(!speakText(item.t,item.lang))return;
+  var wait=Math.max(2500,item.t.length*90)+voiceState.pauseSec*1000;
+  clearTimeout(voiceState.timer);
+  voiceState.timer=setTimeout(function(){
+   var el=$("voiceans");if(el)el.textContent="答案："+item.a;
+   if(item.a)speakText(item.a,"zh-HK");
+   if(voiceState.auto){voiceState.timer=setTimeout(function(){
+     voiceState.i++;if(voiceState.i<voiceState.queue.length)playItem();else showItem();},Math.max(3000,item.a.length*110));}
+  },wait);
+ }
+ $("voiceplay").onclick=function(){voiceState.queue=voiceQueueBuild($("voicemode").value);voiceState.i=0;playItem();};
+ $("voicepause").onclick=function(){if(!("speechSynthesis" in window))return;
+  if(speechSynthesis.paused)speechSynthesis.resume();else speechSynthesis.pause();};
+ $("voicereplay").onclick=function(){playItem();};
+ $("voiceprev").onclick=function(){voiceState.i=Math.max(0,voiceState.i-1);playItem();};
+ $("voicenext").onclick=function(){voiceState.i=Math.min(voiceState.queue.length-1,voiceState.i+1);playItem();};
+ $("voicestop").onclick=function(){clearTimeout(voiceState.timer);if("speechSynthesis" in window)speechSynthesis.cancel();};
+ $("voicerate").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechRate=+this.value;save();};
+ $("voiceauto").onchange=function(){voiceState.auto=this.checked;};
+ $("voicerec").onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("voicerecmsg").textContent="此裝置/瀏覽器唔支援語音辨識，降級打字一樣得（唔假裝準確）。";return;}
+  var rec=new SR();rec.lang="yue-Hant-HK";rec.interimResults=false;
+  $("voicerecmsg").textContent="聆聽中…（廣東話辨識未驗，結果要自己核對）";
+  rec.onresult=function(e){var txt=e.results[0][0].transcript;$("voiceanswer").value=txt;
+   $("voicerecmsg").textContent="聽到："+txt+"（請核對，辨識可能有誤）";};
+  rec.onerror=function(){$("voicerecmsg").textContent="辨識失敗，改打字啦。";};
+  try{rec.start();}catch(e){$("voicerecmsg").textContent="辨識啟動唔到，改打字啦。";}};
+ $("voiceanscheck").onclick=function(){
+  var item=voiceState.queue[voiceState.i];
+  if(!item){$("voiceansfb").textContent="先播放一張卡。";return;}
+  var ans=$("voiceanswer").value.toLowerCase();
+  var hit=item.a.toLowerCase().split(/[\s，。；、]+/).filter(function(w){return w.length>2&&ans.indexOf(w)>=0}).length;
+  $("voiceansfb").innerHTML=hit?"✅ 有啱嘅關鍵字，方向正確。":"💪 試多一次，唔扣分。提示："+esc(item.a.slice(0,40))+"…";};
+ if("speechSynthesis" in window&&!voices.length)speechSynthesis.onvoiceschanged=function(){if(view.name==="voice")renderVoice();};
+}
+/* ---- 模擬試題升級：case/simlet + Lab + show + 拖放/排序，部分分 ---- */
+var MOCK_LABS=[
+ {dom:2,t:"Lab: Configure SW1 Gi0/5 as access port in VLAN 10. Type commands in order, one per line.",expect:["configure terminal","interface gi0/5","switchport mode access","switchport access vlan 10"]},
+ {dom:3,t:"Lab: Add a default route via 203.0.113.1 on R1.",expect:["configure terminal","ip route 0.0.0.0 0.0.0.0 203.0.113.1"]},
+ {dom:4,t:"Lab: Enable SSH-only VTY login with local users on SW1 (hostname/domain already set).",expect:["crypto key generate rsa","username admin secret","line vty 0 4","transport input ssh","login local"]},
+ {dom:3,t:"Lab: Enable OSPFv3 process 1 area 0 on Gi0/0.",expect:["ipv6 unicast-routing","interface gi0/0","ipv6 ospf 1 area 0"]},
+ {dom:2,t:"Lab: Configure trunk on Gi0/24 allowing VLAN 10 and 20.",expect:["interface gi0/24","switchport mode trunk","switchport trunk allowed vlan 10,20"]},
+ {dom:4,t:"Lab: Configure PAT overload using ACL 1 via Gi0/1.",expect:["ip nat inside source list 1 interface gi0/1 overload"]}];
+var MOCK_SHOWS=[
+ {dom:1,show:"PC ipconfig: IPv4 169.254.10.5, Gateway (blank)",q:"What is the MOST likely cause?",opts:"DNS failure|DHCP did not respond (APIPA)|STP blocking|NAT overload",ans:1,why:"169.254 APIPA = DHCP 無回應。"},
+ {dom:2,show:"SW1# show interfaces Gi0/1\n Half-duplex, 15234 CRC, late collisions",q:"MOST likely cause?",opts:"Wrong VLAN|Duplex mismatch / cabling|Missing route|DNS error",ans:1,why:"CRC + late collisions = 雙工/線材。"},
+ {dom:3,show:"R1# show ip ospf neighbor\n10.0.0.1 EXSTART/DR Gi0/0",q:"Neighbor stuck in EXSTART often indicates?",opts:"MTU mismatch|VLAN mismatch|DHCP pool full|WPA3",ans:0,why:"EXSTART 卡住常見 MTU 唔夾。"},
+ {dom:4,show:"R1# show access-lists\n10 deny ip 10.0.10.0 0.0.0.255 host 10.0.5.10 (152 matches)",q:"What does 152 matches prove?",opts:"ACL unused|Deny rule is hitting real traffic|DNS hits|NAT hits",ans:1,why:"命中數證明流量撞中 deny。"},
+ {dom:5,show:"%LINK-3-UPDOWN Gi0/1 down\n%SYS-5-CONFIG_I configured from console",q:"Which is handled FIRST?",opts:"CONFIG_I|LINK down|Neither|Both equal",ans:1,why:"Severity 3 比 5 嚴重，先處理鏈路。"},
+ {dom:1,show:"Capture: DHCP Discover repeated, no Offer",q:"MOST likely?",opts:"DNS record error|DHCP server/relay not responding|STP root|VRRP priority",ans:1,why:"Discover 無 Offer 查伺服器/中繼。"}];
+var MOCK_DRAGS=[
+ {dom:4,t:"Drag and drop: match protocol to port.",pairs:[["SSH","22"],["HTTPS","443"],["DNS","53"],["SNMP","161"]]},
+ {dom:4,t:"Drag and drop: match DNS record to use.",pairs:[["A","Name to IPv4"],["MX","Mail server"],["CNAME","Alias"],["PTR","Reverse lookup"]]},
+ {dom:3,t:"Drag and drop: match AD value.",pairs:[["Connected","0"],["Static","1"],["OSPF","110"]]},
+ {dom:2,t:"Order: troubleshooting steps.",order:true,pairs:[["1","Observe symptoms"],["2","Isolate layer"],["3","Verify with show"],["4","Change one thing"],["5","Verify again"]]},
+ {dom:3,t:"Drag and drop: HSRP/VRRP roles.",pairs:[["HSRP active","Active"],["VRRP active","Master"],["HSRP backup","Standby"],["VRRP backup","Backup"]]},
+ {dom:1,t:"Drag and drop: OSI layer example.",pairs:[["Application","Browser"],["Transport","TCP/UDP"],["Network","IP"],["Data Link","MAC"]]}];
+function mockWeights(){
+ return examVersion()==="v2.0"
+  ?{1:8,2:4,3:8,4:9,5:9,6:8,7:8,8:8,9:12,10:8,11:8,12:10}
+  :{1:6,2:3,3:7,4:7,5:7,6:6,7:7,8:10,9:15,10:10,11:12,12:10};
+}
+function mockMcqItems(set,count,needByDom){
+ var out=[];
+ if(examVersion()!=="v2.0"||!needByDom){
+  var weights=mockWeights(),alloc={},assigned=0,rems=[];
+  MODS.forEach(function(m){var exact=weights[m.id]*count/100,base=Math.floor(exact);
+   alloc[m.id]=base;assigned+=base;rems.push({id:m.id,r:exact-base});});
+  rems.sort(function(a,b){return b.r-a.r});
+  for(var i=0;assigned<count;i=(i+1)%rems.length){alloc[rems[i].id]++;assigned++;}
+  MODS.forEach(function(m){for(var j=0;j<alloc[m.id];j++){
+   var qi=((set-1)*3+j*7)%m.quiz.length;
+   out.push({kind:"mcq",mod:m.id,qi:qi,q:m.quiz[qi],dom:modV2Domain(m.id),pts:1});}});
+  return out;
+ }
+ var domMods={1:[1,3,4],2:[5,6,7],3:[8,9],4:[2,10,11],5:[12]};
+ var v2ByDom={1:[7,8,13,14],2:[11,12],3:[2,3],4:[0,1,4,5,6],5:[9,10,15]};
+ [1,2,3,4,5].forEach(function(dom){
+  var need=Math.max(0,needByDom[dom]||0);
+  for(var j=0;j<need;j++){
+   if(v2ByDom[dom]&&j<2){
+    var vi=v2ByDom[dom][((set-1)+j)%v2ByDom[dom].length];
+    out.push({kind:"mcq",mod:domMods[dom][0],qi:-1,v2:vi,q:V2_QUIZ[vi],dom:dom,pts:1});
+   }else{
+    var mods=domMods[dom],mid=mods[j%mods.length],m=modById(mid);
+    var qi=((set-1)*5+j*7)%m.quiz.length;
+    out.push({kind:"mcq",mod:mid,qi:qi,q:m.quiz[qi],dom:dom,pts:1});
+   }
+  }
+ });
+ return out.slice(0,count);
+}
+function mockItems(set){
+ var caseIds=[["c01","c05","c09"],["c13","c17","c02"],["c06","c11","c15"]][set-1];
+ var specials=[];
+ caseIds.forEach(function(id){var c=caseById(id);
+  specials.push({kind:"case",caseId:id,dom:c.dom,pts:c.steps.length+1});});
+ [0,1].forEach(function(off){
+  var li=((set-1)*2+off)%MOCK_LABS.length;
+  specials.push({kind:"lab",lab:MOCK_LABS[li],dom:MOCK_LABS[li].dom,pts:2});
+  var si=((set-1)*2+off)%MOCK_SHOWS.length;
+  specials.push({kind:"show",show:MOCK_SHOWS[si],dom:MOCK_SHOWS[si].dom,pts:1});
+  var di=((set-1)*2+off)%MOCK_DRAGS.length;
+  specials.push({kind:"drag",drag:MOCK_DRAGS[di],dom:MOCK_DRAGS[di].dom,pts:2});
+ });
+ var totalPts=21+specials.reduce(function(a,x){return a+x.pts},0);
+ var need={},assigned=0;
+ V2_DOMAINS.forEach(function(d){
+  var spec=specials.filter(function(x){return x.dom===d.n}).reduce(function(a,x){return a+x.pts},0);
+  need[d.n]=Math.max(0,Math.round(d.w/100*totalPts)-spec);assigned+=need[d.n];});
+ var order=[1,2,3,4,5,1,2];
+ for(var i=0;assigned>21;i=(i+1)%order.length){if(need[order[i]]>0){need[order[i]]--;assigned--;}}
+ for(var j=0;assigned<21;j=(j+1)%order.length){need[order[j]]++;assigned++;}
+ return mockMcqItems(set,21,need).concat(specials);
+}
+function mockQuestions(set){return mockItems(set);}
+function mockTotalPts(items){return items.reduce(function(a,x){return a+x.pts},0);}
+function mockDistText(){
+ var items=mockItems(1),byDom={};
+ items.forEach(function(x){byDom[x.dom]=(byDom[x.dom]||0)+x.pts;});
+ var total=mockTotalPts(items);
+ return V2_DOMAINS.map(function(d){return d.n+".0 "+d.zh+" "+Math.round((byDom[d.n]||0)/total*100)+"%（目標 "+d.w+"%）"}).join("、");
+}
+var mockTimer=null,mockDragState={};
+function mockItemHTML(x,i,practice){
+ var head='<p class="small mut"><span class="tag">'+({mcq:"選擇題",case:"🧩 Case/simlet 多步",lab:"⌨️ Lab 配置",show:"👀 show 判讀",drag:"🖐️ 拖放/排序"}[x.kind])+
+ '</span><span class="tag">'+x.dom+'.0 '+esc(V2_DOMAINS[x.dom-1].zh)+'</span><span class="tag">'+x.pts+' 分</span>'+
+ '<label class="checkline" style="display:inline-flex"><input type="checkbox" data-flag="'+i+'"> 🚩 Flag 標記回顧</label></p>';
+ if(x.kind==="mcq")return head+questionHTML(x.q,i,"k",!practice);
+ if(x.kind==="case"){var c=caseById(x.caseId);
+  return head+'<div class="q" id="kq'+i+'"><p><b>'+esc(c.t)+'</b>（'+esc(c.org)+'）</p><p>'+esc(c.bg)+'</p>'+
+  '<pre style="white-space:pre-wrap">'+esc(c.topo)+'\n'+esc(c.show)+'</pre><p>用戶投訴：'+esc(c.complaint)+'</p>'+
+  caseStepsHTML(c,"k"+i,practice?"half":"exam",false)+'</div>';}
+ if(x.kind==="lab")return head+'<div class="q" id="kq'+i+'"><p class="en"><b>'+esc(x.lab.t)+'</b></p>'+
+  '<textarea id="klab'+i+'" placeholder="逐行輸入指令…" aria-label="Lab 指令" style="width:100%;min-height:110px"></textarea></div>';
+ if(x.kind==="show")return head+'<div class="q" id="kq'+i+'"><pre style="white-space:pre-wrap">'+esc(x.show.show)+'</pre>'+
+  '<p class="en"><b>'+esc(x.show.q)+'</b></p>'+x.show.opts.split("|").map(function(o,oi){
+   return '<label><input type="radio" name="kshow'+i+'" value="'+oi+'"><span>'+String.fromCharCode(65+oi)+". "+esc(o)+'</span></label>'}).join("")+'</div>';
+ var d=x.drag,targets=d.pairs.map(function(p){return p[1]}).slice().reverse();
+ return head+'<div class="q" id="kq'+i+'"><p class="en"><b>'+esc(d.t)+'</b></p>'+
+ '<p class="small mut">拖拉或者點選：先點左邊，再點右邊（觸控可用）。</p><div class="grid"><div>'+
+ d.pairs.map(function(p,pi){return '<button type="button" class="btn ghost" data-mdragsrc="'+i+":"+pi+'" draggable="true" style="display:block;width:100%;margin:6px 0">'+esc(p[0])+'</button>'}).join("")+
+ '</div><div>'+targets.map(function(tg){
+  return '<button type="button" class="btn" data-mdragtgt="'+i+'" data-val="'+esc(tg)+'" style="display:block;width:100%;margin:6px 0">'+esc(tg)+'<span data-mdragassigned="'+i+":"+esc(tg)+'"></span></button>'}).join("")+
+ '</div></div></div>';
+}
+function scoreMockItem(x,i){
+ if(x.kind==="mcq"){
+  var sel=Array.prototype.slice.call(document.querySelectorAll('input[name="kq'+i+'"]:checked')).map(function(e){return +e.value}).sort();
+  var ok=JSON.stringify(sel)===JSON.stringify(x.q[3].slice().sort());
+  return {score:ok?1:0,ok:ok,detail:ok?"答啱":"正確線索："+x.q[4]};
+ }
+ if(x.kind==="case"){var c=caseById(x.caseId),res=scoreCase(c,"k"+i);
+  return {score:res.score,ok:res.pct>=75,detail:caseExplainHTML(c,res)};}
+ if(x.kind==="lab"){
+  var lines=($("klab"+i)?$("klab"+i).value:"").toLowerCase();
+  var hit=x.lab.expect.filter(function(e){return lines.indexOf(e.toLowerCase())>=0}).length;
+  var sc=Math.round(hit/x.lab.expect.length*x.pts*10)/10;
+  return {score:sc,ok:hit===x.lab.expect.length,detail:"命中 "+hit+"/"+x.lab.expect.length+" 步。參考："+x.lab.expect.join(" → ")};
+ }
+ if(x.kind==="show"){
+  var s=document.querySelector('input[name="kshow'+i+'"]:checked');
+  var ok2=s&&+s.value===x.show.ans;
+  return {score:ok2?1:0,ok:!!ok2,detail:x.show.why};
+ }
+ var map=mockDragState[i]||{},ok3=0;
+ x.drag.pairs.forEach(function(p,pi){if(map[pi]===p[1])ok3++;});
+ return {score:Math.round(ok3/x.drag.pairs.length*x.pts*10)/10,ok:ok3===x.drag.pairs.length,
+  detail:"配對 "+ok3+"/"+x.drag.pairs.length+"。正確："+x.drag.pairs.map(function(p){return p[0]+"→"+p[1]}).join("；")};
+}
+function renderMock(){
+ var set=view.mock||1,items=mockItems(set),best=S.mockScores[set];
+ var timing=S.mockTiming||"relaxed";
+ $("main").innerHTML='<div class="card"><h2>🏆 全真模擬試卷 '+set+'（30 項，'+mockTotalPts(items)+' 分）</h2>'+
+ '<p>按 <b>'+examVersion()+'</b> 五大領域權重組卷：'+mockDistText()+'。每套含 21 選擇題＋<b>3 個多步 case/simlet</b>＋2 Lab 配置＋2 show 判讀＋2 拖放/排序。全部原創，嚴禁 dumps。</p>'+
+ '<p>'+OFFICIAL_FORMAT+'</p>'+
+ '<p><b>計分透明：</b>選擇/show 每項 1 分，case 每步 1 分（部分分），Lab/拖放按命中比例計入總分同領域診斷。唔假分數，答錯唔羞辱。</p>'+
+ (best?' <p>你呢套最佳成績：<b>'+best+'%</b>。</p>':"")+
+ '<p><b>模式：</b><label><input type="radio" name="mockmode" value="exam" checked> 考試模式（閉卷，交卷先評）</label> '+
+ '<label><input type="radio" name="mockmode" value="practice"> 練習模式（逐項即評，引導提示）</label></p>'+
+ '<p><b>計時漸進：</b><label><input type="radio" name="mocktiming" value="untimed"> 不限時（先熟流程）</label> '+
+ '<label><input type="radio" name="mocktiming" value="relaxed"> 寬鬆計時 90 分鐘</label> '+
+ '<label><input type="radio" name="mocktiming" value="real"> 真計時 45 分鐘（30 項節奏預演）</label></p>'+
+ '<p class="timer" id="mocktimer">--:--</p><p id="mockwarn" class="mut" aria-live="polite"></p>'+
+ '<button class="btn" id="mockstart">▶️ 開始作答</button><div id="mockbody"></div></div>'+calmHTML();
+ bindCalm($("main"));
+ Array.prototype.forEach.call(document.querySelectorAll('input[name="mocktiming"]'),function(r){
+  r.checked=r.value===timing;r.onchange=function(){S.mockTiming=this.value;save();};});
+ $("mockstart").onclick=function(){
+  this.disabled=true;
+  var practice=document.querySelector('input[name="mockmode"]:checked').value==="practice";
+  var timingVal=document.querySelector('input[name="mocktiming"]:checked').value;
+  S.mockTiming=timingVal;save();
+  mockDragState={};
+  $("mockbody").innerHTML=items.map(function(x,i){
+   return mockItemHTML(x,i,practice)+(practice?'<button class="btn ghost" data-instant="'+i+'">即時核對呢項</button><div id="instant'+i+'"></div>':"");
+  }).join("")+'<button class="btn bad" id="mocksubmit">交卷</button><div id="mockresult"></div>';
+  var _qs=[];items.forEach(function(x,i){_qs[i]=x.q||["","","",[],"",""]});bindQuestionTools(_qs,"k");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mdragsrc]"),function(b){
+   b.onclick=function(){var p=b.getAttribute("data-mdragsrc").split(":");mockDragState.sel=p;
+    toast("已揀左邊項目，再點右邊配對");};
+   b.addEventListener("dragstart",function(e){mockDragState.sel=b.getAttribute("data-mdragsrc").split(":");
+    if(e.dataTransfer)e.dataTransfer.setData("text/plain","x");});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mdragtgt]"),function(b){
+   function assign(){if(!mockDragState.sel){toast("先點左邊項目");return;}
+    var i=+mockDragState.sel[0],pi=+mockDragState.sel[1];
+    if(!mockDragState[i])mockDragState[i]={};
+    mockDragState[i][pi]=b.getAttribute("data-val");
+    var span=b.querySelector("span");if(span)span.textContent=" ← "+items[i].drag.pairs[pi][0];
+    mockDragState.sel=null;}
+   b.onclick=assign;
+   b.addEventListener("dragover",function(e){e.preventDefault();});
+   b.addEventListener("drop",function(e){e.preventDefault();assign();});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-instant]"),function(b){
+   b.onclick=function(){var i=+b.getAttribute("data-instant"),r=scoreMockItem(items[i],i);
+    $("instant"+i).innerHTML='<div class="explain"><b>'+r.score+' / '+items[i].pts+' 分</b> '+r.detail+'</div>';};});
+  var left=timingVal==="real"?45*60:timingVal==="relaxed"?90*60:0,elapsed=0,qStart=Date.now();
+  clearInterval(mockTimer);
+  mockTimer=setInterval(function(){
+   elapsed++;if(left>0)left--;
+   var el=$("mocktimer");if(!el){clearInterval(mockTimer);return;}
+   var show=timingVal==="untimed"?elapsed:left;
+   el.textContent=(timingVal==="untimed"?"已用 ":"剩餘 ")+String(Math.floor(show/60)).padStart(2,"0")+":"+String(show%60).padStart(2,"0");
+   el.className="timer"+(left>0&&left<300?" hot":"");
+   var total=timingVal==="real"?45*60:90*60;
+   if(timingVal!=="untimed"&&left===Math.floor(total/2))$("mockwarn").textContent="⏰ 時間檢查點：用咗一半時間，做完約一半未？卡題先 flag 跳過。";
+   else if(timingVal!=="untimed"&&left===Math.floor(total/4))$("mockwarn").textContent="⏰ 剩四分一時間：返去處理 flag 題，唔留空。";
+   else if(Date.now()-qStart>90000)$("mockwarn").textContent="⏰ 卡題策略：標記 flag、揀最似答案、跳下一題，唔好俾一題食晒時間。";
+   if(timingVal!=="untimed"&&left<=0){clearInterval(mockTimer);submitMock();}
+  },1000);
+  Array.prototype.forEach.call(document.querySelectorAll("#mockbody input,#mockbody textarea"),function(inp){
+   inp.addEventListener("change",function(){qStart=Date.now();});});
+  function submitMock(){
+   clearInterval(mockTimer);
+   var total=mockTotalPts(items),score=0,byDom={},flagged=[];
+   items.forEach(function(x,i){
+    var r=scoreMockItem(x,i);score+=r.score;
+    if(!byDom[x.dom])byDom[x.dom]={pts:0,score:0};
+    byDom[x.dom].pts+=x.pts;byDom[x.dom].score+=r.score;
+    var flag=document.querySelector('[data-flag="'+i+'"]');
+    if(flag&&flag.checked)flagged.push(i+1);
+    if(x.kind==="mcq"&&x.qi>=0){
+     recordAnswer(x.mod,x.qi,{sel:[],conf:"",correct:r.ok});
+     if(!r.ok)scheduleRetest(x.mod,x.qi);
+    }
+    if(x.kind==="case"){trackMemory("case:"+x.caseId,r.ok);scheduleSRS("case:"+x.caseId,r.ok);}
+    var box=$("kq"+i);
+    if(box){box.classList.add(r.ok?"right":"wrong");
+     if(!practice)box.insertAdjacentHTML("beforeend",'<div class="explain"><b>'+r.score+' / '+x.pts+' 分</b> '+r.detail+'</div>');}
+   });
+   score=Math.round(score*10)/10;
+   var pct=Math.round(score/total*100);
+   if(pct>(S.mockScores[set]||0))S.mockScores[set]=pct;
+   S.mockHistory.push({set:set,score:pct,ts:Date.now(),mode:practice?"practice":"exam",timing:timingVal});
+   save();markStudy();renderNav();updatePace();
+   var weakDom=Object.keys(byDom).sort(function(a,b){return byDom[a].score/byDom[a].pts-byDom[b].score/byDom[b].pts})[0];
+   $("mockresult").innerHTML='<div class="card"><h3>成績：'+score+' / '+total+'（'+pct+'%）</h3>'+
+   '<div class="tblwrap"><table><tr><th>v2.0 領域</th><th>得分</th><th>得分率</th></tr>'+
+   V2_DOMAINS.map(function(d){var b=byDom[d.n]||{pts:0,score:0};
+    return "<tr><td>"+d.n+".0 "+esc(d.t)+"（"+d.w+"%）</td><td>"+(Math.round(b.score*10)/10)+" / "+b.pts+"</td><td>"+(b.pts?Math.round(b.score/b.pts*100):0)+"%</td></tr>"}).join("")+
+   '</table></div>'+confidenceCalibrationHTML()+
+   '<p>'+(pct>=85?"🏅 好扎實，保持節奏。":pct>=65?"接近就緒，跟弱點傳送門補一補。":"呢套係診斷，唔係判決。錯題已排延遲重測，逐個領域補返。")+'</p>'+
+   (flagged.length?'<p>🚩 你 flag 咗第 '+flagged.join("、")+' 項，復盤先睇呢啲。</p>':"")+
+   '<h3>弱點傳送門</h3><button class="btn" onclick="openCase(nextCase().id)">🧩 做弱點 case</button>'+
+   '<button class="btn ghost" onclick="go(\'weakquiz\')">🎯 弱點組卷</button>'+
+   '<button class="btn ghost" onclick="go(\'review\')">📅 復盤＋延遲重測</button>'+
+   '<button class="btn ghost" onclick="go(\'practice\')">🧠 練習中心</button></div>';
+   $("mockresult").scrollIntoView({behavior:"smooth"});
+  }
+  $("mocksubmit").onclick=submitMock;
+ };
+}
+/* ---- 產品比較（第三方資料標來源，價格核實日 2026-12-19，未肯定標未核實） ---- */
+function productCompareHTML(){
+ var rows=[
+ ["本平台（CCNA 學院 v1.5.2）","繁中零基礎、記憶/防慌、Case 20、Lab 22、對照表/圖解/配對/語音、即時評分、AI 可選","免費（自用）","Web/PWA，進度存裝置","真設備 Lab、官方題庫規模、真人導師未夠"],
+ ["Cisco 官方/NetAcad","官方考綱、Packet Tracer Lab、課程","免費資源＋課程收費（未核實）","官方平台","英文為主，零基礎記憶配套少"],
+ ["Jeremy's IT Lab","免費完整影片課程+Lab","免費","YouTube","無個人化記憶追蹤/即時評分系統"],
+ ["Udemy 已購課程","系統影片章節","已購（價格以購買時為準）","Udemy App/Web","被動睇片為主，case/記憶要自己補"],
+ ["Boson ExSim-Max（第三方來源）","模擬考約 5 套 370 題；NetSim 約 85 guided labs 另售","約 US$99/年（有來源指折扣 US$74.25；v1.1/v2 版本未明，未核實）","Windows/訂閱","英文、付費，唔好未核實版本就買"],
+ ["AlphaPrep（第三方來源）","適應性練習","約 US$49.99–99.99/月（未核實）","Web 訂閱","月費貴，繁中零基礎支援未明"],
+ ["MeasureUp（第三方來源）","練習題約 248 題","約 US$99（未核實）","Web","題量同價格要再核實"],
+ ["Packet Tracer/GNS3/EVE-NG","真拓撲 Lab 環境","Packet Tracer 免費（NetAcad）；GNS3/EVE-NG 免費/付費版（未核實）","桌面","要安裝設定，零基礎門檻較高"],
+ ["Anki","間隔重溫翻卡","免費（iOS 版收費未核實）","跨平台","要自己製卡，無 CCNA 內容同 case"]];
+ return '<div class="card"><h3>⚖️ 市面溫習系統比對（誠實版）</h3>'+
+ '<p class="small mut">價格/題量為第三方搜尋來源，核實日 2026-12-19，未肯定標「未核實」；唔自動購買任何付費。考試本身 120 分鐘、約 US$300（以 Cisco/Pearson VUE 官方為準）。</p>'+
+ '<div class="tblwrap"><table><tr><th>系統</th><th>強項</th><th>價格</th><th>平台/私隱</th><th>缺口</th></tr>'+
+ rows.map(function(r){return "<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>"}).join("")+"</tr>"}).join("")+
+ '</table></div><p><b>結論：</b>本平台喺繁體中文零基礎、記憶系統、緊張防慌、case/lab/對照/圖解/語音整合上足夠而且貼身；未夠嘅係真設備 Lab、官方題庫規模同真人導師——用 Packet Tracer 免費 Lab 補真拓撲、官方考綱對照、Anki 匯出匯入補重溫，其餘排入持續優化。唔誇大，唔保證合格。</p></div>';
+}
+
+/* ---- 虛擬設定 Lab（教學模擬，唔等同真設備/Packet Tracer 全部） ---- */
+var VLAB_TASKS=[
+ {id:"vt1",t:"任務1：建 VLAN 10 STAFF，用戶埠 Gi0/5 入 VLAN 10",check:function(st){return st.vlans[10]&&st.ports["gi0/5"].vlan===10;},hint:"vlan 10 → name STAFF → interface gi0/5 → switchport mode access → switchport access vlan 10"},
+ {id:"vt2",t:"任務2：Trunk Gi0/24 載 VLAN 10,20",check:function(st){return st.ports["gi0/24"].mode==="trunk";},hint:"interface gi0/24 → switchport mode trunk → switchport trunk allowed vlan 10,20"},
+ {id:"vt3",t:"任務3：R1 預設路由經 203.0.113.1",check:function(st){return st.routes.some(function(r){return r.indexOf("0.0.0.0")>=0});},hint:"揀 R1：configure terminal → ip route 0.0.0.0 0.0.0.0 203.0.113.1"},
+ {id:"vt4",t:"任務4：開 SSH（transport input ssh + login local）",check:function(st){return st.ssh;},hint:"line vty 0 4 → transport input ssh → login local"},
+ {id:"vt5",t:"任務5：OSPF area 0（router ospf 1 + network）",check:function(st){return st.ospf;},hint:"R1：router ospf 1 → network 10.0.12.0 0.0.0.3 area 0"}];
+function vlabInit(fault){
+ return {device:"SW1",mode:"exec",iface:null,hostname:{SW1:"SW1",R1:"R1",PC1:"PC1"},
+  vlans:{1:"default"},ports:{"gi0/5":{mode:"access",vlan:1},"gi0/24":{mode:"access",vlan:1}},
+  routes:[],ospf:false,ssh:false,acl:[],nat:false,ips:{},fault:!!fault,log:[]};
+}
+var vlab=vlabInit(false);
+function vlabPrompt(){return vlab.hostname[vlab.device]+(vlab.mode==="config"?"(config)#":vlab.mode==="iface"?"(config-if)#":vlab.mode==="line"?"(config-line)#":vlab.mode==="router"?"(config-router)#":"#")+" ";}
+function vlabRun(raw){
+ var cmd=raw.trim().toLowerCase().replace(/\s+/g," ");
+ if(!cmd)return "";
+ var out="",explain="";
+ function done(o,e){return o+(e?"\n💡 "+e:"");}
+ if(cmd==="?"||cmd==="help")return done("可用：enable, configure terminal, hostname X, vlan N, name X, interface gi0/5, switchport mode access/trunk, switchport access vlan N, switchport trunk allowed vlan 10,20, ip address A M, ip route ..., router ospf 1, network ... area 0, line vty 0 4, transport input ssh, login local, show vlan brief / show ip route / show interfaces trunk / show running-config, ping A, traceroute A, exit, end","打 ? 隨時睇指令；Tab 補全。");
+ if(cmd==="enable"){vlab.mode="exec";return done("","已入特權模式，可以 show 同 configure。");}
+ if(cmd==="configure terminal"||cmd==="conf t"){vlab.mode="config";return done("","入全局配置，改設定喺呢度開始。");}
+ if(cmd==="exit"){vlab.mode=vlab.mode==="config"?"exec":"config";vlab.iface=null;return done("","退一層。");}
+ if(cmd==="end"){vlab.mode="exec";vlab.iface=null;return done("","返特權模式。");}
+ if(cmd.indexOf("hostname ")===0){vlab.hostname[vlab.device]=cmd.slice(9).toUpperCase();return done("","主機名已改，prompt 跟住變。");}
+ if(/^vlan \d+$/.test(cmd)){var n=+cmd.split(" ")[1];vlab.vlans[n]=vlab.vlans[n]||"VLAN"+n;vlab.curVlan=n;return done("","建咗 VLAN "+n+"（間咗一間房）。");}
+ if(cmd.indexOf("name ")===0&&vlab.curVlan){vlab.vlans[vlab.curVlan]=cmd.slice(5).toUpperCase();return done("","VLAN 改名完成。");}
+ if(cmd.indexOf("interface ")===0){vlab.iface=cmd.slice(10);vlab.mode="iface";
+  if(!vlab.ports[vlab.iface])vlab.ports[vlab.iface]={mode:"access",vlan:1};
+  return done("","入介面 "+vlab.iface+" 設定。");}
+ if(cmd==="switchport mode access"&&vlab.iface){vlab.ports[vlab.iface].mode="access";return done("","Access 埠只載一個 VLAN。");}
+ if(cmd==="switchport mode trunk"&&vlab.iface){vlab.ports[vlab.iface].mode="trunk";return done("","Trunk 一線載多 VLAN。");}
+ if(/^switchport access vlan \d+$/.test(cmd)&&vlab.iface){vlab.ports[vlab.iface].vlan=+cmd.split(" ")[3];return done("","埠入咗 VLAN "+vlab.ports[vlab.iface].vlan+"。");}
+ if(cmd.indexOf("switchport trunk allowed vlan")===0&&vlab.iface){vlab.ports[vlab.iface].allowed=cmd.split(" ").pop();return done("","Trunk 只准呢啲 VLAN 過。");}
+ if(cmd.indexOf("ip address ")===0&&vlab.iface){vlab.ips[vlab.iface]=cmd.slice(11);return done("","介面 IP 已設："+vlab.ips[vlab.iface]);}
+ if(cmd.indexOf("ip route ")===0){vlab.routes.push(cmd.slice(9));return done("","靜態路由已加入路由表。");}
+ if(cmd==="router ospf 1"){vlab.mode="router";return done("","入 OSPF 配置。");}
+ if(cmd.indexOf("network ")===0&&cmd.indexOf("area")>0){vlab.ospf=true;return done("","OSPF 已啟用喺呢段網絡。");}
+ if(cmd.indexOf("line vty")===0){vlab.mode="line";return done("","入遠端登入線設定。");}
+ if(cmd==="transport input ssh"){vlab.ssh=true;return done("","只准 SSH，唔准明文 Telnet。");}
+ if(cmd==="login local"){vlab.ssh=vlab.ssh||false;return done("","用本地用戶登入。");}
+ if(cmd.indexOf("access-list ")===0){vlab.acl.push(cmd);return done("","ACL 規則已加（記得套用去介面）。");}
+ if(cmd.indexOf("ip nat ")===0){vlab.nat=true;return done("","NAT 已設定。");}
+ if(cmd==="show vlan brief"){
+  out="VLAN Name Status Ports\n"+Object.keys(vlab.vlans).map(function(k){
+   var ps=Object.keys(vlab.ports).filter(function(p){return vlab.ports[p].vlan===+k}).join(",");
+   return k+" "+vlab.vlans[k]+" active "+ps;}).join("\n");
+  return done(out,"睇邊個埠入邊個 VLAN。");}
+ if(cmd==="show interfaces trunk"){
+  out=Object.keys(vlab.ports).filter(function(p){return vlab.ports[p].mode==="trunk"})
+   .map(function(p){return p+" trunking 802.1q allowed "+(vlab.ports[p].allowed||"all")}).join("\n")||"No trunk ports";
+  return done(out,"Trunk 狀態跟你設定變。");}
+ if(cmd==="show ip route"){
+  out="C 10.0.20.0/24 directly connected\n"+vlab.routes.map(function(r){return "S "+r}).join("\n")+
+   (vlab.ospf?"\nO 10.10.0.0/16 [110/2] via 10.0.12.1":"");
+  return done(out,"S=靜態，O=OSPF，C=直連。");}
+ if(cmd==="show running-config"){
+  out="hostname "+vlab.hostname[vlab.device]+"\nvlans: "+JSON.stringify(vlab.vlans)+
+   "\nports: "+JSON.stringify(vlab.ports)+"\nroutes: "+vlab.routes.join("; ")+
+   "\nospf: "+vlab.ospf+" ssh: "+vlab.ssh;
+  return done(out,"狀態保存喺模擬入面，show 跟狀態。");}
+ if(cmd.indexOf("ping ")===0){
+  var target=cmd.slice(5);
+  if(vlab.fault&&target.indexOf("10.0.20")===0)return done("Reply timed out. (故障注入：VLAN 唔通)","先 show vlan brief 查埠 VLAN。");
+  return done("Reply from "+target+": time=1ms TTL=64 (4/4 成功)","Ping 通代表三層連通大致正常。");}
+ if(cmd.indexOf("traceroute ")===0){
+  return done("1 10.0.20.1 1ms\n2 10.0.12.1 2ms\n3 "+cmd.slice(11)+" 3ms","逐跳睇邊度斷。");}
+ var near=["show vlan brief","show ip route","configure terminal","interface gi0/5","switchport mode access"]
+  .filter(function(k){return k.indexOf(cmd.split(" ")[0])>=0});
+ return done("% Invalid input detected. "+(near.length?"你係咪想打："+near.join("、")+"？":"打 ? 睇可用指令。"),
+  "打錯唔緊要，睇修正方向再試。");
+}
+function renderVLab(){
+ var h='<div class="card hero"><h2>🖥️ 虛擬設定 Lab</h2>'+
+ '<p>點選設備開 CLI，IOS 指令即時回應，狀態（VLAN/IP/路由/OSPF/ACL/NAT）隨指令變，show 跟狀態，ping/traceroute 模擬，故障注入，任務自動核對即時評分。</p>'+
+ '<p class="small mut">誠實標示：教學模擬，唔等同真設備/Packet Tracer 全部功能；進階用 <a href="https://www.netacad.com/courses/getting-started-cisco-packet-tracer?courseLang=en-US" target="_blank" rel="noopener">Packet Tracer（官方免費）</a> 補位。</p>'+
+ '<p>拓撲：<button class="btn" data-vdev="PC1">💻 PC1</button> — <button class="btn" data-vdev="SW1">🔀 SW1 交換器</button> — <button class="btn" data-vdev="R1">🛣️ R1 路由器</button> — Internet</p>'+
+ '<p><button class="btn ghost" id="vlabfault">💥 故障注入（VLAN 唔通）</button>'+
+ '<button class="btn ghost" id="vlabreset">↩️ 重置還原</button>'+
+ '<button class="btn ghost" id="vlabcheck">✅ 任務核對評分</button></p>'+
+ '<div id="vlabtasks">'+VLAB_TASKS.map(function(t){
+   return '<p>'+(t.check(vlab)?"✅":"⬜")+" "+esc(t.t)+' <details style="display:inline"><summary>提示</summary>'+esc(t.hint)+'</details></p>'}).join("")+'</div>'+
+ '<pre id="vlabterm" style="min-height:280px;white-space:pre-wrap">'+esc(vlabPrompt())+'</pre>'+
+ '<p style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="vlabinput" placeholder="打指令，例 show vlan brief（Tab 補全）" aria-label="虛擬 Lab 指令" style="flex:1 1 260px;padding:14px;font-size:1.05rem">'+
+ '<button class="btn" id="vlabrun" style="min-height:52px">執行</button></p>'+
+ '<p>'+["show vlan brief","show ip route","configure terminal","interface gi0/5","switchport mode access","ping 10.0.20.1","?"].map(function(c){
+   return '<button class="btn ghost" data-vcmd="'+c+'" style="min-height:48px">'+c+'</button>'}).join("")+'</p>'+
+ '<div id="vlabresult"></div></div>';
+ $("main").innerHTML=h;
+ var term=$("vlabterm");
+ function run(cmd){
+  if(!cmd.trim())return;
+  term.textContent+=cmd+"\n";
+  var out=vlabRun(cmd);
+  if(out)term.textContent+=out+"\n";
+  term.textContent+=vlabPrompt();
+  term.scrollTop=term.scrollHeight;markStudy();
+  $("vlabtasks").innerHTML=VLAB_TASKS.map(function(t){
+   return '<p>'+(t.check(vlab)?"✅":"⬜")+" "+esc(t.t)+'</p>'}).join("");
+ }
+ $("vlabrun").onclick=function(){run($("vlabinput").value);$("vlabinput").value="";};
+ $("vlabinput").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){run(this.value);this.value="";}
+  if(e.key==="Tab"){e.preventDefault();var v=this.value.trim().toLowerCase();
+   var all=["show vlan brief","show ip route","show interfaces trunk","show running-config","configure terminal","interface gi0/5","switchport mode access","switchport mode trunk","switchport access vlan 10","ip route 0.0.0.0 0.0.0.0 203.0.113.1","router ospf 1","transport input ssh","login local","ping 10.0.20.1"];
+   var hit=all.filter(function(k){return k.indexOf(v)===0});
+   if(hit.length===1)this.value=hit[0];else if(hit.length>1)toast("可補全："+hit.join("、"));}});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-vdev]"),function(b){
+  b.onclick=function(){vlab.device=b.getAttribute("data-vdev");vlab.mode="exec";
+   term.textContent+="\n--- 切換去 "+vlab.device+" ---\n"+vlabPrompt();};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-vcmd]"),function(b){
+  b.onclick=function(){run(b.getAttribute("data-vcmd"));};});
+ $("vlabfault").onclick=function(){vlab.fault=true;vlab.ports["gi0/5"].vlan=99;
+  term.textContent+="\n💥 故障注入：Gi0/5 被改入 VLAN 99，PC ping gateway 唔通。自己排錯！\n"+vlabPrompt();};
+ $("vlabreset").onclick=function(){vlab=vlabInit(false);renderVLab();toast("已重置還原");};
+ $("vlabcheck").onclick=function(){
+  var ok=VLAB_TASKS.filter(function(t){return t.check(vlab)}).length;
+  var pct=Math.round(ok/VLAB_TASKS.length*100);
+  trackMemory("vlab",pct>=75);scheduleSRS("vlab",pct>=75);save();markStudy();
+  $("vlabresult").innerHTML='<div class="explain"><b>任務 '+ok+' / '+VLAB_TASKS.length+'（'+pct+'%，即時評分）</b> '+
+   (pct>=75?"🏅 設定流程好穩，去 Packet Tracer 試真拓撲。":"💪 試多一次，睇提示階梯逐個任務做。")+'</div>';};
+}
+
 function render(){
- clearInterval(mockTimer);
+ clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
  else if(view.name==="tool1")renderTool1();
  else if(view.name==="tool2")renderTool2();
@@ -4830,6 +6224,13 @@ function render(){
  else if(view.name==="v2")renderV2();
  else if(view.name==="videos")renderVideos();
  else if(view.name==="planner")renderPlanner();
+ else if(view.name==="zero")renderZero();
+ else if(view.name==="cases")renderCases();
+ else if(view.name==="labs")renderLabs();
+ else if(view.name==="practice")renderPractice();
+ else if(view.name==="tables")renderTables();
+ else if(view.name==="voice")renderVoice();
+ else if(view.name==="vlab")renderVLab();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
@@ -4852,7 +6253,7 @@ function bindChrome(){
    if(n==="mock")view.mock=1;
    go(n);
    Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"),function(x){x.classList.toggle("on",x===b)});};});
- function setVer(v){S.examVersionPref=v;save();renderNav();render();updatePace();
+ function setVer(v){S.examVersionPref=v;S.examVersionManual=true;save();renderNav();render();updatePace();
   toast("考試版本現用："+v+"（內容兩版保留）");}
  $("cloudbtn").onclick=function(){go("cloud")};
  $("settingsbtn").onclick=function(){go("settings")};
@@ -4897,7 +6298,7 @@ cloudAutoCheckOnOpen();startReminderLoop();
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="1.5.1",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.5.2",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
