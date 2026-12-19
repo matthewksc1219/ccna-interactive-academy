@@ -1,10 +1,10 @@
 {
-  "version": "1.5.8",
+  "version": "1.5.9",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "每日配速改1.5小時：預設每日目標90分鐘（已有用戶設定唔覆蓋），今日任務分配重溫15/新內容35/Lab・Case 25/小測10/總結5，目標考試範圍建議2027年3月下旬至4月初（唔自動定考試日期）。保留v2.0主線、零基礎、無廣告、暫唔加外部提醒。",
-    "zh-Hans": "每日配速改1.5小时：默认每日目标90分钟（已有用户设定不覆盖），今日任务分配重温15/新内容35/Lab・Case 25/小测10/总结5，目标考试范围建议2027年3月下旬至4月初（不自动定考试日期）。",
-    "en": "Daily pace changed to 1.5 hours: default daily goal 90 minutes (existing user settings preserved), today split review 15 / new 35 / Lab-Case 25 / quiz 10 / summary 5, suggested exam window late March to early April 2027 (no auto-set exam date)."
+    "zh-Hant": "我的筆記中心：打字（標題/標籤/釘選/搜尋）、Apple Pencil/手指手寫畫布、上載圖片/貼上截圖（本機壓縮、IndexedDB只存裝置唔上傳）、語音轉文字、綁模塊/Case/錯題/翻卡、每頁快速筆記掣、匯出匯入連圖片、列印、刪除確認。保留v2主線零基礎無廣告每日90分鐘暫唔加外部提醒。",
+    "zh-Hans": "我的笔记中心：打字、手写、上传图片/贴上截图（只存装置不上载）、语音转文字、绑定模块/Case/错题/翻卡、快速笔记、导出导入连图片、列印。",
+    "en": "My Notes Centre: typed notes, handwriting canvas, image upload/paste stored only on device (IndexedDB), voice-to-text, linking, quick note button, export/import with images, print."
   }
 }

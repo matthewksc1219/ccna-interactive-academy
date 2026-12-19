@@ -194,6 +194,18 @@ body.focusmode .tag.red{background:var(--soft);color:var(--ink);border-color:var
 input[type=color]{width:64px;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px}
 input[type=range]{width:100%;min-height:44px}
 @media(max-width:900px){.setgrid{grid-template-columns:1fr}.cloudcard .btn{width:100%;margin:4px 0}}
+
+/* v1.5.9 我的筆記中心 */
+.nc-big{min-height:52px!important;font-size:1.02rem;padding:12px 18px}
+.nc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.nc-note{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.nc-note img{max-width:100%;border-radius:10px;margin:6px 0}
+.nc-input{width:100%;min-height:52px;font-size:16px;margin:4px 0 10px}
+#nc-canvas{width:100%;height:340px;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;display:block}
+.nc-colors button{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);margin:4px}
+.nc-colors button.on{border-color:#f2b705;outline:3px solid var(--blue2)}
+#quicknote{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));z-index:70;min-height:56px;border:0;border-radius:999px;background:#f2b705;color:#14202b;font-weight:800;padding:12px 20px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+@media print{#quicknote,#thumbbar,#side,#pacebar{display:none!important}}
 </style>
 <style id="overflow-guard">
 /* 移動端溢出防護（2026-12-19 統一標準）：唔畀任何元素撐闊頁面 */
@@ -908,6 +920,7 @@ function renderNav(){
  h+='<button data-nav="voice" class="'+(view.name==="voice"?"on":"")+'">🔊 語音溫習</button>';
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
+ h+='<button data-nav="mynotes" class="'+(view.name==="mynotes"?"on":"")+'">🗒️ 我的筆記中心（打字/手寫/圖片）</button>';
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
  h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
  h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 每節溫習流程</button>';
@@ -7815,7 +7828,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.5.8";
+var APP_VERSION="1.5.9";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -8102,6 +8115,7 @@ function render(){
  else if(view.name==="voice")renderVoice();
  else if(view.name==="vlab")renderVLab();
  else if(view.name==="notes")renderNotes();
+ else if(view.name==="mynotes")renderMyNotes();
  else if(view.name==="examday")renderExamDay();
  else if(view.name==="studytools")renderStudyTools();
  else if(view.name==="lesson")renderLesson();
@@ -8115,6 +8129,7 @@ function render(){
  else renderHome();
  Array.prototype.forEach.call(document.querySelectorAll("#side button"),function(b){
  if(b.classList.contains("on"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+ if(typeof ensureQuickNote==="function")ensureQuickNote();
  updatePace();
 }
 $("examdate").addEventListener("change",function(){
@@ -8180,7 +8195,178 @@ cloudAutoCheckOnOpen();startReminderLoop();
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="1.5.8",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+
+/* ===== v1.5.9 我的筆記中心：打字/手寫/圖片，只存裝置 ===== */
+var ncState={q:"",tag:"",editId:null,pending:[],color:"#14202b",width:4,erase:false,undo:[],linkType:"general",linkLabel:"一般筆記"};
+function ncId(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function ncNotes(){if(!Array.isArray(S.myNotes2))S.myNotes2=[];
+ if(!S.ncMigrated){(S.myNotes||[]).forEach(function(n){S.myNotes2.push({id:ncId(),title:(n.text||"舊筆記").slice(0,40),body:n.text||"",tags:n.tag||"",pin:false,linkType:"general",linkLabel:"一般筆記（舊筆記遷移）",imgIds:[],ts:n.ts||Date.now(),updated:n.ts||Date.now()})});
+  Object.keys(S.notes||{}).forEach(function(k){if(S.notes[k])S.myNotes2.push({id:ncId(),title:"模塊筆記 Mod "+k,body:S.notes[k],tags:"模塊",pin:false,linkType:"module",linkLabel:"模塊 Mod "+k,imgIds:[],ts:Date.now(),updated:Date.now()})});
+  S.ncMigrated=true;saveRaw();}
+ return S.myNotes2}
+function ncDB(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error("no idb"));
+ var r=indexedDB.open("ccna-notes-db",1);r.onupgradeneeded=function(){r.result.createObjectStore("images")};
+ r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function ncImgPut(id,data){return ncDB().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("images","readwrite");tx.objectStore("images").put(data,id);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})
+ .catch(function(){try{var m=JSON.parse(localStorage.getItem("ccna-note-images")||"{}");m[id]=data;localStorage.setItem("ccna-note-images",JSON.stringify(m))}catch(e){toast("⚠️ 裝置儲存空間不足，圖片可能未存到，請匯出備份或刪舊圖")}})}
+function ncImgGet(id){return ncDB().then(function(db){return new Promise(function(res){var q=db.transaction("images").objectStore("images").get(id);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}})})
+ .catch(function(){try{return (JSON.parse(localStorage.getItem("ccna-note-images")||"{}"))[id]||null}catch(e){return null}})}
+function ncImgDel(id){return ncDB().then(function(db){return new Promise(function(res){var tx=db.transaction("images","readwrite");tx.objectStore("images").delete(id);tx.oncomplete=res;tx.onerror=res})}).catch(function(){})}
+function ncCompress(file){return new Promise(function(res,rej){var img=new Image(),url=URL.createObjectURL(file);
+ img.onload=function(){var max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
+  var c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  res(c.toDataURL("image/jpeg",0.82))};img.onerror=rej;img.src=url})}
+function ncAddFiles(files){Array.prototype.forEach.call(files||[],function(f){if(!/^image\//.test(f.type)){toast("只接受圖片檔");return}
+ if(f.size>12*1024*1024){toast("⚠️ 圖片太大（>12MB），請揀細啲");return}
+ ncCompress(f).then(function(d){ncState.pending.push({id:ncId(),data:d,name:f.name||"圖片",kb:Math.round(d.length*0.75/1024)});ncDrawPending();
+  toast("🖼️ 圖片已加入（本機壓縮後約 "+Math.round(d.length*0.75/1024)+" KB，只存裝置唔上傳）")}).catch(function(){toast("圖片讀取失敗")})})}
+function ncDrawPending(){var el=$("nc-pending");if(!el)return;
+ el.innerHTML=ncState.pending.map(function(x,i){return '<div class="nc-note"><img src="'+x.data+'" alt="待存圖片預覽"><br><span class="small">'+esc(x.name)+'・約 '+x.kb+' KB</span> <button class="btn ghost nc-big" data-ncdelimg="'+i+'">移除</button></div>'}).join("");
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncdelimg]"),function(b){b.onclick=function(){ncState.pending.splice(+b.getAttribute("data-ncdelimg"),1);ncDrawPending()}})}
+function ncContext(){if(view.name==="mod")return{type:"module",label:"模塊 Mod "+view.mod};
+ if(view.name==="cases")return{type:"case",label:"Case 訓練"};
+ if(view.name==="wrong")return{type:"wrong",label:"錯題本"};
+ if(view.name==="flash")return{type:"flash",label:"翻卡"};
+ return{type:"general",label:"一般筆記"}}
+function ensureQuickNote(){var b=$("quicknote");if(!b){b=document.createElement("button");b.id="quicknote";b.type="button";
+  b.textContent="✏️ 快速筆記";b.setAttribute("aria-label","快速新增筆記");document.body.appendChild(b);
+  b.onclick=function(){var c=ncContext();ncState.linkType=c.type;ncState.linkLabel=c.label;ncState.editId=null;go("mynotes")}}
+ b.style.display=view.name==="mynotes"?"none":"block"}
+function renderMyNotes(){var notes=ncNotes();
+ var tags={};notes.forEach(function(n){(n.tags||"").split(/[,，\s]+/).forEach(function(t){if(t)tags[t]=1})});
+ var editing=notes.filter(function(n){return n.id===ncState.editId})[0]||null;
+ var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.5.9）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。</p></div>';
+ h+='<div class="card"><h3>'+(editing?"✏️ 編輯筆記":"➕ 新增筆記")+'</h3>'+
+ '<label>標題<input class="nc-input" id="nc-title" placeholder="例如：OSPF 鄰居卡住點查" value="'+esc(editing?editing.title:"")+'"></label>'+
+ '<label>內容（打字，或者用 Pencil Scribble 手寫轉文字）<textarea id="nc-body" style="min-height:130px;font-size:16px" placeholder="用自己說話寫低…">'+esc(editing?editing.body:"")+'</textarea></label>'+
+ '<label>標籤（逗號分隔）<input class="nc-input" id="nc-tags" placeholder="OSPF, 易錯, 子網" value="'+esc(editing?editing.tags:"")+'"></label>'+
+ '<label>綁定去邊度<select class="nc-input" id="nc-link">'+
+ [["general","一般筆記"],["module","模塊"],["case","Case"],["wrong","錯題"],["flash","翻卡"]].map(function(x){
+   var sel=(editing?editing.linkType:ncState.linkType)===x[0]?" selected":"";return '<option value="'+x[0]+'"'+sel+'>'+x[1]+'</option>'}).join("")+'</select></label>'+
+ '<p class="small mut">綁定標籤：<b id="nc-linklabel">'+esc(editing?editing.linkLabel:ncState.linkLabel)+'</b>（每頁右下「✏️ 快速筆記」會自動綁去嗰頁）</p>'+
+ '<label class="checkline"><input type="checkbox" id="nc-pin"'+(editing&&editing.pin?" checked":"")+'> 📌 釘選（排最前）</label>'+
+ '<p><button class="btn nc-big" id="nc-save">💾 儲存筆記</button>'+
+ '<button class="btn ghost nc-big" id="nc-voice">🎙️ 語音轉文字</button>'+
+ '<label class="btn ghost nc-big" style="display:inline-block">🖼️ 上載圖片（相簿／相機）<input type="file" id="nc-file" accept="image/*" multiple hidden></label></p>'+
+ '<p class="small mut">上載圖片會喺裝置本機壓縮（最闊 1600px）先存，慳空間；亦可直接喺呢頁<b>貼上截圖</b>（Cmd/Ctrl+V）。容量提示：圖片越多越佔裝置空間，定期匯出備份。</p>'+
+ '<div id="nc-pending" class="nc-grid"></div>'+
+ '<h3>✍️ 手寫畫布（Apple Pencil／手指）</h3>'+
+ '<div class="nc-colors" role="group" aria-label="筆顏色">'+["#14202b","#1167a8","#c62828","#0e7c4a","#e08a00"].map(function(c){return '<button type="button" data-nccolor="'+c+'" style="background:'+c+'" aria-label="筆顏色 '+c+'"></button>'}).join("")+'</div>'+
+ '<p><label>筆粗 <input type="range" id="nc-width" min="2" max="14" value="4" style="width:180px;height:48px"></label> '+
+ '<button class="btn ghost nc-big" id="nc-erase">🧽 橡皮</button><button class="btn ghost nc-big" id="nc-undo">↩️ 復原</button>'+
+ '<button class="btn ghost nc-big" id="nc-clear">🗑️ 清空畫布</button><button class="btn nc-big" id="nc-savedraw">💾 手寫存成圖片入筆記</button></p>'+
+ '<canvas id="nc-canvas" width="1200" height="680" aria-label="手寫畫布"></canvas></div>';
+ h+='<div class="card"><h3>📚 我嘅筆記（'+notes.length+'）</h3>'+
+ '<p><input type="search" class="nc-input" id="nc-q" placeholder="搜尋標題／內容／標籤…" value="'+esc(ncState.q)+'"></p>'+
+ '<p><select class="nc-input" id="nc-tagf"><option value="">全部標籤</option>'+Object.keys(tags).map(function(t){return '<option'+(ncState.tag===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></p>'+
+ '<p><button class="btn ghost nc-big" id="nc-export">⬇️ 匯出備份（連圖片）</button>'+
+ '<label class="btn ghost nc-big" style="display:inline-block">⬆️ 匯入備份<input type="file" id="nc-import" accept="application/json" hidden></label>'+
+ '<button class="btn ghost nc-big" id="nc-print">🖨️ 列印筆記</button></p>'+
+ '<p class="small mut" id="nc-capacity">容量計算中…</p><div id="nc-list" class="nc-grid"></div></div>';
+ $("main").innerHTML=h;
+ ncDrawPending();ncBindCanvas();ncDrawList();
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){
+  var el=$("nc-capacity");if(el)el.textContent="裝置儲存用量約 "+Math.round((e.usage||0)/1048576)+" MB / 可用約 "+Math.round((e.quota||0)/1048576)+" MB（瀏覽器估算；筆記圖片只存裝置）"});
+ $("nc-file").onchange=function(){ncAddFiles(this.files);this.value=""};
+ $("nc-save").onclick=ncSave;
+ $("nc-q").oninput=function(){ncState.q=this.value;ncDrawList()};
+ $("nc-tagf").onchange=function(){ncState.tag=this.value;ncDrawList()};
+ $("nc-export").onclick=ncExport;$("nc-print").onclick=ncPrint;
+ $("nc-import").onchange=function(){if(this.files[0])ncImport(this.files[0]);this.value=""};
+ $("nc-voice").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("呢部裝置瀏覽器唔支援語音轉文字，請打字或手寫");return}
+  var r=new SR();r.lang="yue-Hant-HK";r.interimResults=false;toast("🎙️ 講啦…");
+  r.onresult=function(e){var t=e.results[0][0].transcript;$("nc-body").value+=($("nc-body").value?"\n":"")+t;toast("✅ 已轉文字入筆記")};
+  r.onerror=function(){toast("語音辨識失敗，請檢查麥克風權限或改打字")};try{r.start()}catch(e){toast("語音啟動失敗")}};
+ document.onpaste=function(e){if(view.name!=="mynotes")return;var items=(e.clipboardData||{}).items||[];
+  var fs=[];for(var i=0;i<items.length;i++)if(items[i].type.indexOf("image")===0)fs.push(items[i].getAsFile());
+  if(fs.length){ncAddFiles(fs);toast("📋 截圖已貼上")}};
+}
+function ncBindCanvas(){var c=$("nc-canvas");if(!c)return;var ctx=c.getContext("2d");
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.lineCap="round";ctx.lineJoin="round";
+ ncState.undo=[];var drawing=false,last=null;
+ function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+ c.addEventListener("pointerdown",function(e){e.preventDefault();c.setPointerCapture(e.pointerId);
+  ncState.undo.push(c.toDataURL());if(ncState.undo.length>20)ncState.undo.shift();drawing=true;last=pos(e)});
+ c.addEventListener("pointermove",function(e){if(!drawing)return;e.preventDefault();var p=pos(e);
+  ctx.strokeStyle=ncState.erase?"#fff":ncState.color;ctx.lineWidth=ncState.erase?28:ncState.width;
+  ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+ ["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){drawing=false})});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-nccolor]"),function(b){b.onclick=function(){
+  ncState.color=b.getAttribute("data-nccolor");ncState.erase=false;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-nccolor]"),function(x){x.classList.toggle("on",x===b)})}});
+ $("nc-width").oninput=function(){ncState.width=+this.value};
+ $("nc-erase").onclick=function(){ncState.erase=!ncState.erase;toast(ncState.erase?"🧽 橡皮開":"✏️ 筆開")};
+ $("nc-undo").onclick=function(){var d=ncState.undo.pop();if(!d){toast("冇得復原");return}
+  var img=new Image();img.onload=function(){ctx.drawImage(img,0,0)};img.src=d};
+ $("nc-clear").onclick=function(){if(!confirm("清空手寫畫布？未存嘅手寫會冇咗。"))return;
+  ncState.undo.push(c.toDataURL());ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)};
+ $("nc-savedraw").onclick=function(){var d=c.toDataURL("image/png");
+  ncState.pending.push({id:ncId(),data:d,name:"手寫筆記",kb:Math.round(d.length*0.75/1024)});ncDrawPending();
+  toast("✍️ 手寫已加入筆記圖片，記得撳儲存筆記")};
+}
+function ncSave(){var title=$("nc-title").value.trim(),body=$("nc-body").value.trim();
+ if(!title&&!body&&!ncState.pending.length){toast("寫少少先儲存啦");return}
+ var notes=ncNotes(),now=Date.now(),pending=ncState.pending.slice();
+ var linkType=$("nc-link").value;
+ var label=ncState.linkLabel;if(linkType!==ncState.linkType)label={general:"一般筆記",module:"模塊",case:"Case",wrong:"錯題",flash:"翻卡"}[linkType];
+ var rec=notes.filter(function(n){return n.id===ncState.editId})[0];
+ if(!rec){rec={id:ncId(),ts:now,imgIds:[]};notes.push(rec)}
+ rec.title=title||"未命名筆記";rec.body=body;rec.tags=$("nc-tags").value.trim();
+ rec.pin=$("nc-pin").checked;rec.linkType=linkType;rec.linkLabel=label;rec.updated=now;
+ rec.imgIds=(rec.imgIds||[]).concat(pending.map(function(x){return x.id}));
+ save();
+ Promise.all(pending.map(function(x){return ncImgPut(x.id,x.data)})).then(function(){
+  ncState.pending=[];ncState.editId=null;toast("💾 筆記已儲存（只存裝置）");renderMyNotes()});
+}
+function ncDrawList(){var el=$("nc-list");if(!el)return;var q=ncState.q.trim().toLowerCase();
+ var list=ncNotes().filter(function(n){if(ncState.tag&&(n.tags||"").indexOf(ncState.tag)<0)return false;
+  return !q||((n.title+" "+n.body+" "+n.tags+" "+n.linkLabel).toLowerCase().indexOf(q)>=0)});
+ list.sort(function(a,b){return (b.pin-a.pin)||(b.updated-a.updated)});
+ el.innerHTML=list.length?list.map(function(n){return '<div class="nc-note"><b>'+(n.pin?"📌 ":"")+esc(n.title)+'</b>'+
+  '<br><span class="tag">'+esc(n.linkLabel||"一般筆記")+'</span>'+(n.tags?'<span class="tag">'+esc(n.tags)+'</span>':"")+
+  '<p style="white-space:pre-wrap">'+esc(n.body)+'</p><div data-ncimgs="'+n.id+'"></div>'+
+  '<p class="small mut">'+new Date(n.updated).toLocaleString("zh-HK")+'</p>'+
+  '<button class="btn ghost nc-big" data-ncpin="'+n.id+'">'+(n.pin?"取消釘選":"📌 釘選")+'</button>'+
+  '<button class="btn ghost nc-big" data-ncedit="'+n.id+'">✏️ 編輯</button>'+
+  '<button class="btn bad nc-big" data-ncdel="'+n.id+'">🗑️ 刪除</button></div>'}).join("")
+  :'<p class="mut">未有符合嘅筆記。寫低第一句你記得嘅，或者手寫／上載圖片。</p>';
+ list.forEach(function(n){var box=el.querySelector('[data-ncimgs="'+n.id+'"]');if(!box)return;
+  (n.imgIds||[]).forEach(function(id){ncImgGet(id).then(function(d){if(d&&box.isConnected){
+   var img=document.createElement("img");img.src=d;img.alt="筆記圖片";box.appendChild(img)}})})});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncpin]"),function(b){b.onclick=function(){
+  var n=ncNotes().filter(function(x){return x.id===b.getAttribute("data-ncpin")})[0];n.pin=!n.pin;save();ncDrawList()}});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncedit]"),function(b){b.onclick=function(){
+  ncState.editId=b.getAttribute("data-ncedit");ncState.pending=[];renderMyNotes();window.scrollTo({top:0})}});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncdel]"),function(b){b.onclick=function(){
+  var id=b.getAttribute("data-ncdel"),n=ncNotes().filter(function(x){return x.id===id})[0];
+  if(!confirm("刪除筆記「"+(n?n.title:"")+"」連圖片？刪咗冇得復原。"))return;
+  S.myNotes2=ncNotes().filter(function(x){return x.id!==id});save();
+  (n&&n.imgIds||[]).forEach(ncImgDel);toast("🗑️ 已刪除");renderMyNotes()}});
+}
+function ncExport(){var notes=ncNotes(),imgs={},jobs=[];
+ notes.forEach(function(n){(n.imgIds||[]).forEach(function(id){jobs.push(ncImgGet(id).then(function(d){if(d)imgs[id]=d}))})});
+ Promise.all(jobs).then(function(){var blob=new Blob([JSON.stringify({pack:"ccna-my-notes",version:1,exported:new Date().toISOString(),notes:notes,images:imgs},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ccna-my-notes-backup.json";a.click();
+  toast("⬇️ 筆記備份已匯出（連圖片，自己保管）")})}
+function ncImport(file){file.text().then(function(t){var d=JSON.parse(t);
+ if(d.pack!=="ccna-my-notes"||!Array.isArray(d.notes))throw new Error("bad");
+ var existing={};ncNotes().forEach(function(n){existing[n.id]=1});var added=0;
+ d.notes.forEach(function(n){if(!existing[n.id]){S.myNotes2.push(n);added++}});
+ save();var jobs=Object.keys(d.images||{}).map(function(id){return ncImgPut(id,d.images[id])});
+ return Promise.all(jobs).then(function(){toast("⬆️ 已匯入 "+added+" 則筆記連圖片");renderMyNotes()});
+}).catch(function(){toast("匯入失敗：檔案唔係筆記備份")})}
+function ncPrint(){var notes=ncNotes().slice().sort(function(a,b){return (b.pin-a.pin)||(b.updated-a.updated)});
+ var w=window.open("","_blank");if(!w){toast("列印視窗被擋，請容許彈出視窗");return}
+ var jobs=notes.map(function(n){return Promise.all((n.imgIds||[]).map(ncImgGet)).then(function(ds){
+  return '<section><h2>'+(n.pin?"📌 ":"")+esc(n.title)+'</h2><p>'+esc(n.linkLabel||"")+' '+esc(n.tags||"")+'</p><p style="white-space:pre-wrap">'+esc(n.body)+'</p>'+
+   ds.filter(Boolean).map(function(d){return '<img src="'+d+'" style="max-width:100%">'}).join("")+'</section><hr>'})});
+ Promise.all(jobs).then(function(parts){w.document.write("<title>CCNA 我的筆記</title><h1>CCNA 我的筆記</h1>"+parts.join(""));
+  w.document.close();w.focus();setTimeout(function(){w.print()},400)})}
+
+window.renderMyNotes=renderMyNotes;window.ensureQuickNote=ensureQuickNote;
+var CUR="1.5.9",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
