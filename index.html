@@ -770,6 +770,7 @@ function renderNav(){
  h+='<button data-nav="tables" class="'+(view.name==="tables"?"on":"")+'">📊 對照表中心（20）</button>';
  h+='<button data-nav="voice" class="'+(view.name==="voice"?"on":"")+'">🔊 語音溫習</button>';
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
+ h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6177,6 +6178,103 @@ function renderVLab(){
    (pct>=75?"🏅 設定流程好穩，去 Packet Tracer 試真拓撲。":"💪 試多一次，睇提示階梯逐個任務做。")+'</div>';};
 }
 
+/* ---- 官方重點筆記中心（以 Cisco 官方 v2.0 考綱為據，自己說話撮要，唔大段抄） ---- */
+var OFFICIAL_NOTES=[
+{dom:1,zh:"線材同介面診斷：銅線/光纖、雙工、距離、CRC 錯誤點判讀",en:"Diagnose interface and cable issues (copper/fiber, duplex, CRC)",
+ why:"領域1佔25%，排錯導向，實體層係所有排錯第一步。",ask:"俾 show interfaces 輸出，問 MOST likely cause。",
+ trap:"CRC+late collisions 唔好揀 VLAN/DNS，係雙工/線材。",link:"case c02、Lab l22、對照表「線材/光纖」"},
+{dom:1,zh:"IPv4/IPv6 定址、子網、EUI-64 同前綴大小排錯",en:"IPv4/IPv6 addressing, subnetting, EUI-64, prefix",
+ why:"子網係送分計算題，唔熟會拖慢成份卷。",ask:"俾地址/前綴問網絡地址、可用主機、邊個啱。",
+ trap:"扣網絡同廣播地址；IPv6 link-local 唔可以跨網段。",link:"Mod 03/04、圖解「子網切割」、對照表「子網速算」"},
+{dom:1,zh:"有線/無線客戶端連線排錯（Windows/macOS/Linux）",en:"Troubleshoot client connectivity (Windows/macOS/Linux)",
+ why:"v2 新增強調，零基礎最易攞分嘅流程題。",ask:"APIPA 169.254、無 gateway、DNS 唔通點分。",
+ trap:"IP 通名唔通查 DNS；APIPA 查 DHCP。",link:"case c01/c03、Lab l21"},
+{dom:1,zh:"DHCPv4 用戶端/伺服器/中繼排錯",en:"DHCP client/server/relay troubleshooting (ip helper-address)",
+ why:"跨網段 DHCP 係經典 case 題。",ask:"本地得遠端唔得，缺 helper-address。",
+ trap:"Pool 派晒同中繼缺失症狀相似，要 show binding 分。",link:"case c01、Lab l13"},
+{dom:2,zh:"Trunk/LACP/SVI 同邊緣埠（VLAN/PoE）配置",en:"Trunk, EtherChannel LACP, SVI, edge port attributes",
+ why:"領域2佔25%，配置題主力。",ask:"俾配置片段問邊句錯、點解唔通。",
+ trap:"Native VLAN 兩邊一致；LACP 兩邊 passive 唔成。",link:"case c05/c07、Lab l03-l06、圖解 VLAN"},
+{dom:2,zh:"CDP/LLDP 驗證網絡文件",en:"Verify network documentation using CDP/LLDP",
+ why:"v2 明確列出，文件準確係營運基本功。",ask:"俾鄰居輸出對照文件邊度錯。",
+ trap:"CDP Cisco 專有，LLDP 開放標準。",link:"case c08、Lab l19"},
+{dom:2,zh:"二/三層連通排錯：show/ping/traceroute/packet capture",en:"Layer 2/3 connectivity troubleshooting, packet capture",
+ why:"Case/simlet 核心技能，症層證改驗。",ask:"擷取見 ARP/DHCP 無回應代表咩。",
+ trap:"先分層，唔好一嚟改配置。",link:"case c20、虛擬 Lab、圖解封包旅程"},
+{dom:2,zh:"Rapid PVST+：Root、埠角色、PortFast、Guard",en:"Rapid PVST+ root/port roles, PortFast, BPDU Guard",
+ why:"STP 概念題年年有，Guard 易混淆。",ask:"邊部做 Root、邊個埠封鎖、Guard 防咩。",
+ trap:"BPDU Filter 唔等於 Guard，慎用。",link:"case c06、Lab l07、對照表 STP"},
+{dom:3,zh:"路由表判讀：協定、前綴、AD、metric、預設路由",en:"Routing table: protocol, prefix, AD, metric, default route",
+ why:"領域3佔20%，判讀題最穩陣。",ask:"俾路由表問封包去邊、最長前綴邊條贏。",
+ trap:"AD 細者贏；最長前綴先過 AD 比較。",link:"Mod 08、對照表 AD/路由"},
+{dom:3,zh:"靜態路由排錯（預設/網絡/主機/浮動）",en:"Static route troubleshooting (default/network/host/floating)",
+ why:"浮動路由係備援 case 常客。",ask:"後備點寫先唔搶路（高 AD）。",
+ trap:"下一跳要直連可達。",link:"case c10、Lab l08/l09"},
+{dom:3,zh:"單區域 OSPFv2 + OSPFv3",en:"Single-area OSPFv2 and OSPFv3",
+ why:"v2 加 OSPFv3，鄰居狀態係重點。",ask:"EXSTART 卡住、介面啟用指令、DR/BDR。",
+ trap:"OSPFv3 介面啟用、用 link-local。",link:"case c09/c12、Lab l10/l11、圖解 OSPF"},
+{dom:3,zh:"HSRP + VRRP 運作狀態判讀",en:"HSRP and VRRP operational status",
+ why:"v2 加 VRRP，叫法對照易考。",ask:"show standby/vrrp 邊個主、priority、preempt。",
+ trap:"HSRP Active、VRRP Master，唔好調轉。",link:"case c11、Lab l12、對照表 HSRP/VRRP"},
+{dom:4,zh:"本地用戶 + AAA 用戶端（TACACS+/RADIUS）",en:"Local users and AAA client (TACACS+/RADIUS)",
+ why:"保安配置基礎，概念對照題。",ask:"TACACS+ 全加密 vs RADIUS 只加密密碼。",
+ trap:"AAA 三個 A：驗證/授權/記帳。",link:"Mod 02/11、對照表"},
+{dom:4,zh:"SFTP/SCP 安全傳檔、NAT/PAT、DNS 記錄診斷",en:"SFTP/SCP, NAT/PAT, DNS records A/AAAA/CNAME/MX/NS/PTR",
+ why:"v2 新增 DNS 記錄逐類排錯同安全傳檔。",ask:"電郵查 MX、網站查 A、secure 揀 SCP/SFTP。",
+ trap:"MX preference 細優先；PAT 要 overload。",link:"case c15/c16、Lab l14/l15/l18"},
+{dom:4,zh:"ACL 同二層安全（snooping/DAI/storm control/RA guard/port security）",en:"IPv4 ACL, DHCP snooping, DAI, storm control, RA guard, port security",
+ why:"v2 加 storm/RA guard，保安 case 主力。",ask:"假 DHCP、廣播風暴、rogue RA 各用咩防。",
+ trap:"開 snooping 先 set trusted，唔係擋埋合法。",link:"case c06/c13/c14、Lab l16"},
+{dom:5,zh:"Agentic AI 網絡營運 + 生成式 AI prompt 選擇",en:"Agentic AI in network operations; generative AI prompt selection",
+ why:"v2 全新領域10%，概念題唔難但要識邊界。",ask:"揀最安全完整 prompt；AI 權限同審核。",
+ trap:"唔貼密碼/客戶資料；人定邊界審核。",link:"case c19、v2 專章"},
+{dom:5,zh:"網絡管理方式：設備/雲端/控制器/自動化/IaC + Ansible",en:"Network management: device/cloud/controller/automation/IaC, Ansible",
+ why:"Ansible playbook/YAML 係新考點。",ask:"Playbook 格式、自動化好處、執行前備份試點。",
+ trap:"自動化推錯一次錯晒，要試點。",link:"case c18、Lab 虛擬設定"},
+{dom:5,zh:"SNMP 營運功能 + Syslog 內容/嚴重級別/facility",en:"SNMP operational functions; syslog severity/facility",
+ why:"告警分流係營運 case 題。",ask:"Severity 細者嚴重；trap 主動告警。",
+ trap:"0 最嚴重 7 最輕，唔好調轉。",link:"case c17/c20"}];
+var notesState={q:"",dom:0};
+function renderNotes(){
+ var h='<div class="card hero"><h2>📝 官方重點筆記中心（中英對照＋分析）</h2>'+
+ '<p>以 Cisco 官方 v2.0 考綱/文件為據（核實 '+VERIFIED_DATE+'），自己說話撮要，唔大段抄原文。每點：繁中白話＋英文考綱用詞、點解重要、考試點問、陷阱、對應 case/lab/對照表。官方原文：<a href="https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" target="_blank" rel="noopener">Cisco Learning Network v2.0 Exam Topics</a></p>'+
+ '<p><b>權重分析：</b>領域1+2 共 50% 先攻（排錯+交換），領域3 路由 20%，領域4 服務保安 20%，領域5 AI 營運 10% 概念攞分。零基礎次序：領域1 基礎 → 2 交換 → 3 路由 → 4 服務保安 → 5 AI 營運。v1.1 差異：QoS/NTP/REST/JSON/SDN/Terraform 降選修，新增排錯/DNS/OSPFv3/VRRP/storm/RA/AI。</p>'+
+ '<p><input type="search" id="notesq" placeholder="搜尋筆記（中英文）…" value="'+esc(notesState.q)+'" aria-label="搜尋筆記" style="padding:10px"> '+
+ '<select id="notesdom" aria-label="領域"><option value="0">全部領域</option>'+V2_DOMAINS.map(function(d){return '<option value="'+d.n+'">'+d.n+'.0 '+esc(d.zh)+' '+d.w+'%</option>'}).join("")+'</select> '+
+ '<button class="btn ghost" id="notesprint">🖨️ 列印/匯出精華</button></p><div id="noteslist"></div></div>';
+ $("main").innerHTML=h;$("notesdom").value=notesState.dom;
+ function draw(){
+  var q=notesState.q.trim().toLowerCase();
+  var list=OFFICIAL_NOTES.filter(function(n){
+   if(notesState.dom&&n.dom!==notesState.dom)return false;
+   if(q&&(n.zh+" "+n.en+" "+n.why).toLowerCase().indexOf(q)<0)return false;
+   return true;});
+  $("noteslist").innerHTML=list.map(function(n,i){
+   return '<div class="mini" style="margin:12px 0"><span class="tag">'+v2DomainLabel(n.dom)+'</span>'+
+   '<p><b>🇭🇰 '+esc(n.zh)+'</b><br><b>EN:</b> '+esc(n.en)+'</p>'+
+   '<p><b>點解重要：</b>'+esc(n.why)+'<br><b>考試點問：</b>'+esc(n.ask)+'<br><b>陷阱：</b>'+esc(n.trap)+'<br><b>對應練習：</b>'+esc(n.link)+'</p>'+
+   '<button class="btn ghost" data-notevoice="'+i+'">🔊 語音朗讀</button>'+
+   '<button class="btn ghost" data-noteflash="'+i+'">🎧 轉翻卡/入重溫</button>'+
+   '<button class="btn ghost" onclick="go(\'tables\')">📊 對照表</button>'+
+   '<button class="btn ghost" onclick="go(\'cases\')">🧩 Case</button></div>'}).join("")||'<p class="mut">搵唔到，試下英文術語。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-notevoice]"),function(b){
+   b.onclick=function(){var n=list[+b.getAttribute("data-notevoice")];
+    speakText(n.zh+"。英文："+n.en+"。陷阱："+n.trap,"zh-HK");};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-noteflash]"),function(b){
+   b.onclick=function(){var n=list[+b.getAttribute("data-noteflash")];
+    if(!S.myWords)S.myWords=[];S.myWords.push({word:n.en,zh:n.zh});
+    scheduleSRS("c:"+n.en,false);save();toast("🎧 已轉翻卡並排重溫");};});
+ }
+ draw();
+ $("notesq").oninput=function(){notesState.q=this.value;draw();};
+ $("notesdom").onchange=function(){notesState.dom=+this.value;draw();};
+ $("notesprint").onclick=function(){
+  var txt=OFFICIAL_NOTES.map(function(n){return "["+n.dom+".0] "+n.zh+"\nEN: "+n.en+"\n重要："+n.why+"\n點問："+n.ask+"\n陷阱："+n.trap+"\n"}).join("\n");
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="ccna-official-notes.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("⬇ 已匯出官方重點精華（可列印）");};
+}
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6231,6 +6329,7 @@ function render(){
  else if(view.name==="tables")renderTables();
  else if(view.name==="voice")renderVoice();
  else if(view.name==="vlab")renderVLab();
+ else if(view.name==="notes")renderNotes();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
