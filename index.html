@@ -773,6 +773,7 @@ function renderNav(){
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
  h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
+ h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 每節溫習流程</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6615,6 +6616,72 @@ function renderStudyTools(){
  clock();
 }
 
+/* ============ v1.5.3 每節溫習流程（重溫→重點→帶領→總結） ============ */
+function lessonMod(){var undone=MODS.filter(function(m){return !S.done[m.id]});return undone[0]||MODS[0];}
+function renderLesson(){
+ if(!S.lesson)S.lesson={mod:lessonMod().id,step:0,marks:{}};
+ var m=modById(S.lesson.mod),step=S.lesson.step;
+ var concepts=m.concepts||[],total=2+concepts.length+1;
+ var due=dueList().length,wrongN=(S.wrong||[]).length;
+ var prev=MODS.filter(function(x){return x.id<m.id&&S.done[x.id]}).slice(-1)[0];
+ var pct=Math.round(step/(total-1)*100);
+ var h='<div class="card hero"><h2>🎓 每節溫習流程</h2>'+
+ '<p>固定四步：1️⃣ 重溫上堂 → 2️⃣ 今堂重點 → 3️⃣ 一步一步帶領（學一點→即練→即評）→ 4️⃣ 堂末總結。隨時暫停，進度自動保存，下次續學。</p>'+
+ '<p><label>今堂模塊：<select id="lessonmod">'+MODS.map(function(x){
+   return '<option value="'+x.id+'"'+(x.id===m.id?" selected":"")+'>Mod '+x.id+' '+esc(x.t)+(S.done[x.id]?" ✅":"")+'</option>'}).join("")+'</select></label> '+
+ '<label class="checkline"><input type="checkbox" id="lessonshort" '+(S.lesson.short?"checked":"")+'> 😴 疲倦縮短版（重溫/重點精簡）</label></p>'+
+ '<div style="background:var(--soft);border-radius:99px;height:14px;overflow:hidden"><div style="background:var(--blue2);height:100%;width:'+pct+'%"></div></div>'+
+ '<p class="small">進度 第 '+(step+1)+' / '+total+' 步（'+pct+'%）｜Mod '+m.id+' '+esc(m.t)+'</p><div id="lessonbody">';
+ if(step===0){
+  h+='<h3>1️⃣ 重溫上堂內容</h3>'+
+  (prev?'<p>上堂學咗：<b>Mod '+prev.id+' '+esc(prev.t)+'</b>。目標回顧：'+esc(prev.goal)+'</p>'
+       :'<p>呢個係你第一堂，唔使驚，零基礎由頭嚟。</p>')+
+  '<p>到期重溫 <b>'+due+'</b> 項｜錯題本 <b>'+wrongN+'</b> 題'+(S.lesson.short?"（縮短版：只做口訣喚醒）":"")+'</p>'+
+  '<p>🧠 口訣喚醒：排錯「症→層→證→改→驗」；題眼 NOT/MOST/BEST 圈起先答。</p>'+
+  (S.lesson.short?"":'<p><button class="btn ghost" onclick="go(\'flash\')">🎧 到期翻卡快測</button> <button class="btn ghost" onclick="go(\'wrong\')">📕 錯題快測</button></p>')+
+  '<p class="mut">唔記得上堂內容好正常，重溫就係幫腦喚醒，唔係考試。</p>';
+ }else if(step===1){
+  h+='<h3>2️⃣ 今堂重點預告</h3><p><b>學乜：</b>'+esc(m.t)+'</p><p><b>點解重要：</b>'+esc(m.goal)+'</p>'+
+  '<p><b>考試點問：</b>睇題眼（'+esc((m.quiz[0]||[])[5]||"關鍵詞")+'）、show 輸出判讀、情境 case 逐步處理。</p>'+
+  '<p><b>預計時間：</b>約 '+(S.lesson.short?"15":"30")+' 分鐘（'+concepts.length+' 個重點，逐點學逐點練）。</p>'+
+  '<p><b>今堂詞彙：</b>'+(m.vocab||[]).slice(0,5).map(function(v){return esc(v[0])+"（"+esc(v[1])+"）"}).join("、")+'</p>';
+ }else if(step<2+concepts.length){
+  var ci=step-2,c=concepts[ci],q=m.quiz[ci%m.quiz.length];
+  h+='<h3>3️⃣ 一步一步帶領（重點 '+(ci+1)+'/'+concepts.length+'）</h3>'+
+  '<p><b>'+esc(c[0])+'</b></p><p>'+esc(c[1])+'</p>'+
+  '<p><b>即練即評：</b>'+esc(q[0])+'<br><span class="small mut">'+esc(q[1])+'</span></p>'+
+  q[2].split("|").map(function(o,j){return '<button class="btn ghost" data-lessonopt="'+j+'" style="margin:4px;min-height:48px">'+esc(o)+'</button>'}).join("")+
+  '<p id="lessonfb">'+(S.lesson.marks[m.id+":"+ci]?"已練過呢點，可以下一步。":"")+'</p>';
+ }else{
+  var marks=Object.keys(S.lesson.marks).filter(function(k){return k.indexOf(m.id+":")===0}).length;
+  h+='<h3>4️⃣ 堂末總結</h3><p><b>今日記住 3 點：</b></p><ol>'+
+  concepts.slice(0,3).map(function(c){return '<li><b>'+esc(c[0])+'</b></li>'}).join("")+'</ol>'+
+  '<p>今堂即練完成 '+marks+'/'+concepts.length+' 點。未熟嘅已自動排入間隔重溫，唔使自己記。</p>'+
+  '<p><b>下次預告：</b>'+(MODS[m.id]?"Mod "+MODS[m.id].id+" "+esc(MODS[m.id].t):"模擬考全真預演")+'，開堂會先重溫今日內容。</p>'+
+  '<p><button class="btn" id="lessonfinish">✅ 完成今堂（標記模塊）</button></p>';
+ }
+ h+='</div><p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">'+
+ '<button class="btn ghost" id="lessonprev" style="min-height:56px;flex:1" '+(step===0?"disabled":"")+'>⬅ 上一步</button>'+
+ '<button class="btn ghost" id="lessonspeak" style="min-height:56px">🔊 語音播呢步</button>'+
+ '<button class="btn" id="lessonnext" style="min-height:56px;flex:2" '+(step>=total-1?"disabled":"")+'>下一步 ➡</button></p>'+
+ '<p class="small mut">攰就撳暫停離開都得，進度已保存；返嚟撳「每節溫習流程」續學。</p></div>';
+ $("main").innerHTML=h;
+ $("lessonmod").onchange=function(){S.lesson={mod:+this.value,step:0,marks:S.lesson.marks||{},short:S.lesson.short};save();renderLesson();};
+ $("lessonshort").onchange=function(){S.lesson.short=this.checked;save();renderLesson();};
+ $("lessonprev").onclick=function(){S.lesson.step=Math.max(0,step-1);save();renderLesson();};
+ $("lessonnext").onclick=function(){S.lesson.step=Math.min(total-1,step+1);save();markStudy();renderLesson();};
+ $("lessonspeak").onclick=function(){speakText($("lessonbody").innerText.slice(0,600),"zh-HK");};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-lessonopt]"),function(b){
+  b.onclick=function(){var ci=step-2,q=m.quiz[ci%m.quiz.length];
+   var ok=q[3].indexOf(+b.getAttribute("data-lessonopt"))>=0;
+   S.lesson.marks[m.id+":"+ci]=ok;save();
+   scheduleSRS("q:"+m.id+":"+(ci%m.quiz.length),ok);
+   $("lessonfb").innerHTML=ok?"✅ 啱！"+esc(q[4])+" 可以下一步。":"💪 唔啱唔緊要。"+esc(q[4])+" 已排重溫，再撳下一步。";};});
+ var fin=$("lessonfinish");
+ if(fin)fin.onclick=function(){S.done[m.id]=true;S.lesson={mod:lessonMod().id,step:0,marks:{},short:S.lesson.short};
+  save();markStudy();renderNav();toast("🎉 今堂完成，下次開堂先重溫今日內容");renderLesson();};
+}
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6672,6 +6739,7 @@ function render(){
  else if(view.name==="notes")renderNotes();
  else if(view.name==="examday")renderExamDay();
  else if(view.name==="studytools")renderStudyTools();
+ else if(view.name==="lesson")renderLesson();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();

@@ -18,6 +18,7 @@ check("lab library", html.count('goal:"')>=20)
 check("official format honest", "數量不公開" in html)
 check("no dumps claim", "嚴禁 dumps" in html)
 check("exam timer analytics", "mocktimerstats" in html and "計時分析" in html and "緊張模式" in html)
+check("guided lesson flow", "renderLesson" in html and "每節溫習流程" in html and "重溫上堂" in html)
 check("study toolbox x10", "renderStudyTools" in html and "溫習工具箱（十項＋計時分析）" in html and "每日 5 題快測" in html)
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
