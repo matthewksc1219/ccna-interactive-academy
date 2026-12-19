@@ -828,7 +828,7 @@ var THEMES={ocean:{name:"深海藍",blue:"#0b3d66",blue2:"#1167a8",cyan:"#1ba8cb
 function initPrefs(){
  if(!S.prefs)S.prefs={};
  var d={lang:"zhHant",mode:"normal",big:false,contrast:false,reduced:false,displayName:"",avatar:"🎓",
-  theme:"ocean",customColor:"#1167a8",colorMode:"auto",fontSize:"normal",dailyGoal:60,reminderOn:false,reminderTime:"20:00",
+  theme:"ocean",customColor:"#1167a8",colorMode:"auto",fontSize:"normal",dailyGoal:90,reminderOn:false,reminderTime:"20:00",
   focusMode:false,speechRate:0.95,speechVoice:"",homeOrder:["daily","weak","videos","badges"],
   homeShow:{daily:true,weak:true,videos:true,badges:true},thumb:["home","flash","wrong","mock","search"]};
  for(var k in d)if(S.prefs[k]===undefined)S.prefs[k]=d[k];
@@ -1641,7 +1641,7 @@ function renderWrong(){
 
 
 /* ============ 每日溫習計劃 / 配速建議 / 動態深度 ============ */
-if(!S.plan)S.plan={minutes:60}; S.activated=true; if(!S.myResources)S.myResources=[]; if(!S.dailyDone)S.dailyDone={};
+if(!S.plan)S.plan={minutes:90}; /* v1.5.8 預設每日90分鐘；已有用戶設定唔覆蓋 */ S.activated=true; if(!S.myResources)S.myResources=[]; if(!S.dailyDone)S.dailyDone={};
 function paceAdvice(){
  var d=daysLeft(),remain=12-doneCount(),r=readiness();
  if(d===null)return null;
@@ -1659,7 +1659,7 @@ function depthLabel(m){
  return big?'<span class="tag red">重砲領域必修深入</span>':"";
 }
 function dailyTasks(){
- var today=firstUndone(),due=dueList().length,mins=S.plan.minutes||60,tasks=[];
+ var today=firstUndone(),due=dueList().length,mins=S.plan.minutes||90,tasks=[];
  var light=!!S.lightMode;
  if(typeof zeroDoneCount==="function"&&zeroDoneCount()<ZERO_STAGES.length)
   tasks.push({id:"zero",txt:"🌱 零基礎起步：完成下一站（"+zeroDoneCount()+"/"+ZERO_STAGES.length+"），先地圖後模塊",go:"go('zero')"});
@@ -1690,9 +1690,12 @@ function dailyCardHTML(){
  var doneMap=S.dailyDone[dateStr]||{},tasks=dailyTasks(),adv=paceAdvice();
  var doneN=tasks.filter(function(t){return doneMap[t.id]}).length;
  var h='<div class="card" style="border:2px solid #f2b705"><h2>🌅 今日溫甚麼（'+dateStr+'）</h2>'+
- '<p>預計需時選擇：'+[30,60,120].map(function(n){
-   return '<button class="btn '+(S.plan.minutes===n?"":"ghost")+'" onclick="S.plan.minutes='+n+';save();render()">'+n+' 分鐘</button>'}).join("")+
+ '<p>預計需時選擇：'+[30,60,90,120].map(function(n){
+   return '<button class="btn '+(S.plan.minutes===n?"":"ghost")+'" onclick="S.plan.minutes='+n+';if(S.prefs)S.prefs.dailyGoal='+n+';save();render()">'+n+' 分鐘</button>'}).join("")+
  '｜已完成 '+doneN+" / "+tasks.length+' 項</p>'+
+ '<div class="explain">⏱️ <b>每日 1.5 小時（90 分鐘）分配：</b>重溫上堂 15 分鐘 → 今堂新內容 35 分鐘 → Lab／Case 親手做 25 分鐘 → 小測即時評分 10 分鐘 → 總結講返 3 個重點 5 分鐘。多出嚟時間加親手做同重溫，唔好全部塞新內容。'+
+ ((S.plan.minutes||90)!==90?'（你而家揀咗 '+(S.plan.minutes)+' 分鐘，按比例縮放，重溫唔好取消。）':'')+
+ '<br>📅 按每日 1.5 小時、總工作量約 110–130 小時計，約 73–87 日完成主要內容；加休息同緩衝，<b>目標考試範圍建議 2027 年 3 月下旬至 4 月初</b>（考 v2.0）。呢個只係建議範圍，平台唔會自動定考試日期，最終由你決定。</div>'+
  tasks.map(function(t){
   return '<label class="checkline"><input type="checkbox" data-daily="'+t.id+'" '+(doneMap[t.id]?"checked":"")+"><span>"+esc(t.txt)+
    '</span><button class="btn ghost" onclick="'+t.go+'">去做</button></label>'}).join("");
@@ -3414,6 +3417,8 @@ function renderEncBackup(){
 
 /* ---- 第二批 10. 更新通知中心 ---- */
 var NOTICES=[
+ {id:"n20261219i",date:"2026-12-19",cat:"平台更新",t:"v1.5.8：每日改 1.5 小時配速",
+  body:"預設每日目標改為 90 分鐘（已有用戶設定唔覆蓋）：重溫15／新內容35／Lab・Case 25／小測10／總結5。目標考試範圍建議 2027 年 3 月下旬至 4 月初，只係建議，唔自動定考試日期。"},
  {id:"n20261219h",date:"2026-12-19",cat:"平台更新",t:"v1.5.2：v2.0 主線 + Case/Lab/記憶/語音",
   body:"預設 200-301 v2.0 主線（五領域 25/25/20/20/10），未手動揀 v1.1 自動遷移；新增 Case 庫 20、Lab 庫 22、對照表 20、圖解 12、配對 10 組、零基礎起步、語音溫習、引導答題同即時評分。模擬考每套含 case/Lab/show/拖放。"},
  {id:"n20261219g",date:"2026-12-19",cat:"平台更新",t:"CCNA 即時啟用，今日任務已開始",
@@ -4387,7 +4392,7 @@ function nextVideos(budgetMins){
 var videoFilter=0;
 function renderVideos(){
  var st=videoStats();
- var queue=nextVideos((S.plan.minutes||60)/2);
+ var queue=nextVideos((S.plan.minutes||90)/2);
  var list=VIDEOS.filter(function(v){return !videoFilter||v.mod===videoFilter});
  var h='<div class="card"><h2>🎬 影片庫（完整清單）</h2>'+
  '<p>主線 Jeremy\'s IT Lab 免費完整課程逐日對應模塊（v2.0 主線排片：v2 專章優先，QoS/NTP/REST/JSON/SDN/Terraform 降選修參考）；'+
@@ -4397,7 +4402,7 @@ function renderVideos(){
  '<span class="tag">已睇 '+(st.doneMins/60).toFixed(1)+' 小時（'+st.pct+'%）</span>'+
  '<span class="tag">必睇 '+(st.mustDone/60).toFixed(1)+' / '+(st.mustTotal/60).toFixed(1)+' 小時</span></p>'+
  '<div class="progresswrap" style="background:var(--line)"><i style="width:'+st.pct+'%;background:var(--cyan)"></i></div>'+
- '<h3>📅 今日排片（配合每日 '+(S.plan.minutes||60)+' 分鐘計劃）</h3>'+
+ '<h3>📅 今日排片（配合每日 '+(S.plan.minutes||90)+' 分鐘計劃）</h3>'+
  (queue.length?queue.map(function(v){
    return '<p>▶️ <b>'+esc(v.title)+"</b>（約 "+v.mins+" 分鐘，"+esc(v.must)+"）"+
    ' <a class="btn ghost" href="'+esc(v.url)+'" target="_blank" rel="noopener">開片</a></p>'}).join(""):
@@ -4459,7 +4464,7 @@ function addDaysStr(base,days){
 }
 function renderPlanner(){
  var w=workload(),today=new Date().toISOString().slice(0,10);
- var tiers=[["穩健版",60],["標準版",105],["衝刺版",210]];
+ var tiers=[["穩健版",60],["標準版（每日1.5小時）",90],["衝刺版",210]];
  var exam=S.examDate,dleft=daysLeft();
  var h='<div class="card"><h2>📅 預備日數智能調整</h2>'+versionSwitchHTML()+
  '<p>按總工作量估算：必睇影片約 '+w.mustVideoH.toFixed(0)+' 小時＋Lab '+w.labH.toFixed(0)+
@@ -4474,6 +4479,7 @@ function renderPlanner(){
   "<td>"+(finish<="2027-02-02"?"完成日喺 v1.1 最後考日之前；預計考新課程就等 v2.0 首考 2027-02-03 後":"✅ v2.0 主線節奏（首考 2027-02-03）")+"</td></tr>"}).join("")+
  '</table></div>'+
  '<p class="small mut">輕量日：每 6 個學習日加 1 日只做翻卡/錯題；Buffer：每 14 日預留 1 日追落後。錯過一日用 buffer 補，唔好雪球式加倍。</p>'+
+ '<div class="explain">⏱️ <b>預設配速：每日 1.5 小時（90 分鐘）</b>——重溫 15／新內容 35／Lab・Case 25／小測 10／總結 5。總工作量約 110–130 小時，約 73–87 日完成主要內容；加休息緩衝，<b>目標考試範圍建議 2027 年 3 月下旬至 4 月初</b>。只係建議，唔自動定考試日期。</div>'+
  '<h3>🎯 按你嘅考試日期倒推</h3>';
  if(!exam){
   h+='<p>未設定考試日期。喺頂部「▸ 配速」設定返你嘅目標考試日期後，呢度會按剩餘日數倒推每日負荷、最遲開始日同建議計劃檔；未設定之前唔會假設日期，今日任務照常進行。</p>';
@@ -4483,7 +4489,7 @@ function renderPlanner(){
   tiers.forEach(function(t){startBy[t[0]]=addDaysStr(exam,-tierPlan(t[1]).totalDays);});
   h+='<p>目標考試日 <b>'+exam+'</b>（'+examVersion()+'），仲有 <b>'+dleft+'</b> 日。'+
   '預留最後 7 日衝刺/輕量，之前每日需要約 <b>'+needMins+' 分鐘</b>。</p>'+
-  '<p>最遲開始日：穩健版 '+startBy["穩健版"]+'｜標準版 '+startBy["標準版"]+'｜衝刺版 '+startBy["衝刺版"]+'。</p>';
+  '<p>最遲開始日：穩健版 '+startBy["穩健版"]+'｜標準版 '+startBy["標準版（每日1.5小時）"]+'｜衝刺版 '+startBy["衝刺版"]+'。</p>';
   if(needMins>240)h+='<div class="explain">🔴 <b>負荷過重誠實建議：</b>每日要 '+needMins+
    ' 分鐘先趕得切，唔現實。欠嘅係約 '+w.remainH.toFixed(0)+' 小時工作量。建議三揀一：'+
    '① 加預備日數改後考試日 ② 轉考 '+(examVersion()==="v1.1"?"v2.0（2027-02-03 後）":"更後日期")+
@@ -4505,14 +4511,14 @@ function renderPlanner(){
   " 小時同考試日期 "+(exam||"未設定")+"，排一個有 buffer 同輕量日嘅計劃，誠實唔好俾假信心。")+
  '</p></div>';
  $("main").innerHTML=h;bindVersionSwitch($("main"));bindAIBtns($("main"));
- var sel=$("planmins");sel.value=S.plan.minutes||60;
+ var sel=$("planmins");sel.value=S.plan.minutes||90;
  function showPlan(){
   var mins=+sel.value,p=tierPlan(mins);
   $("planresult").innerHTML="每日 "+mins+" 分鐘 → 總共約 <b>"+p.totalDays+" 日</b>完成（學習 "+
    p.studyDays+"＋輕量 "+p.lightDays+"＋buffer "+p.bufferDays+"），今日開始約 "+
    addDaysStr(today,p.totalDays)+" 完成。";
  }
- sel.onchange=function(){S.plan.minutes=+this.value;save();showPlan();};
+ sel.onchange=function(){S.plan.minutes=+this.value;if(S.prefs)S.prefs.dailyGoal=+this.value;save();showPlan();};
  showPlan();
 }
 /* ---- 首頁第三批卡 ---- */
@@ -4544,7 +4550,7 @@ function homeCardHTML(key){
  if(key==="daily")return dailyCardHTML();
  if(key==="weak")return '<div class="card"><h2>📊 本機學習分析（無需 AI Key）</h2>'+localAnalysisHTML()+
   '<button class="btn ghost" onclick="go(\'ai\')">🤖 開啟 AI 學習分析（可選增強）</button></div>';
- if(key==="videos"){var st=videoStats();var nx=nextVideos(S.prefs.dailyGoal||60);
+ if(key==="videos"){var st=videoStats();var nx=nextVideos(S.prefs.dailyGoal||90);
   return '<div class="card"><h2>🎬 影片進度</h2><p>已睇 <b>'+st.doneN+' / '+VIDEOS.length+'</b> 條（'+st.pct+'%）｜必睇已睇 '+Math.round(st.mustDone/60*10)/10+' / '+Math.round(st.mustTotal/60*10)/10+' 小時</p>'+
   (nx.length?'<p class="small mut">下一條建議：'+esc(nx[0].title)+'（'+esc(nx[0].channel)+'，約 '+nx[0].mins+' 分鐘）</p>':'<p class="small mut">影片清單已全部睇完。</p>')+
   '<button class="btn" onclick="go(\'videos\')">🎬 開影片庫</button></div>';}
@@ -4582,7 +4588,7 @@ function renderSettings(){
  '<label class="checkline"><input type="checkbox" id="setreduced"> 減少動畫</label>'+
  '<label class="checkline"><input type="checkbox" id="setfocus"> 🎯 專注模式（低刺激：停動畫、柔和首頁）</label></div>'+
  '<div class="mini"><h3>🎯 學習目標</h3><label>每日目標分鐘</label>'+
- '<input type="number" id="setgoal" min="10" max="480" step="5" value="'+(p.dailyGoal||60)+'">'+
+ '<input type="number" id="setgoal" min="10" max="480" step="5" value="'+(p.dailyGoal||90)+'">'+
  '<label class="checkline"><input type="checkbox" id="setremind"> 每日提醒（網頁開住時）</label>'+
  '<label>提醒時間</label><input type="time" id="setremindtime" value="'+esc(p.reminderTime||"20:00")+'">'+
  '<p class="small mut">誠實講：純網頁無背景推送，提醒只會喺平台開住嗰陣彈出；要定時提自己可用手機鬧鐘／日曆。</p>'+
@@ -4625,7 +4631,7 @@ function renderSettings(){
  $("setcontrast").onchange=function(){p.contrast=this.checked;prefSaved()};
  $("setreduced").onchange=function(){p.reduced=this.checked;prefSaved()};
  $("setfocus").onchange=function(){p.focusMode=this.checked;prefSaved(this.checked?"專注模式已開":"專注模式已關")};
- $("setgoal").onchange=function(){var v=Math.max(10,Math.min(480,+this.value||60));p.dailyGoal=v;S.plan.minutes=v;this.value=v;prefSaved("每日目標 "+v+" 分鐘")};
+ $("setgoal").onchange=function(){var v=Math.max(10,Math.min(480,+this.value||90));p.dailyGoal=v;S.plan.minutes=v;this.value=v;prefSaved("每日目標 "+v+" 分鐘")};
  $("setremind").onchange=function(){p.reminderOn=this.checked;prefSaved(this.checked?"提醒已開（平台開住時）":"提醒已關");
   if(this.checked&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission();};
  $("setremindtime").onchange=function(){p.reminderTime=this.value;prefSaved("提醒時間 "+this.value)};
@@ -4653,9 +4659,9 @@ function checkReminder(){
  try{last=localStorage.getItem("ccna-remind-date")||""}catch(e){}
  if(hh===(S.prefs.reminderTime||"20:00")&&last!==today){
   try{localStorage.setItem("ccna-remind-date",today)}catch(e){}
-  toast("🔔 溫習時間到：每日目標 "+(S.prefs.dailyGoal||60)+" 分鐘，開今日任務一步一步嚟。");
+  toast("🔔 溫習時間到：每日目標 "+(S.prefs.dailyGoal||90)+" 分鐘，開今日任務一步一步嚟。");
   if("Notification" in window&&Notification.permission==="granted")
-   new Notification("🎓 CCNA 溫習提醒",{body:"每日目標 "+(S.prefs.dailyGoal||60)+" 分鐘，今日任務等緊你。"});
+   new Notification("🎓 CCNA 溫習提醒",{body:"每日目標 "+(S.prefs.dailyGoal||90)+" 分鐘，今日任務等緊你。"});
  }
 }
 function startReminderLoop(){checkReminder();clearInterval(reminderTimer);reminderTimer=setInterval(checkReminder,30000);}
@@ -7809,7 +7815,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.5.7";
+var APP_VERSION="1.5.8";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -8174,7 +8180,7 @@ cloudAutoCheckOnOpen();startReminderLoop();
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="1.5.7",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.5.8",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}

@@ -1,10 +1,10 @@
 {
-  "version": "1.5.7",
+  "version": "1.5.8",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "iPad專門優化：直向820/橫向1180/分屏窄窗版面、48px觸控大掣、左右手拇指欄、Apple Pencil、外接鍵盤快捷鍵、Safari工具列100dvh safe-area、閱讀字體行距、表格橫捲唔溢出、拖拉配對觸控、虛擬Lab大輸入區、翻卡滑動、加入主畫面全屏引導、橫直切換唔遺失進度、深色跟系統。 iPad語音：Safari解鎖、廣東話/英文聲音選擇、語速音調、大掣拇指控制、分句連播、逐句高亮、麥克風引導打字後備、耳機試聲、語音答題大掣、鎖屏限制誠實標示（真機音質未驗）。 雙聲選擇：廣東話講解聲A/B＋英文題幹聲A/B，按裝置實際提供列出、試聽揀定記住、分開設定。",
-    "zh-Hans": "iPad专门优化：竖向820/横向1180/分屏窄窗版面、48px触控大按钮、左右手拇指栏、Apple Pencil、外接键盘快捷键、Safari工具列100dvh safe-area、阅读字体行距、表格横滚不溢出、拖拉配对触控、虚拟Lab大输入区、翻卡滑动、加入主画面全屏引导、横竖切换不遗失进度、深色跟系统。",
-    "en": "iPad-focused optimization: portrait 820 / landscape 1180 / split-view layouts, 48px touch targets, left/right thumb bar, Apple Pencil, external keyboard shortcuts, Safari toolbar 100dvh safe-area, reading typography, non-overflowing scrollable tables, touch drag-match, large virtual Lab CLI input, flashcard swipe, Add to Home Screen fullscreen guide, rotation-safe progress, system dark mode. iPad voice: Safari unlock, Cantonese/English voice picker, rate/pitch, big thumb controls, sentence-chunk continuous playback, sentence highlighting, mic permission guide with typing fallback, headphone test, big voice-answer button, honest lock-screen limits (real-device audio unverified). Dual voices: Cantonese narration A/B + English stem A/B from actual device voices, preview-and-pick, remembered, set separately."
+    "zh-Hant": "每日配速改1.5小時：預設每日目標90分鐘（已有用戶設定唔覆蓋），今日任務分配重溫15/新內容35/Lab・Case 25/小測10/總結5，目標考試範圍建議2027年3月下旬至4月初（唔自動定考試日期）。保留v2.0主線、零基礎、無廣告、暫唔加外部提醒。",
+    "zh-Hans": "每日配速改1.5小时：默认每日目标90分钟（已有用户设定不覆盖），今日任务分配重温15/新内容35/Lab・Case 25/小测10/总结5，目标考试范围建议2027年3月下旬至4月初（不自动定考试日期）。",
+    "en": "Daily pace changed to 1.5 hours: default daily goal 90 minutes (existing user settings preserved), today split review 15 / new 35 / Lab-Case 25 / quiz 10 / summary 5, suggested exam window late March to early April 2027 (no auto-set exam date)."
   }
 }
