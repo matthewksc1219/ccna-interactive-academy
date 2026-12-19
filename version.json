@@ -1,10 +1,10 @@
 {
-  "version": "1.5.4",
+  "version": "1.5.5",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "深化訓練十項：白紙默寫、數制速算、封包旅程、故障決策樹、草稿紙速寫、信心校準、精力配速、錯因深度分類、英文速讀、考後路線。",
-    "zh-Hans": "深化训练十项：白纸默写、数制速算、封包旅程、故障决策树、草稿纸速写、信心校准、精力配速、错因深度分类、英文速读、考后路线。",
-    "en": "Deepening training x10: blank-paper recall, binary/hex drills, packet journey, fault decision tree, scratch-paper drills, confidence calibration, energy pacing, error-cause analysis, English speed reading, post-exam routes."
+    "zh-Hant": "缺口批：題庫+120原創題、全真120分鐘長卷、錯誤選項詳解、objective報告匯出、adaptive組卷、Lab任務+10、影片章節對應、難度分佈報告。",
+    "zh-Hans": "缺口批：题库+120原创题、全真120分钟长卷、错误选项详解、objective报告导出、adaptive组卷、Lab任务+10、影片章节对应、难度分布报告。",
+    "en": "Gap batch: +120 original questions, 120-minute full exam, wrong-option explanations, objective report export, adaptive quiz, +10 lab tasks, video chapter mapping, difficulty distribution."
   }
 }
