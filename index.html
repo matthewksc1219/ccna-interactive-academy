@@ -775,6 +775,7 @@ function renderNav(){
  h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
  h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 每節溫習流程</button>';
  h+='<button data-nav="deepen" class="'+(view.name==="deepen"?"on":"")+'">🧗 深化訓練十項（v1.5.4）</button>';
+ h+='<button data-nav="finale" class="'+(view.name==="finale"?"on":"")+'">🌟 最後一批＋🇭🇰報考指引</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6913,6 +6914,186 @@ function renderDeepen(){
 }
 
 
+
+/* ============ v1.5.4 最後一批十項＋香港報名指引 ============ */
+var DICT_TERMS=[["gateway","閘道"],["subnet","子網"],["trunk","主幹鏈路"],["latency","延遲"],["broadcast","廣播"],["encryption","加密"],["redundant","備援"],["topology","拓撲"],["protocol","協定"],["interface","介面"],["neighbor","鄰居"],["wireless","無線"]];
+var finState={diag:{},dict:null,dictScore:0,tour:0};
+function finInit(){if(!S.finale)S.finale={};var f=S.finale;
+ if(!f.day24)f.day24={};if(!f.examday)f.examday={};if(!f.regcheck)f.regcheck={};if(!f.seenDaily)f.seenDaily={};return f;}
+function downloadText(name,text,type){var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+function renderFinale(){
+ var f=finInit(),today=new Date().toISOString().slice(0,10);
+ var seed=0;today.split("").forEach(function(c){seed+=c.charCodeAt(0);});
+ var dailyMod=MODS[seed%12],dailyConcept=(dailyMod.concepts||[])[seed%Math.max(1,(dailyMod.concepts||[]).length)]||[dailyMod.t,dailyMod.goal];
+ var diagMods=[1,2,3,5,8,9,10,11];
+ var h='<div class="card hero"><h2>🌟 最後一批十項＋🇭🇰 香港報名指引（v1.5.4）</h2><p>零基礎、即時評分、本機運作。報名指引只俾資訊，唔代報名付款、唔收集證件資料。</p></div>';
+ /* 1 診斷 */
+ h+='<div class="card" id="fin1"><h3>1️⃣ 入門診斷測（零基礎起點評估）</h3><p class="small mut">8 題快速摸底，唔識撳「唔識」都得——診斷唔係考試，係幫你排路線。'+(f.diagDate?"上次診斷："+esc(f.diagDate)+"，"+esc(f.diagResult||""):"")+'</p>'+
+ diagMods.map(function(mid,i){var m=modById(mid),q=m.quiz[0];
+  return '<div class="mini" style="margin:8px 0"><b>'+(i+1)+'. Mod '+mid+'</b> '+esc(q[0])+'<br><span class="small mut">'+esc(q[1])+'</span><br>'+
+  q[2].split("|").map(function(o,j){return '<button class="btn ghost" data-diag="'+i+':'+mid+':'+j+'" style="margin:4px;min-height:48px">'+esc(o)+'</button>'}).join("")+
+  '<button class="btn ghost" data-diag="'+i+':'+mid+':-1" style="margin:4px;min-height:48px">🤷 唔識</button><span id="diagfb'+i+'"></span></div>';}).join("")+
+ '<p><button class="btn" id="findiagdone">📍 睇我嘅起點路線</button></p><div id="findiagout"></div></div>';
+ /* 2 每日一句 */
+ h+='<div class="card" id="fin2"><h3>2️⃣ 每日一句考點卡（'+today+'，平台內）</h3>'+
+ '<div class="mini" style="font-size:1.15em"><b>Mod '+dailyMod.id+'｜'+esc(dailyConcept[0])+'</b><p id="findailybody" '+(f.seenDaily[today]?"":"hidden")+'>'+esc(dailyConcept[1])+'</p></div>'+
+ '<p><button class="btn" id="findailyreveal">👀 揭曉今日一句</button> <button class="btn ghost" id="findailyspeak">🔊 朗讀</button></p>'+
+ '<p class="small mut">唔加外部提醒，開平台先見到。記住一句，好過一次塞十句。</p></div>';
+ /* 3 錯題小冊 */
+ h+='<div class="card" id="fin3"><h3>3️⃣ 錯題列印小冊（A4）</h3><p>錯題本現有 <b>'+(S.wrong||[]).length+'</b> 題。產生 A4 排版小冊（題目＋答案＋詳解＋口訣），下載後列印或存 PDF。</p>'+
+ '<p><button class="btn" id="finbooklet">⬇️ 下載 A4 錯題小冊（HTML）</button></p><p id="finbookletfb" class="small mut"></p></div>';
+ /* 4 聽寫 */
+ h+='<div class="card" id="fin4"><h3>4️⃣ 英文術語聽寫挑戰</h3><p class="small mut">聽英文術語，串返出嚟。今次得分 <span id="findictscore">0</span></p>'+
+ '<p><button class="btn" id="findictnew">🔊 播一個術語</button> <span id="findicthint" class="small mut"></span></p>'+
+ '<p><input id="findicta" style="padding:12px;width:min(260px,80%);font-size:1.1em" placeholder="串出英文術語" autocomplete="off"> <button class="btn" id="findictcheck">核對</button></p>'+
+ '<p id="findictfb" aria-live="polite"></p></div>';
+ /* 5 證書圖 */
+ var doneMods=MODS.filter(function(m){return S.done[m.id]});
+ h+='<div class="card" id="fin5"><h3>5️⃣ 模塊完成證書圖（只升不跌）</h3><p>已完成模塊：<b>'+doneMods.length+' / 12</b>。成就只升不跌，休息唔會冇咗。</p>'+
+ '<p><select id="fincertmod" style="padding:10px;min-height:48px">'+MODS.map(function(m){return '<option value="'+m.id+'">Mod '+m.id+' '+esc(m.t)+(S.done[m.id]?" ✅":"（未完成，預覽）")+'</option>'}).join("")+'</select> '+
+ '<button class="btn" id="fincertdl">⬇️ 下載證書圖 PNG</button></p><canvas id="fincert" width="1000" height="620" style="width:100%;max-width:640px;border-radius:12px"></canvas></div>';
+ /* 6 同伴題包 */
+ h+='<div class="card" id="fin6"><h3>6️⃣ 同伴互考題包匯出</h3><p class="small mut">匯出題目俾朋友互考，<b>唔含你嘅個人進度、錯題或成績</b>。</p>'+
+ '<p><select id="finpackmod" style="padding:10px;min-height:48px">'+MODS.map(function(m){return '<option value="'+m.id+'">Mod '+m.id+' '+esc(m.t)+'</option>'}).join("")+'</select> '+
+ '<button class="btn" id="finpackdl">⬇️ 匯出題包（JSON）</button> <button class="btn ghost" id="finpackcopy">📋 複製文字版</button></p></div>';
+ /* 7 考前24h */
+ var d24=[["唔好再學新範圍，只重溫錯題同口訣"],["做一輪輕量翻卡（15 分鐘內）"],["睇一頁精華／速覽包，唔好通宵"],["準備證件、考試確認電郵、路線（中心）或測試電腦（OnVUE）"],["早啲瞓，瞓眠係記憶嘅一部分"],["食清淡啲，唔好試新食物"]];
+ h+='<div class="card" id="fin7"><h3>7️⃣ 考前 24 小時輕量包</h3>'+
+ d24.map(function(x,i){return '<p><label class="checkline"><input type="checkbox" data-d24="'+i+'" '+(f.day24[i]?"checked":"")+'> '+esc(x[0])+'</label></p>'}).join("")+
+ '<p><button class="btn ghost" onclick="go(\'flash\')">🎧 輕量翻卡</button> <button class="btn ghost" onclick="go(\'studytools\')">🧰 速覽包</button></p>'+
+ '<p class="small mut">考前一日嘅任務係安定，唔係塞爆個腦。</p></div>';
+ /* 8 當日清單 */
+ var eday=[["起身食早餐，唔好空肚考試"],["帶齊證件（姓名同報名完全一致）同確認電郵"],["提前 15–30 分鐘到中心／提早登入 OnVUE 測試"],["入場前深呼吸：吸 4 秒、停 4 秒、呼 6 秒，做 3 次"],["開考首 2 分鐘：草稿紙默寫 128-64-… 同 block size"],["卡題超過 2 分鐘先 flag 跳題，唔好死磕"],["交卷前檢查 flag 咗嘅題"]];
+ h+='<div class="card" id="fin8"><h3>8️⃣ 考試當日清單＋定神流程</h3>'+
+ eday.map(function(x,i){return '<p><label class="checkline"><input type="checkbox" data-eday="'+i+'" '+(f.examday[i]?"checked":"")+'> '+esc(x[0])+'</label></p>'}).join("")+
+ '<p><button class="btn" id="finbreath">🌬️ 跟住呼吸練習（3 次）</button> <span id="finbreathfb"></span></p></div>';
+ /* 9 預測解釋 */
+ var mockVals=Object.keys(S.mockScores||{}).map(function(k){return S.mockScores[k]});
+ var ansKeys=Object.keys(S.answered||{}),ansOk=ansKeys.filter(function(k){return S.answered[k].correct}).length;
+ var base=mockVals.length?Math.round(mockVals.reduce(function(a,b){return a+b},0)/mockVals.length)
+   :(ansKeys.length?Math.round(ansOk/ansKeys.length*100):null);
+ h+='<div class="card" id="fin9"><h3>9️⃣ 成績預測解釋頁（誠實區間）</h3>'+
+ (base===null?'<p>未有模擬考／答題數據，唔亂估。做一套模擬考或者入門診斷，先有得預測。</p>'
+ :'<p>按你現有數據（'+(mockVals.length?"模擬考平均 "+base+"%":"答題正確率 "+base+"%（"+ansKeys.length+" 題）")+'），粗略區間約 <b>'+Math.max(0,base-12)+'% – '+Math.min(100,base+8)+'%</b>。</p>')+
+ '<ul><li>區間唔係保證：真考試題目、狀態、時間壓力都會影響。</li>'+
+ '<li>模擬考做得越多、越接近真計時，區間越可信。</li>'+
+ '<li>邊個領域弱，預測就邊度跌——用弱點組卷補，唔好只睇總分。</li>'+
+ '<li>平台唔保證合格；準備度只係幫你決定幾時報考。</li></ul>'+
+ '<p><button class="btn ghost" onclick="go(\'weakquiz\')">🎯 弱點組卷</button></p></div>';
+ /* 10 導覽 */
+ var tour=[["home","🏠 今日任務：開平台先睇呢度，知今日溫乜"],["zero","🌱 零基礎起步：乜都唔識由呢度開始"],["lesson","🎓 每節流程：重溫上堂→今堂重點→一步步學"],["cases","🧩 Case 訓練：親手處理情境題"],["studytools","🧰 溫習工具箱：詞典、計算器、每日5題"],["deepen","🧗 深化訓練：默寫、封包旅程、決策樹"],["finale","🌟 最後一批：診斷、證書、報考指引"]];
+ h+='<div class="card" id="fin10"><h3>🔟 平台使用導覽（新手一步步）</h3><p class="small mut">第 '+(finState.tour+1)+' / '+tour.length+' 站</p>'+
+ '<div class="mini" style="font-size:1.1em">'+esc(tour[finState.tour][1])+'</div>'+
+ '<p><button class="btn" id="fintourgo">➡ 去呢一站睇下</button> <button class="btn ghost" id="fintournext">下一站</button></p></div>';
+ /* 11 香港報名指引 */
+ var reg=[["核對證件姓名拼寫，同報名填嘅完全一致"],["決定考 v1.1（最後 2027-02-02）定 v2.0（首考 2027-02-03）"],["決定考試中心定 OnVUE 家中監考"],["預留費用（約 US$300＋稅，以結帳頁為準）"],["報名前做多一套計時模擬考，穩定先報"],["記低改期／取消要喺考試前 24 小時前處理"]];
+ h+='<div class="card" id="fin11"><h3>🇭🇰 香港報名考試指引及注意事項</h3>'+
+ '<p class="small mut">核實日期：2026-12-19。費用、中心名單、時間以 Pearson VUE 結帳頁／官方公布為準，平台唔填假中心、唔代報名付款、唔收集證件資料。</p>'+
+ '<h4>報名步驟（Pearson VUE 經 Cisco）</h4><ol>'+
+ '<li>去 Cisco 官方考試頁揀 CCNA 200-301，撳 Schedule Exam，跳去 Pearson VUE。</li>'+
+ '<li>用 Cisco／Pearson VUE 帳戶登入（姓名必須同證件完全一致）。</li>'+
+ '<li>揀考試中心（香港中心名單喺結帳流程顯示）或 OnVUE 家中監考，揀日期時間。</li>'+
+ '<li>核對姓名、考試版本（v1.1／v2.0）、日期先付款；保留確認電郵。</li></ol>'+
+ '<h4>考試中心 vs OnVUE 家中監考</h4>'+
+ '<p>🏢 <b>考試中心</b>：環境穩定、有人處理技術問題、唔使自己搞電腦同房間檢查。<b>容易緊張建議揀中心</b>，少一樣嘢擔心。</p>'+
+ '<p>🏠 <b>OnVUE</b>：唔使出門，但要自己準備合規房間、穩定網絡、 webcam，考試期間唔可以離開鏡頭，技術檢查唔過可能考唔到。</p>'+
+ '<h4>注意事項</h4><ul>'+
+ '<li>💵 費用約 <b>US$300＋稅</b>，以 Pearson VUE 結帳頁為準。</li>'+
+ '<li>🪪 證件姓名須與報名<b>完全一致</b>，唔一致可能唔俾考。</li>'+
+ '<li>⏰ 提前 <b>15–30 分鐘</b>到中心／登入 OnVUE。</li>'+
+ '<li>🔄 改期／取消須喺考試前 <b>24 小時前</b>處理。</li>'+
+ '<li>🚫 遲到／缺席通常<b>冇退款</b>。</li>'+
+ '<li>🔁 重考等候期約 <b>5 日</b>（以官方最新公布為準）。</li>'+
+ '<li>📅 v1.1 最後考日 <b>2027-02-02</b>；v2.0 首考 <b>2027-02-03</b>。</li></ul>'+
+ '<h4>官方連結</h4><p>'+
+ '<a href="https://learningnetwork.cisco.com/s/ccna-exam-topics" target="_blank" rel="noopener">Cisco CCNA 考綱（官方）</a>｜'+
+ '<a href="https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" target="_blank" rel="noopener">v2.0 考綱（官方）</a>｜'+
+ '<a href="https://home.pearsonvue.com/cisco" target="_blank" rel="noopener">Pearson VUE Cisco 報名（官方）</a></p>'+
+ '<h4>報名前檢查清單</h4>'+
+ reg.map(function(x,i){return '<p><label class="checkline"><input type="checkbox" data-reg="'+i+'" '+(f.regcheck[i]?"checked":"")+'> '+esc(x[0])+'</label></p>'}).join("")+
+ '</div>';
+ $("main").innerHTML=h;
+ /* 1 */
+ Array.prototype.forEach.call(document.querySelectorAll("[data-diag]"),function(b){b.onclick=function(){
+  var p=b.getAttribute("data-diag").split(":"),i=+p[0],mid=+p[1],j=+p[2],q=modById(mid).quiz[0];
+  var ok=j>=0&&q[3].indexOf(j)>=0;finState.diag[mid]=ok;
+  $("diagfb"+i).innerHTML=j<0?" 🌱 唔識好正常，呢個模塊會排前啲學。":ok?" ✅ 啱！":" 💪 唔啱，呢個模塊排前啲補。";};});
+ $("findiagdone").onclick=function(){var answered=Object.keys(finState.diag);
+  if(answered.length<diagMods.length){$("findiagout").innerHTML="<p>仲有 "+(diagMods.length-answered.length)+" 題未答，答晒（唔識都撳）先排到路線。</p>";return;}
+  var weak=diagMods.filter(function(mid){return !finState.diag[mid]});
+  var score=diagMods.length-weak.length;
+  var route=score<=2?"🌱 零基礎路線：由「零基礎起步」開始，每節流程慢慢行，唔好跳級。"
+   :score<=5?"🛤️ 基礎路線：先補弱模塊（Mod "+weak.join("、")+"），再入 case 引導版。"
+   :"🚀 進階路線：基礎幾好，主攻 case 考試版＋計時模擬考，弱模塊 Mod "+(weak.join("、")||"無")+" 針對補。";
+  f.diagDate=today;f.diagResult=score+"/"+diagMods.length;save();markStudy();
+  $("findiagout").innerHTML='<div class="mini"><p><b>診斷結果：'+score+'/'+diagMods.length+'</b></p><p>'+esc(route)+'</p>'+
+  '<p><button class="btn" onclick="go(\'zero\')">🌱 零基礎起步</button> <button class="btn ghost" onclick="go(\'lesson\')">🎓 每節流程</button></p></div>';};
+ /* 2 */
+ $("findailyreveal").onclick=function(){$("findailybody").hidden=false;f.seenDaily[today]=true;save();markStudy();};
+ $("findailyspeak").onclick=function(){speakText(dailyConcept[0]+"。"+dailyConcept[1],"zh-HK");};
+ /* 3 */
+ $("finbooklet").onclick=function(){var wrong=S.wrong||[];
+  if(!wrong.length){$("finbookletfb").textContent="錯題本係空，冇嘢要印——好事！做多啲題先。";return;}
+  var items=wrong.map(function(w,i){var m=modById(w.mod),q=m.quiz[w.q];if(!q)return "";
+   return '<div class="q"><h3>'+(i+1)+'. Mod '+w.mod+' '+esc(m.t)+'</h3><p><b>'+esc(q[0])+'</b></p><p>'+esc(q[1])+'</p><ol>'+
+   q[2].split("|").map(function(o,j){return '<li'+(q[3].indexOf(j)>=0?' class="ans"':"")+'>'+esc(o)+(q[3].indexOf(j)>=0?" ✅":"")+'</li>'}).join("")+
+   '</ol><p>詳解：'+esc(q[4])+'</p><p>口訣／題眼：'+esc(q[5]||"")+'</p></div>';}).join("");
+  var doc='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>CCNA 錯題小冊</title>'+
+  '<style>@page{size:A4;margin:18mm}body{font-family:sans-serif;line-height:1.6;color:#111}'+
+  '.q{border-bottom:1px solid #ccc;padding:12px 0;page-break-inside:avoid}.ans{font-weight:bold;color:#0a6b2d}</style></head>'+
+  '<body><h1>CCNA 錯題小冊（'+today+'，共 '+wrong.length+' 題）</h1>'+items+
+  '<p>非官方個人學習工具，題目為原創練習，嚴禁 dumps。</p></body></html>';
+  downloadText("ccna-wrong-booklet-"+today+".html",doc,"text/html;charset=utf-8");
+  $("finbookletfb").textContent="已下載 A4 小冊，開檔後列印或存 PDF 就得。";};
+ /* 4 */
+ $("findictnew").onclick=function(){finState.dict=DICT_TERMS[Math.floor(Math.random()*DICT_TERMS.length)];
+  $("findicthint").textContent="提示（中文）："+finState.dict[1];$("findictfb").textContent="";$("findicta").value="";
+  speakText(finState.dict[0],"en-US");};
+ $("findictcheck").onclick=function(){if(!finState.dict){$("findictfb").textContent="先撳播術語。";return;}
+  var ok=$("findicta").value.trim().toLowerCase()===finState.dict[0];
+  if(ok)finState.dictScore+=10;$("findictscore").textContent=finState.dictScore;
+  $("findictfb").innerHTML=ok?"✅ 串啱！<b>"+esc(finState.dict[0])+"</b>（"+esc(finState.dict[1])+"）+10 分"
+   :"💪 答案係 <b>"+esc(finState.dict[0])+"</b>（"+esc(finState.dict[1])+"），再播多次聽清楚。";markStudy();};
+ /* 5 */
+ function drawCert(){var mid=+$("fincertmod").value,m=modById(mid),cv=$("fincert"),ctx=cv.getContext("2d");
+  ctx.fillStyle="#0b2a4a";ctx.fillRect(0,0,1000,620);
+  ctx.strokeStyle="#f5a623";ctx.lineWidth=8;ctx.strokeRect(30,30,940,560);
+  ctx.fillStyle="#fff";ctx.textAlign="center";
+  ctx.font="bold 52px sans-serif";ctx.fillText("🏅 模塊完成證書",500,140);
+  ctx.font="34px sans-serif";ctx.fillText("Mod "+mid+"｜"+m.t.slice(0,26),500,240);
+  ctx.font="28px sans-serif";
+  ctx.fillText(S.done[mid]?"已完成 ✅ 成就只升不跌":"預覽（完成模塊後正式頒發）",500,330);
+  ctx.fillText("CCNA 200-301 v2.0 主線互動教學平台",500,430);
+  ctx.font="24px sans-serif";ctx.fillText(today+"｜非官方個人學習記錄",500,500);}
+ drawCert();$("fincertmod").onchange=drawCert;
+ $("fincertdl").onclick=function(){var a=document.createElement("a");
+  a.href=$("fincert").toDataURL("image/png");a.download="ccna-cert-mod"+$("fincertmod").value+".png";a.click();};
+ /* 6 */
+ function packData(){var m=modById(+$("finpackmod").value);
+  return {pack:"ccna-peer-quiz",mod:m.id,title:m.t,note:"原創練習題，唔含個人進度，嚴禁 dumps",
+   questions:m.quiz.map(function(q){return {en:q[0],zh:q[1],options:q[2].split("|"),answer:q[3],explain:q[4]};})};}
+ $("finpackdl").onclick=function(){downloadText("ccna-peer-pack-mod"+$("finpackmod").value+".json",
+  JSON.stringify(packData(),null,2),"application/json;charset=utf-8");toast("題包已匯出（唔含個人進度）✓");};
+ $("finpackcopy").onclick=function(){var d=packData();
+  copyText(d.title+"\n"+d.questions.map(function(q,i){return (i+1)+". "+q.en+"\n   "+q.options.join(" / ")}).join("\n"),
+  "文字版題包已複製（唔含答案同進度）✓");};
+ /* 7/8/11 checkboxes */
+ [["data-d24","day24"],["data-eday","examday"],["data-reg","regcheck"]].forEach(function(pair){
+  Array.prototype.forEach.call(document.querySelectorAll("["+pair[0]+"]"),function(c){c.onchange=function(){
+   f[pair[1]][c.getAttribute(pair[0])]=c.checked;save();};});});
+ $("finbreath").onclick=function(){var n=0;$("finbreathfb").textContent="吸氣…（4 秒）";
+  var iv=setInterval(function(){n++;
+   $("finbreathfb").textContent=n%3===1?"停一停…（4 秒）":n%3===2?"慢慢呼氣…（6 秒）":(n>=9?"✅ 完成 3 次，定啲未？":"吸氣…（4 秒）");
+   if(n>=9)clearInterval(iv);},2000);};
+ /* 10 */
+ $("fintournext").onclick=function(){finState.tour=(finState.tour+1)%tour.length;renderFinale();
+  var el=$("fin10");if(el)el.scrollIntoView();};
+ $("fintourgo").onclick=function(){go(tour[finState.tour][0]);};
+}
+
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6972,6 +7153,7 @@ function render(){
  else if(view.name==="studytools")renderStudyTools();
  else if(view.name==="lesson")renderLesson();
  else if(view.name==="deepen")renderDeepen();
+ else if(view.name==="finale")renderFinale();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
