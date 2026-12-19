@@ -7091,6 +7091,69 @@ function renderFinale(){
  $("fintournext").onclick=function(){finState.tour=(finState.tour+1)%tour.length;renderFinale();
   var el=$("fin10");if(el)el.scrollIntoView();};
  $("fintourgo").onclick=function(){go(tour[finState.tour][0]);};
+
+  /* 12-16 最後補五樣 */
+  var extra=document.createElement("div");
+  extra.innerHTML=
+  '<div class="card" id="fin12"><h3>1️⃣2️⃣ 考試中心路線規劃清單</h3>'+
+  '<p class="small mut">中心地址由你自填，只存你部裝置，唔收集定位、唔上傳。</p>'+
+  '<p>中心地址 <input id="fincentre" style="padding:10px;width:min(420px,100%)" placeholder="例：九龍…（自填）" value="'+esc(f.centre||"")+'"></p>'+
+  '<p>考試時間 <input id="finexamtime" type="time" style="padding:10px" value="'+esc(f.examTime||"10:00")+'"> '+
+  '交通需時 <input id="fintravel" type="number" min="0" style="padding:10px;width:80px" value="'+(f.travel||60)+'"> 分鐘 '+
+  '預留緩衝 <input id="finbuffer" type="number" min="0" style="padding:10px;width:80px" value="'+(f.buffer||45)+'"> 分鐘 '+
+  '<button class="btn" id="finroute">計出門時間</button></p><div id="finrouteout"></div>'+
+  '<p class="small">清單：前一日查路線／班次、預備後備路線、證件同確認電郵放袋、提前 15–30 分鐘到。</p></div>'+
+  '<div class="card" id="fin13"><h3>1️⃣3️⃣ 報名費用預算計算器</h3>'+
+  '<p class="small mut">考試費約 US$300＋稅，以 Pearson VUE 結帳頁為準。匯率預設 1 USD ≈ 7.8 HKD（2026-12-19 約數，付款前自行核實最新匯率）。</p>'+
+  '<p>考試費 USD <input id="finfee" type="number" style="padding:10px;width:90px" value="300"> '+
+  '稅 % <input id="fintax" type="number" style="padding:10px;width:70px" value="0"> '+
+  '預留重考次數 <input id="finretake" type="number" min="0" style="padding:10px;width:70px" value="0"> '+
+  '教材 HKD <input id="finmat" type="number" style="padding:10px;width:90px" value="0"> '+
+  '匯率 <input id="finrate" type="number" step="0.01" style="padding:10px;width:80px" value="7.8"> '+
+  '<button class="btn" id="finbudget">計預算</button></p><div id="finbudgetout"></div></div>'+
+  '<div class="card" id="fin14"><h3>1️⃣4️⃣ 特殊安排申請指引</h3>'+
+  '<p>如需要加時、休息安排等考試特殊安排，要<b>喺報名前</b>經 Cisco／Pearson VUE 官方流程申請同批核，唔好報咗名先申請。平台唔收集任何醫療資料。</p><ol>'+
+  '<li>先睇 Cisco 認證官方特殊安排說明，確認自己需要邊類安排。</li>'+
+  '<li>按官方要求準備證明文件，直接交俾 Cisco／Pearson VUE，唔好交俾平台或第三方。</li>'+
+  '<li>等批核後，先經 Pearson VUE 報名並確認安排已套用。</li>'+
+  '<li>考試當日帶齊批核確認同證件。</li></ol>'+
+  '<p><a href="https://home.pearsonvue.com/cisco" target="_blank" rel="noopener">Pearson VUE Cisco（官方）</a>｜'+
+  '<a href="https://learningnetwork.cisco.com/s/ccna-exam-topics" target="_blank" rel="noopener">Cisco Learning Network（官方）</a></p>'+
+  '<p class="small mut">安排種類、文件要求同批核時間以官方最新公布為準，平台唔保證批核結果。</p></div>'+
+  '<div class="card" id="fin15"><h3>1️⃣5️⃣ 證書真偽驗證／分享指引</h3><ol>'+
+  '<li>合格後，Cisco 會經 Credly 發電子徽章／證書，留意電郵認領。</li>'+
+  '<li>喺 Credly 公開徽章頁可分享連結俾僱主驗證，唔使俾人證書編號截圖。</li>'+
+  '<li>喺 Cisco 認證追蹤系統（Certification Tracking）查證書狀態同到期日。</li>'+
+  '<li>分享前檢查公開程度：姓名、證書、到期日係咪你想公開嘅。</li></ol>'+
+  '<p><a href="https://www.credly.com" target="_blank" rel="noopener">Credly（官方）</a>｜'+
+  '<a href="https://learningnetwork.cisco.com" target="_blank" rel="noopener">Cisco Learning Network（官方）</a></p>'+
+  '<p class="small mut">以 Cisco／Credly 官方系統顯示為準；唔好買賣或偽造證書。</p></div>'+
+  '<div class="card" id="fin16"><h3>1️⃣6️⃣ 僱主資助／持續進修基金查詢清單</h3>'+
+  '<p class="small mut">誠實標示：資格、金額、課程認可要自行向僱主／基金官方核實，平台唔保證批核。</p>'+
+  ["問僱主 HR：有冇考試費資助／考試假？要咩單據同合格證明？",
+   "查持續進修基金（CEF）：課程／考試係咪認可、申請期限、所需文件",
+   "保留所有收據、確認電郵、成績報告",
+   "留意申請時限，唔好考完好耐先申請",
+   "資助唔批都唔影響考試決定，預算先按自費計"].map(function(x,i){
+    return '<p><label class="checkline"><input type="checkbox" data-fund="'+i+'" '+((f.fund||{})[i]?"checked":"")+'> '+esc(x)+'</label></p>';}).join("")+
+  '<p><a href="https://www.wfsfaa.gov.hk/cef/" target="_blank" rel="noopener">持續進修基金 CEF（香港政府官方）</a></p></div>';
+  $("main").appendChild(extra);
+  $("finroute").onclick=function(){var t=$("finexamtime").value||"10:00",p=t.split(":");
+   var mins=(+p[0])*60+(+p[1])-(+$("fintravel").value||0)-(+$("finbuffer").value||0);
+   var hh=Math.floor(((mins%1440)+1440)%1440/60),mm=((mins%60)+60)%60;
+   f.centre=$("fincentre").value;f.examTime=t;f.travel=+$("fintravel").value;f.buffer=+$("finbuffer").value;save();
+   $("finrouteout").innerHTML='<p>🕐 建議最遲 <b>'+String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0")+
+   '</b> 出門（已計交通＋緩衝，目標提前到中心）。中心：'+esc(f.centre||"（未填）")+'</p>';};
+  $("finbudget").onclick=function(){var fee=+$("finfee").value||0,tax=+$("fintax").value||0,
+   retake=+$("finretake").value||0,mat=+$("finmat").value||0,rate=+$("finrate").value||7.8;
+   var once=fee*(1+tax/100)*rate,total=once*(1+retake)+mat;
+   $("finbudgetout").innerHTML='<p>單次考試約 <b>HK$'+Math.round(once).toLocaleString()+'</b>'+
+   (retake?'；連預留重考 '+retake+' 次':'')+(mat?'；教材 HK$'+mat.toLocaleString():'')+
+   '；<b>總預算約 HK$'+Math.round(total).toLocaleString()+'</b>（匯率 '+rate+'，2026-12-19 約數，以結帳同銀行匯率為準）。</p>';};
+  if(!f.fund)f.fund={};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fund]"),function(c){c.onchange=function(){
+   f.fund[c.getAttribute("data-fund")]=c.checked;save();};});
+
 }
 
 

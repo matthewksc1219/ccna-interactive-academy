@@ -22,6 +22,7 @@ check("guided lesson flow", "renderLesson" in html and "每節溫習流程" in h
 check("study toolbox x10", "renderStudyTools" in html and "溫習工具箱（十項＋計時分析）" in html and "每日 5 題快測" in html)
 check("deepening training x10", "renderDeepen" in html and "深化訓練十項" in html and "白紙默寫" in html and "封包旅程" in html and "故障決策樹" in html and "信心校準" in html and "考後路線" in html)
 check("finale x10 + hk registration", "renderFinale" in html and "入門診斷測" in html and "香港報名考試指引" in html and "Pearson VUE" in html and "唔代報名付款" in html)
+check("finale extra five", "考試中心路線規劃" in html and "費用預算計算器" in html and "特殊安排申請指引" in html and "Credly" in html and "持續進修基金" in html)
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)
