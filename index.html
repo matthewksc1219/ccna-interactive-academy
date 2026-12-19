@@ -772,6 +772,7 @@ function renderNav(){
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
+ h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項）</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6354,6 +6355,211 @@ function renderExamDay(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);};
 }
 
+/* ============ v1.5.3 溫習工具箱（十項） ============ */
+var CMD_HANDBOOK=[
+["查 VLAN","show vlan brief","睇邊啲 port 入邊個 VLAN；active 先算生效"],
+["查 Trunk","show interfaces trunk","睇 trunk port、allowed VLAN、native VLAN"],
+["查路由表","show ip route","C=直連、S=靜態、O=OSPF；最長前綴優先"],
+["查 OSPF 鄰居","show ip ospf neighbor","FULL 先算同步；EXSTART 卡住查 MTU"],
+["查介面狀態","show ip interface brief","up/up 先通；administratively down 要 no shutdown"],
+["查 MAC 表","show mac address-table","MAC 學到邊個 port；查唔到會 flooding"],
+["查 STP","show spanning-tree","Root Bridge、port role/state；blocking 係正常防環"],
+["查 EtherChannel","show etherchannel summary","P=捆綁成功；I=獨立未捆"],
+["查 HSRP","show standby brief","Active/Standby、virtual IP"],
+["查 VRRP","show vrrp brief","Master/Backup、priority 高者做 Master"],
+["查 NAT","show ip nat translations","inside local/global 對照"],
+["查 ACL","show access-lists","命中數證明規則有冇撞中流量"],
+["查 DHCP 綁定","show ip dhcp binding","派咗邊啲 IP 俾邊部機"],
+["查 CDP 鄰居","show cdp neighbors detail","對端設備、port、IP；文件驗證用"],
+["查 LLDP 鄰居","show lldp neighbors detail","跨廠商鄰居發現"],
+["開 SSH","transport input ssh","VTY 只准 SSH，唔准 Telnet 明文"],
+["設預設路由","ip route 0.0.0.0 0.0.0.0 <next-hop>","唔識嘅目的地全部交俾閘道"],
+["設 Access Port","switchport mode access","接終端設備，一個 VLAN"],
+["設 Trunk","switchport mode trunk","交換器之間載多 VLAN"],
+["儲存設定","copy running-config startup-config","唔儲存重開機就唔見"],
+["查 IPv6 鄰居","show ipv6 neighbors","ND 表，類似 IPv4 ARP 表"],
+["查無線客戶端","show wireless client summary","連線 AP、SSID、狀態"],
+["安全傳檔 SCP","copy running-config scp:","加密傳檔，唔好用 TFTP/FTP 明文"],
+["查 Syslog","show logging","severity 數字越細越嚴重"]];
+var EXAM_WORDS=[
+["NOT / EXCEPT","唔係／除外","否定詞：答案要揀唔符合嗰個，圈起先答"],
+["MOST likely","最有可能","唔係唯一可能，揀證據最強嗰個"],
+["BEST","最佳","幾個都啱，揀最合情境嗰個"],
+["FIRST","首先","排錯次序題，先做邊步"],
+["only","只有","絕對詞，太絕對通常係陷阱"],
+["always / never","永遠／從不","絕對詞要小心核實"],
+["configure","設定","要打指令改變狀態"],
+["verify","驗證","用 show 指令確認結果"],
+["troubleshoot","排錯","搵根因，唔係亂改設定"],
+["prevent","防止","保安/防環類題眼"],
+["redundant","備援","HSRP/VRRP/EtherChannel 情境"],
+["unreachable","唔通","查路由/閘道/鏈路分層"]];
+var focusState={left:1500,timer:null,audio:null,gain:null,noise:false};
+function stInit(){if(!S.myCards)S.myCards=[];if(!S.myQuiz)S.myQuiz=[];if(!S.daily5)S.daily5={};if(!S.focusLog)S.focusLog=0;}
+function weakMods(){var sc={};MODS.forEach(function(m){sc[m.id]={n:0,ok:0,wrong:0}});
+ Object.keys(S.answered||{}).forEach(function(k){var p=k.split(":"),m=+p[0];if(sc[m]){sc[m].n++;if(S.answered[k].correct)sc[m].ok++;}});
+ (S.wrong||[]).forEach(function(w){if(sc[w.mod])sc[w.mod].wrong++;});
+ return MODS.map(function(m){var s=sc[m.id];return {m:m,rate:s.n?Math.round(s.ok/s.n*100):null,n:s.n,wrong:s.wrong};})
+  .sort(function(a,b){return (b.wrong-a.wrong)||((a.rate===null?101:a.rate)-(b.rate===null?101:b.rate));});}
+function renderStudyTools(){
+ stInit();
+ var gloss=[];ZERO_GLOSSARY.forEach(function(g){gloss.push({en:g[0],zh:g[1],ex:"零基礎詞彙"});});
+ MODS.forEach(function(m){(m.vocab||[]).forEach(function(v){gloss.push({en:v[0],zh:v[1],ex:v[2]||("Mod "+m.id)});});});
+ var today=new Date().toISOString().slice(0,10);
+ var seed=0;today.split("").forEach(function(c){seed+=c.charCodeAt(0);});
+ var daily=[];for(var i=0;i<5;i++){var m=MODS[(seed+i*5)%12];daily.push({m:m,q:m.quiz[(seed+i*7)%m.quiz.length]});}
+ var weak=weakMods();
+ var h='<div class="card hero"><h2>🧰 溫習工具箱（十項）</h2><p>零基礎、即時評分、全部本機運作。每日 5 題只喺平台內顯示，唔加外部提醒。</p></div>';
+ /* 1 詞典 */
+ h+='<div class="card"><h3>1️⃣ 術語詞典即點即查（'+gloss.length+' 詞）</h3><p><input id="stglossq" type="search" placeholder="搜尋英文或中文…" style="width:min(420px,100%);padding:10px"></p><div id="stgloss"></div></div>';
+ /* 2 指令手冊 */
+ h+='<div class="card"><h3>2️⃣ 指令速查手冊</h3><p><input id="stcmdq" type="search" placeholder="按情境搜尋：VLAN、路由、排錯…" style="width:min(420px,100%);padding:10px"></p><div id="stcmd"></div></div>';
+ /* 3 子網計算器 */
+ h+='<div class="card"><h3>3️⃣ 子網計算器連步驟教學</h3><p>IP <input id="stip" value="192.168.10.77" style="padding:10px;width:150px"> / <input id="stprefix" type="number" min="0" max="32" value="26" style="padding:10px;width:70px"> <button class="btn" id="stsubnet">逐步計俾我睇</button></p><div id="stsubnetout"></div></div>';
+ /* 4 題眼詞彙 */
+ h+='<div class="card"><h3>4️⃣ 英文題眼詞彙訓練</h3><div id="stword"></div><p><button class="btn" id="stwordnext">下一題</button> <span id="stwordscore"></span></p></div>';
+ /* 5 錯題變體 */
+ h+='<div class="card"><h3>5️⃣ 錯題變體生成器（本機規則）</h3><p class="small mut">換數字同情境，唔係背答案。'+(S.wrong.length?"用你錯題本第一題生成。":"錯題本係空，用示範題生成。")+'</p><div id="stvariant"></div><p><button class="btn" id="stvariantnew">生成新變體</button></p></div>';
+ /* 6 每日5題 */
+ h+='<div class="card"><h3>6️⃣ 每日 5 題快測（'+today+'，平台內清單）</h3><p class="small mut">唔加外部提醒。撳選項即時評分。</p>'+
+ daily.map(function(d,i){var done=S.daily5[today+":"+i];
+  return '<div class="mini" style="margin:8px 0"><b>'+(i+1)+'. Mod '+d.m.id+'</b> '+esc(d.q[0])+'<br><span class="small mut">'+esc(d.q[1])+'</span><br>'+
+  d.q[2].split("|").map(function(o,j){return '<button class="btn ghost" data-daily="'+i+':'+j+'" style="margin:4px">'+esc(o)+'</button>';}).join("")+
+  '<span id="dailyfb'+i+'">'+(done?(done.ok?" ✅ 已答啱":" 💪 已試，答案見詳解"):"")+'</span></div>';}).join("")+'</div>';
+ /* 7 地圖熱力 */
+ h+='<div class="card"><h3>7️⃣ 學習地圖＋弱點熱力圖</h3>'+MODS.map(function(m){
+  var w=weak.filter(function(x){return x.m.id===m.id})[0];
+  var heat=w.wrong>=3?"#f8d7da":w.wrong>=1?"#fff3cd":(S.done[m.id]?"#d4edda":"var(--soft)");
+  return '<button class="btn ghost" data-stmod="'+m.id+'" style="margin:4px;background:'+heat+'">'+(S.done[m.id]?"✅":"⬜")+' Mod '+m.id+' '+esc(m.t)+
+   '<br><span class="small">'+(w.rate===null?"未作答":("正確率 "+w.rate+"%"))+'｜錯題 '+w.wrong+'</span></button>';}).join("")+
+  '<p class="small mut">紅=錯題多，黃=有錯題，綠=已完成。撳入模塊即刻補。</p></div>';
+ /* 8 速覽包 */
+ h+='<div class="card"><h3>8️⃣ 考前速覽包產生器</h3><p>按弱點自動組一頁精華。</p><p><button class="btn" id="stcram">產生速覽包</button> <button class="btn ghost" id="stcramprint">🖨️ 列印</button> <button class="btn ghost" id="stcramspeak">🔊 語音讀</button></p><div id="stcramout"></div></div>';
+ /* 9 自製 */
+ h+='<div class="card"><h3>9️⃣ 自製翻卡／自製題目編輯器</h3>'+
+ '<p>翻卡正面 <input id="stcardf" style="padding:10px"> 背面 <input id="stcardb" style="padding:10px"> <button class="btn" id="stcardadd">加入翻卡（'+S.myCards.length+'）</button></p>'+
+ '<p>題目 <input id="stquizq" style="padding:10px;width:min(420px,100%)"><br>選項（| 分隔）<input id="stquizo" style="padding:10px;width:min(420px,100%)"> 答案編號(0起) <input id="stquiza" type="number" value="0" style="width:60px;padding:10px"> <button class="btn" id="stquizadd">加入題目（'+S.myQuiz.length+'）</button></p>'+
+ '<div id="stmylist"></div><p><button class="btn ghost" id="stexport">⬇ 匯出 JSON</button> <button class="btn ghost" id="stimport">⬆ 匯入（貼下面）</button></p>'+
+ '<textarea id="stjson" style="width:100%;min-height:90px" placeholder="匯出內容會出現喺度；匯入就貼 JSON 入嚟再撳匯入"></textarea></div>';
+ /* 10 專注 */
+ h+='<div class="card"><h3>🔟 專注計時＋白噪音</h3><p style="font-size:2rem" id="stfocusclock">25:00</p>'+
+ '<p><button class="btn" data-focus="1500">25 分鐘</button> <button class="btn ghost" data-focus="300">5 分鐘</button> '+
+ '<button class="btn" id="stfocusstart">▶️ 開始/暫停</button> <button class="btn ghost" id="stnoise">🌧️ 白噪音開/關</button> '+
+ '<label>音量 <input type="range" id="stnoisevol" min="0" max="100" value="20"></label></p>'+
+ '<p class="small mut">白噪音本機生成，唔上傳；靜音就將音量拉到 0。累計專注完成 '+S.focusLog+' 次。</p></div>';
+ $("main").innerHTML=h;
+ /* bind 1 */
+ function drawGloss(){var q=($("stglossq").value||"").toLowerCase();
+  var list=gloss.filter(function(g){return !q||g.en.toLowerCase().indexOf(q)>=0||g.zh.indexOf(q)>=0;}).slice(0,20);
+  $("stgloss").innerHTML=list.map(function(g,i){return '<div class="mini" style="margin:6px 0"><b>'+esc(g.en)+'</b> — '+esc(g.zh)+
+   '<br><span class="small mut">例子：'+esc(g.ex)+'</span> <button class="btn ghost" data-speak="'+esc(g.en)+'">🔊 發音</button>'+
+   ' <button class="btn ghost" data-addcard="'+i+'">➕ 入翻卡</button></div>';}).join("")||'<p class="mut">搵唔到，試下英文關鍵字。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-speak]"),function(b){b.onclick=function(){speakText(b.getAttribute("data-speak"),"en-US");};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-addcard]"),function(b){b.onclick=function(){var g=list[+b.getAttribute("data-addcard")];
+   if(!S.myWords)S.myWords=[];S.myWords.push({word:g.en,zh:g.zh});save();toast("已加入翻卡生字簿 ✓");};});}
+ drawGloss();$("stglossq").oninput=drawGloss;
+ /* bind 2 */
+ function drawCmd(){var q=($("stcmdq").value||"").toLowerCase();
+  var list=CMD_HANDBOOK.filter(function(c){return !q||c.join(" ").toLowerCase().indexOf(q)>=0;});
+  $("stcmd").innerHTML=list.map(function(c){return '<div class="mini" style="margin:6px 0"><b>'+esc(c[0])+'</b> <code>'+esc(c[1])+'</code>'+
+   ' <button class="btn ghost" data-copycmd2="'+esc(c[1])+'">複製</button><br><span class="small">判讀：'+esc(c[2])+'</span></div>';}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copycmd2]"),function(b){b.onclick=function(){copyText(b.getAttribute("data-copycmd2"),"已複製指令 ✓");};});}
+ drawCmd();$("stcmdq").oninput=drawCmd;
+ /* bind 3 */
+ $("stsubnet").onclick=function(){
+  var ip=$("stip").value.trim().split(".").map(Number),p=+$("stprefix").value;
+  if(ip.length!==4||ip.some(function(x){return isNaN(x)||x<0||x>255})||p<0||p>32){$("stsubnetout").innerHTML='<p>💪 IP 或前綴唔啱，檢查下再試。</p>';return;}
+  var mask=[0,0,0,0];for(var i=0;i<4;i++){var bits=Math.max(0,Math.min(8,p-i*8));mask[i]=bits?256-Math.pow(2,8-bits):0;}
+  var net=ip.map(function(x,i){return x&mask[i];}),bc=ip.map(function(x,i){return x|(255-mask[i]);});
+  var hosts=p>=31?(p===32?1:2):Math.pow(2,32-p)-2;
+  var block=p%8===0?256:Math.pow(2,8-(p%8));
+  $("stsubnetout").innerHTML='<div class="explain"><b>逐步計：</b><ol>'+
+   '<li>前綴 /'+p+' → 子網遮罩 '+mask.join(".")+'</li>'+
+   '<li>每段 block size = '+block+'（256 減遮罩嗰段）</li>'+
+   '<li>網絡地址 = IP AND 遮罩 = <b>'+net.join(".")+'/'+p+'</b></li>'+
+   '<li>廣播地址 = 主機位全 1 = <b>'+bc.join(".")+'</b></li>'+
+   '<li>可用主機 = 2^(32-'+p+')-2 = <b>'+hosts+'</b>'+(p>=31?"（/31 點對點、/32 主機路由特別處理）":"")+'</li>'+
+   '<li>第一個可用 '+(p>=31?net.join("."):net.slice(0,3).join(".")+"."+(net[3]+1))+'，最後可用 '+(p>=31?bc.join("."):bc.slice(0,3).join(".")+"."+(bc[3]-1))+'</li></ol></div>';};
+ /* bind 4 */
+ var wi=Math.floor(Math.random()*EXAM_WORDS.length),wok=0,wn=0;
+ function drawWord(){var w=EXAM_WORDS[wi];
+  var opts=[w[1]];while(opts.length<3){var o=EXAM_WORDS[Math.floor(Math.random()*EXAM_WORDS.length)][1];if(opts.indexOf(o)<0)opts.push(o);}
+  opts.sort(function(){return Math.random()-0.5;});
+  $("stword").innerHTML='<p>題眼 <b>'+esc(w[0])+'</b> 係咩意思？ <button class="btn ghost" id="stwordspeak">🔊</button></p>'+
+   opts.map(function(o){return '<button class="btn ghost" data-wordopt="'+esc(o)+'" style="margin:4px">'+esc(o)+'</button>';}).join("")+'<span id="stwordfb"></span>';
+  $("stwordspeak").onclick=function(){speakText(w[0],"en-US");};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-wordopt]"),function(b){b.onclick=function(){
+   wn++;var ok=b.getAttribute("data-wordopt")===w[1];if(ok)wok++;
+   $("stwordfb").innerHTML=ok?" ✅ 啱！"+esc(w[2]):" 💪 唔啱，答案係「"+esc(w[1])+"」。"+esc(w[2]);
+   $("stwordscore").textContent="得分 "+wok+"/"+wn;};});}
+ drawWord();$("stwordnext").onclick=function(){wi=(wi+1)%EXAM_WORDS.length;drawWord();};
+ /* bind 5 */
+ function drawVariant(){
+  var base=S.wrong.length?modById(S.wrong[0].mod).quiz[S.wrong[0].q]:MODS[2].quiz[0];
+  var shift=1+Math.floor(Math.random()*20);
+  var q=base[0].replace(/\d+/g,function(n){return +n+shift;});
+  var opts=base[2].split("|").map(function(o){return o.replace(/\d+/g,function(n){return +n+shift;});});
+  $("stvariant").innerHTML='<p>'+esc(q)+'</p><p class="small mut">'+esc(base[1])+'（數字已換，諗方法唔好背答案）</p>'+
+   opts.map(function(o,j){return '<button class="btn ghost" data-varopt="'+j+'" style="margin:4px">'+esc(o)+'</button>';}).join("")+'<span id="stvarfb"></span>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-varopt]"),function(b){b.onclick=function(){
+   var ok=base[3].indexOf(+b.getAttribute("data-varopt"))>=0;
+   $("stvarfb").innerHTML=ok?" ✅ 啱！機制："+esc(base[4]):" 💪 試多一次。提示："+esc(base[5]||base[4]);};});}
+ drawVariant();$("stvariantnew").onclick=drawVariant;
+ /* bind 6 */
+ Array.prototype.forEach.call(document.querySelectorAll("[data-daily]"),function(b){b.onclick=function(){
+  var p=b.getAttribute("data-daily").split(":"),i=+p[0],j=+p[1],d=daily[i],ok=d.q[3].indexOf(j)>=0;
+  S.daily5[today+":"+i]={ok:ok,ts:Date.now()};save();markStudy();
+  $("dailyfb"+i).innerHTML=ok?" ✅ 啱！"+esc(d.q[4]):" 💪 唔啱。"+esc(d.q[4]);};});
+ /* bind 7 */
+ Array.prototype.forEach.call(document.querySelectorAll("[data-stmod]"),function(b){b.onclick=function(){go("mod",+b.getAttribute("data-stmod"),1);};});
+ /* bind 8 */
+ var cramText="";
+ $("stcram").onclick=function(){
+  var top=weak.slice(0,3);
+  cramText="考前速覽包。最弱三個模塊："+top.map(function(w){return "Mod "+w.m.id+" "+w.m.t;}).join("、")+"。口訣：症層證改驗。";
+  $("stcramout").innerHTML='<div class="explain"><b>📄 一頁精華（按弱點）</b>'+top.map(function(w){
+   return '<p><b>Mod '+w.m.id+' '+esc(w.m.t)+'</b>（正確率 '+(w.rate===null?"未作答":w.rate+"%")+'，錯題 '+w.wrong+'）<br>'+
+   (w.m.specs||[]).slice(0,3).map(function(s){return "• "+esc(s[0])+"："+esc(s[1]);}).join("<br>")+'</p>';}).join("")+
+   '<p>排錯口訣：症→層→證→改→驗。題眼：NOT/MOST/BEST 圈起先答。</p></div>';};
+ $("stcramprint").onclick=function(){if(!$("stcramout").innerHTML)$("stcram").onclick();window.print();};
+ $("stcramspeak").onclick=function(){if(!cramText)$("stcram").onclick();speakText(cramText,"zh-HK");};
+ /* bind 9 */
+ function drawMy(){$("stmylist").innerHTML='<p class="small">自製翻卡 '+S.myCards.length+' 張：'+S.myCards.map(function(c){return esc(c.front);}).join("、")+
+  '<br>自製題目 '+S.myQuiz.length+' 條：'+S.myQuiz.map(function(q){return esc(q.q);}).join("、")+'</p>';}
+ drawMy();
+ $("stcardadd").onclick=function(){if(!$("stcardf").value)return;S.myCards.push({front:$("stcardf").value,back:$("stcardb").value});
+  if(!S.myWords)S.myWords=[];S.myWords.push({word:$("stcardf").value,zh:$("stcardb").value});save();drawMy();toast("已加入翻卡 ✓");};
+ $("stquizadd").onclick=function(){if(!$("stquizq").value)return;S.myQuiz.push({q:$("stquizq").value,opts:$("stquizo").value,ans:+$("stquiza").value});save();drawMy();toast("已加入題目 ✓");};
+ $("stexport").onclick=function(){$("stjson").value=JSON.stringify({myCards:S.myCards,myQuiz:S.myQuiz},null,2);toast("已匯出到文字框，可複製保存");};
+ $("stimport").onclick=function(){try{var d=JSON.parse($("stjson").value);S.myCards=d.myCards||[];S.myQuiz=d.myQuiz||[];save();drawMy();toast("匯入完成 ✓");}
+  catch(e){toast("匯入失敗：JSON 唔啱格式");}};
+ /* bind 10 */
+ function clock(){var mm=String(Math.floor(focusState.left/60)).padStart(2,"0"),ss=String(focusState.left%60).padStart(2,"0");
+  var el=$("stfocusclock");if(el)el.textContent=mm+":"+ss;}
+ Array.prototype.forEach.call(document.querySelectorAll("[data-focus]"),function(b){b.onclick=function(){
+  focusState.left=+b.getAttribute("data-focus");clearInterval(focusState.timer);focusState.timer=null;clock();};});
+ $("stfocusstart").onclick=function(){
+  if(focusState.timer){clearInterval(focusState.timer);focusState.timer=null;return;}
+  focusState.timer=setInterval(function(){focusState.left--;clock();
+   if(focusState.left<=0){clearInterval(focusState.timer);focusState.timer=null;S.focusLog++;save();
+    toast("🎉 專注完成，休息下。證據牆加一");speakText("專注完成，休息下","zh-HK");}},1000);};
+ $("stnoise").onclick=function(){
+  try{
+   if(!focusState.audio){var AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast("此裝置唔支援白噪音生成");return;}
+    focusState.audio=new AC();var len=focusState.audio.sampleRate*2;
+    var buf=focusState.audio.createBuffer(1,len,focusState.audio.sampleRate),ch=buf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var white=Math.random()*2-1;last=(last+0.02*white)/1.02;ch[i]=last*3;}
+    var src=focusState.audio.createBufferSource();src.buffer=buf;src.loop=true;
+    focusState.gain=focusState.audio.createGain();focusState.gain.gain.value=0;
+    src.connect(focusState.gain);focusState.gain.connect(focusState.audio.destination);src.start();}
+   focusState.noise=!focusState.noise;
+   focusState.gain.gain.value=focusState.noise?($("stnoisevol").value/100)*0.3:0;
+   toast(focusState.noise?"🌧️ 白噪音開":"🔇 白噪音關");
+  }catch(e){toast("白噪音啟動唔到，靜音專注一樣得");}};
+ $("stnoisevol").oninput=function(){if(focusState.gain&&focusState.noise)focusState.gain.gain.value=(this.value/100)*0.3;};
+ clock();
+}
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6410,6 +6616,7 @@ function render(){
  else if(view.name==="vlab")renderVLab();
  else if(view.name==="notes")renderNotes();
  else if(view.name==="examday")renderExamDay();
+ else if(view.name==="studytools")renderStudyTools();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();

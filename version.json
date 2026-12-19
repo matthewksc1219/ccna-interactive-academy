@@ -1,10 +1,10 @@
 {
-  "version": "1.5.2",
+  "version": "1.5.3",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "v2.0 主線：Case/Lab 庫、零基礎、記憶/語音/對照表/圖解、模擬考 case 題型。",
-    "zh-Hans": "v2.0 主线：Case/Lab 库、零基础、记忆/语音/对照表/图解、模拟考 case 题型。",
-    "en": "v2.0 main track: case/lab libraries, zero-base path, memory/voice/tables/diagrams, case-style mocks."
+    "zh-Hant": "溫習工具箱十項：詞典、指令手冊、子網步驟計算器、題眼詞彙、錯題變體、每日5題、學習地圖熱力圖、速覽包、自製翻卡題目、專注計時白噪音。",
+    "zh-Hans": "温习工具箱十项：词典、指令手册、子网步骤计算器、题眼词汇、错题变体、每日5题、学习地图热力图、速览包、自制翻卡题目、专注计时白噪音。",
+    "en": "Study toolbox x10: glossary, command handbook, subnet step calculator, exam-word training, wrong-question variants, daily 5, learning map heatmap, cram pack, custom cards/questions, focus timer with white noise."
   }
 }

@@ -1,5 +1,11 @@
 # 更新紀錄
 
+## 1.5.3 — 2026-12-19
+
+- 新增「🧰 溫習工具箱」十項：術語詞典即點即查、指令速查手冊、子網計算器連步驟教學、英文題眼詞彙訓練、錯題變體生成器、每日 5 題快測（平台內，唔加外部提醒）、學習地圖＋弱點熱力圖、考前速覽包產生器、自製翻卡/題目編輯器（匯入匯出）、專注計時＋本機白噪音
+- 保留 v2.0 主線、零基礎、無廣告、即時評分、iPhone/iPad 緊湊頂部
+
+
 ## 1.5.2 — 2026-12-19
 
 CCNA 200-301 v2.0 主線定版（Kenny 預計考新課程）：預設 v2.0 五大領域 25/25/20/20/10，新用戶及舊 localStorage 未明確手動揀 v1.1 者自動遷移 v2.0（匯入舊備份/雲端/QR 同理），手動切換 v1.1 參考會記住；首頁/頂部/今日任務/配速/模擬考/準備度/影片排片以 v2.0 主線，v2 新增考點（線材光纖診斷、客戶端/DHCP 排錯、CDP/LLDP、packet capture、OSPFv3、VRRP、SFTP/SCP、DNS 記錄、storm control、RA guard、agentic AI、prompt、Ansible、syslog、SNMP）排入每日任務同弱點組卷優先，QoS/NTP/REST/JSON/SDN/Terraform 降選修參考。官方形式誠實標示：題型可包括 multiple choice、drag-and-drop、lablets/performance-based，120 分鐘，題數不公開。
