@@ -1,5 +1,9 @@
 # 更新紀錄
 
+## 1.5.1 — 2026-12-19
+
+取消等待 Microsoft AZ-802：CCNA 即時啟用，移除所有「未啟動／待轉課程／先專心 Microsoft／考完返嚟」狀態與文案；每日任務與配速預設開啟，舊 localStorage `activated=false`（包括匯入舊備份／雲端還原／QR 帶入）自動遷移為已啟用，唔使再撳啟動。未設定考試日期時顯示「未設定考試日期」並引導設定，唔假設日期。保留 v1.1／v2.0 雙軌、360 題、影片庫、雲端同步、個人化、全站無廣告及 iPhone／iPad 緊湊頂部。同步 GitHub Pages；只上 GitHub，唔放 Cloudflare，唔出公開 Release。
+
 ## 1.5.0 — 2026-12-19
 
 個人雲端同步＋個人化設定中心：可連用家個人 Google Drive（Google Identity Services，`drive.file` 最小權限，只存取本程式建立嘅備份檔）同 OneDrive（MSAL＋Microsoft Graph `Files.ReadWrite.AppFolder`，只存取應用程式專用資料夾）；用家自帶 Client ID（平台內逐步申請引導），Client ID 只存用戶裝置，同步內容唔含 AI Key／密碼／Client ID；支援手動上載／下載還原、版本備份同可選自動同步，無連接時本機功能照常完整。個人化設定中心：主題／字體／版面密度、學習偏好、提醒同無障礙設定集中管理並跟進度同步。同步放於 GitHub 正式程式倉庫並開啟 GitHub Pages 公開網址（https://matthewksc1219.github.io/ccna-interactive-academy/）；只上 GitHub，唔放 Cloudflare，唔出公開 Release。全站無廣告。非官方學習工具，Cisco／CCNA 商標屬其擁有人。

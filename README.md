@@ -4,7 +4,7 @@
 
 🌐 **GitHub Pages 公開網址**：https://matthewksc1219.github.io/ccna-interactive-academy/ （任何人可開；每個人嘅學習進度只存自己裝置，唔會公開）
 
-> 狀態：未啟動／待轉課程。使用者先專心 Microsoft AZ-802，考完設定 CCNA 考試日期並確認啟動，先開始倒數配速與每日任務，唔催人。
+> 狀態：已啟用（2026-12-19 取消等待 Microsoft AZ-802）。開啟即用每日任務與配速；未設定考試日期時會顯示「未設定考試日期」並引導設定，唔假設日期。舊進度會自動遷移為已啟用，唔使再撳啟動。
 
 ## 功能
 
@@ -48,4 +48,4 @@ python3 scripts/automate.py
 
 ## 版本
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：1.5.0。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：1.5.1。

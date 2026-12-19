@@ -38,7 +38,7 @@ a{color:var(--blue2)}@media(prefers-color-scheme:dark){a{color:#6fc3ea}}
 #pacebar .sub{margin:7px 0 0;font-size:.9rem;opacity:.96}
 #paceexpand .backup{display:flex;gap:8px;flex-wrap:nowrap;flex:1 1 300px;max-width:440px}
 #paceexpand .backup button{flex:1 1 0;font-size:.94rem}
-.progresswrap{height:6px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;flex:1 1 80px;min-width:56px}
+.progresswrap{height:6px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden;flex:1 1 40px;min-width:0}
 .progresswrap i{display:block;height:100%;background:#37d99a;transition:width .4s}
 /* layout */
 #layout{display:grid;grid-template-columns:300px 1fr;max-width:1500px;margin:auto;align-items:start}
@@ -124,7 +124,7 @@ svg.diagram line{stroke:var(--cyan);stroke-width:3;marker-end:url(#arr)}
  body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .btn{min-height:48px;padding:11px 18px}
 }
-@media(max-width:900px){#pacebar .brand .long{display:none}#pacebar{padding:6px 8px 7px}#pacebar .row1{gap:6px}#pacebar button{padding:5px 8px}#pacebar .vergrp button{padding:5px 7px}#pacebar .brand{font-size:.95rem;flex:none}}
+@media(max-width:900px){#pacebar .brand .long{display:none}#pacebar{padding:6px 8px 7px}#pacebar .row1,#pacebar .row2{gap:6px}#pacebar .pill{padding:2px 8px;font-size:.88rem}#pacebar button{padding:5px 8px}#pacebar .vergrp button{padding:5px 7px}#pacebar .brand{font-size:.95rem;flex:none}}
 input[type=password]{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);max-width:100%}
 @media(max-width:900px){
  #layout{grid-template-columns:1fr}
@@ -203,7 +203,7 @@ input[type=range]{width:100%;min-height:44px}
   <button type="button" id="pacecollapse" aria-expanded="false" aria-controls="paceexpand">▸ 配速</button>
  </div>
  <div class="row2">
-  <span class="pill" id="countdown">⏸️ 未啟動</span>
+  <span class="pill" id="countdown">📅 未設定考試日期</span>
   <span class="pill" id="progresspill">📊 0%（0/12）</span>
   <div class="progresswrap" aria-hidden="true"><i id="progressfill" style="width:0%"></i></div>
  </div>
@@ -245,6 +245,8 @@ var S={examDate:"",done:{},watched:{},mockScores:{},wrong:[],notes:{},cards:{},q
 try{var raw=localStorage.getItem(LSKEY);if(raw){var p=JSON.parse(raw);for(var k in p)S[k]=p[k];}}catch(e){}
 function save(skipTouch){if(!skipTouch)S._updatedAt=Date.now();try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}if(!skipTouch&&typeof scheduleCloudAuto==="function")scheduleCloudAuto();}
 function saveRaw(){try{localStorage.setItem(LSKEY,JSON.stringify(S));}catch(e){}}
+/* CCNA 即時啟用：舊版 activated=false 自動遷移為已啟用，唔使再撳任何啟動掣 */
+if(S.activated!==true){S.activated=true;saveRaw();}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 var toastT=null;
@@ -723,10 +725,8 @@ function updatePace(){
  $("progressfill").style.width=pct+"%";
  var today=firstUndone();
  try{var _v=examVersion();$("ver11").classList.toggle("on",_v==="v1.1");$("ver20").classList.toggle("on",_v==="v2.0");}catch(e){}
- if(!S.activated){cd.textContent="⏸️ 未啟動";cd.className="pill";pl.textContent="考完返嚟設定日期先啟動配速";
-  sub.textContent="平台已備好，唔催你。考完 Microsoft 之後，設定 CCNA 考試日期並喺首頁確認啟動，先開始倒數配速與每日任務。";return;}
- if(d===null){cd.textContent="📅 未設定考試日";cd.className="pill";pl.textContent="⚡ 設定日期後顯示配速";
-  sub.textContent="零基礎、以繁體中文學習、應付全英文考試。進度自動儲存於此瀏覽器，匯出 JSON 即可在 MacBook、iPad、iPhone 與 Android 之間同步。首次開啟需要網絡，其後可離線使用已快取內容。";return;}
+ if(d===null){cd.textContent="📅 未設定考試日期";cd.className="pill";pl.textContent="⚡ 設定考試日期後顯示倒數配速";
+  sub.textContent="今日任務已經啟用，可以即刻開始學。未設定考試日期——喺上面揀返你嘅 CCNA 目標考試日期，系統先會按剩餘日數倒數配速；唔設定都唔會假設日期，照今日任務一步一步嚟。進度自動儲存於此瀏覽器。";return;}
  if(d<0){cd.textContent="⏳ 考試日已過 "+(-d)+" 日";cd.className="pill alert";}
  else{cd.textContent="⏳ 仲有 "+d+" 日考試"+(d<=7?" 🔴":"");cd.className="pill"+(d<=7?" alert":"");}
  var remain=12-done;
@@ -824,11 +824,11 @@ function renderHome(){
  var greet=S.prefs.displayName?('<p style="font-size:1.1rem;font-weight:800">'+esc(S.prefs.avatar||"🎓")+' '+esc(S.prefs.displayName)+'，今日一步一步嚟。</p>'):"";
  var h='<div class="card hero">'+greet+'<h2>🎓 Cisco CCNA (200-301 v1.1) 零基礎系統備考・一步步建立考試信心</h2>'+
  '<p>12 大模塊覆蓋 100% 考綱，重砲傾斜佔分 65% 嘅三大領域：Network Fundamentals 20%、Network Access 20%、IP Connectivity 25%。每模塊 5 個互動分頁：理論圖解、影片導航、零跳步 Lab、香港案例、實戰題庫。</p>'+
- (today&&S.activated?'<button class="btn" style="background:#f2b705;color:#14202b" onclick="go(\'mod\','+today.id+',1)">🎯 今日攻克 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
+ (today?'<button class="btn" style="background:#f2b705;color:#14202b" onclick="go(\'mod\','+today.id+',1)">🎯 今日攻克 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
  '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 先學三刀流答題心法</button></div>';
  h+=homeCardsHTML();
  h+='<div class="card">'+readinessHTML()+'</div>';
- if(S.activated&&d!==null&&d<=14&&d>=0)h+=battle14HTML();
+ if(d!==null&&d<=14&&d>=0)h+=battle14HTML();
  if(sprint){
   h+='<div class="card" style="border:2px solid var(--bad)"><h2>🔴 最後 7 日衝刺模式（仲有 '+d+' 日）</h2>'+
   '<p>唔好再開新範圍。今日只做三件事：① 錯題本三段式重練 ② 一套模擬考計時 ③ 高頻速查表（Port / AD / 子網）掃一次。</p>'+
@@ -1414,7 +1414,7 @@ function renderWrong(){
 
 
 /* ============ 每日溫習計劃 / 配速建議 / 動態深度 ============ */
-if(!S.plan)S.plan={minutes:60}; if(S.activated===undefined)S.activated=false; if(!S.myResources)S.myResources=[]; if(!S.dailyDone)S.dailyDone={};
+if(!S.plan)S.plan={minutes:60}; S.activated=true; if(!S.myResources)S.myResources=[]; if(!S.dailyDone)S.dailyDone={};
 function paceAdvice(){
  var d=daysLeft(),remain=12-doneCount(),r=readiness();
  if(d===null)return null;
@@ -1462,15 +1462,16 @@ function dailyCardHTML(){
  }else if(adv){
   h+='<p class="mut">配速健康：剩餘日數足夠完成模塊＋衝刺。時間充裕可以加深 Lab、做第二輪模擬考同弱點專項。</p>';
  }else{
-  h+='<p class="mut">設定頂部考試日期後，呢度會按剩餘日數自動調整深度同配速建議。</p>';
+  h+='<div class="explain">📅 <b>未設定考試日期。</b>今日任務照常可用；設定返你嘅 CCNA 目標考試日期之後，呢度會按剩餘日數自動調整深度同配速建議，唔設定就唔會假設日期。<br><button class="btn" id="setexamdatebtn">📅 設定考試日期</button></div>';
  }
  h+='<button class="btn ghost" id="notifybtn">🔔 開啟每日溫習通知（自願）</button> <span class="small mut">通知視裝置/瀏覽器支援，唔開都唔影響學習。</span></div>';
  return h;
 }
 function bindDaily(){
- var ab=$("activatebtn");
- if(ab)ab.onclick=function(){if(!S.examDate){toast("先喺頂部設定 CCNA 目標考試日期，再啟動");$("examdate").focus();return;}
-  S.activated=true;save();updatePace();render();toast("🚀 CCNA 已啟動，今日任務卡已生成——一步一步嚟");};
+ var sd=$("setexamdatebtn");
+ if(sd)sd.onclick=function(){var ex=$("paceexpand"),pc=$("pacecollapse");
+  if(ex&&ex.hidden){ex.hidden=false;if(pc){pc.setAttribute("aria-expanded","true");pc.textContent="▾ 配速";}}
+  window.scrollTo({top:0});var ed=$("examdate");if(ed){ed.focus();try{ed.showPicker&&ed.showPicker();}catch(e){}}};
  Array.prototype.forEach.call(document.querySelectorAll("[data-daily]"),function(cb){
   cb.onchange=function(){var d=new Date().toISOString().slice(0,10);
    if(!S.dailyDone[d])S.dailyDone[d]={};S.dailyDone[d][cb.getAttribute("data-daily")]=cb.checked;
@@ -1987,6 +1988,7 @@ EXTRA_QUIZ[12]=[
 
 /* ============ 十項加強功能（1–10） ============ */
 function initExtras(){
+ S.activated=true; /* 匯入舊備份／雲端／QR 帶入 activated=false 時，一律遷移為已啟用 */
  if(!S.errCause)S.errCause={}; if(!S.myWords)S.myWords=[]; if(!S.ptDone)S.ptDone={};
  if(!S.feynman)S.feynman={}; if(!S.simBest)S.simBest={}; if(!S.faultBest)S.faultBest={};
  if(!S.bookCheck)S.bookCheck={}; if(!S.myResources)S.myResources=[];
@@ -2902,7 +2904,7 @@ function renderReview(){
 /* ---- 第二批 4. 最後 14 日作戰模式 ---- */
 function battle14HTML(){
  var d=daysLeft();
- var active=S.activated&&d!==null&&d<=14&&d>=0;
+ var active=d!==null&&d<=14&&d>=0;
  var plan=[
   ["D-14 至 D-11","錯題清零衝刺：每日清錯題本 1/4＋弱點即時組卷一次；唔開新模塊"],
   ["D-10 至 D-8","模擬考隔日一套（計時），考完即復盤，24 小時後延遲重測"],
@@ -2912,7 +2914,7 @@ function battle14HTML(){
   ["考試日","提早到場，卡題 60 秒即估即走，唔回頭唔糾纏"]];
  var h='<div class="card"'+(active?' style="border:2px solid var(--bad)"':"")+'><h2>⚔️ 最後 14 日作戰模式'+(active?"（已自動啟動，仲有 "+d+" 日）":"")+"</h2>"+
  '<p>'+(active?"考試進入最後兩星期，自動切換作戰節奏：專攻錯題清零、模擬考同時間策略，唔再開新範圍。":
-  "設定考試日期後，進入最後 14 日會自動啟動。"+(!S.activated?"而家未啟動／待轉課程，先專心 Microsoft，呢度係預覽。":d!==null?"距離考試仲有 "+d+" 日，未到作戰期。":"未設定考試日期。"))+"</p>"+
+  "設定考試日期後，進入最後 14 日會自動啟動。"+(d!==null?"距離考試仲有 "+d+" 日，未到作戰期。":"未設定考試日期——喺頂部「▸ 配速」設定返目標考試日期。"))+"</p>"+
  '<div class="tblwrap"><table><tr><th>階段</th><th>作戰任務</th></tr>'+
  plan.map(function(p){return "<tr><td><b>"+p[0]+"</b></td><td>"+p[1]+"</td></tr>"}).join("")+"</table></div>"+
  '<p>今日戰況：錯題本 <b>'+S.wrong.length+'</b> 題｜到期重溫 <b>'+dueList().length+'</b> 項｜延遲重測到期 <b>'+
@@ -3072,7 +3074,7 @@ function weeklyReportText(){
  var topCauseName=topCause?(CAUSES.filter(function(c){return c[0]===topCause})[0]||[])[1]:"未有";
  var r=readiness();
  return "CCNA 每週學習報告（"+new Date(weekAgo).toLocaleDateString("zh-HK")+" – "+new Date(now).toLocaleDateString("zh-HK")+"）\n"+
- "考試狀態："+(S.activated?(daysLeft()!==null?"距離考試 "+daysLeft()+" 日":"未設定日期"):"未啟動／待轉課程")+"\n"+
+ "考試狀態："+(daysLeft()!==null?"距離考試 "+daysLeft()+" 日":"未設定考試日期")+"\n"+
  "準備度："+r.total+"/100\n模塊完成："+doneCount()+"/12\n"+
  "本週學習日數："+studyDays.length+" 日（連續 "+streak()+" 日）\n"+
  "本週作答："+answered.length+" 題，正確 "+okN+" 題（"+(answered.length?Math.round(okN/answered.length*100):0)+"%）\n"+
@@ -3163,6 +3165,8 @@ function renderEncBackup(){
 
 /* ---- 第二批 10. 更新通知中心 ---- */
 var NOTICES=[
+ {id:"n20261219g",date:"2026-12-19",cat:"平台更新",t:"CCNA 即時啟用，今日任務已開始",
+  body:"每日任務與配速已經啟用，唔使再撳任何啟動掣。未設定考試日期都照常有今日任務；喺頂部「▸ 配速」設定返目標考試日期，系統會按剩餘日數倒數配速，唔會假設日期。"},
  {id:"n20261219f",date:"2026-12-19",cat:"平台更新",t:"第三批十項 + v2.0 雙軌 + 影片庫 + 預備日數上線",
   body:"考綱審計、Lab 訓練場、show 判讀、依賴地圖、微學習、全平台搜尋、信心預測、新鮮度、徽章、遷移精靈；v1.1/v2.0 版本切換同對照表、v2.0 新增考點專章原創題、模擬考按版本權重組卷；影片庫逐條清單連觀看進度；預備日數三檔計劃倒推。"},
  {id:"n20261219a",date:"2026-12-19",cat:"平台更新",t:"第二批十項＋AI 教練整合上線",
@@ -3170,7 +3174,7 @@ var NOTICES=[
  {id:"n20261219b",date:"2026-12-19",cat:"平台更新",t:"第一批十項上線，題庫擴至 360 題",
   body:"專題模擬器、故障排錯場、考場仿真、錯因分析、題庫分級（每模塊30題）、費曼講解、生字即點即收、Packet Tracer 任務包、QR 傳送、報考助手。"},
  {id:"n20261219c",date:"2026-12-19",cat:"考綱修訂",t:"CCNA v1.1 考到 2027-02-02，v2.0 2027-02-03 開始",
-  body:"考試編號同為 200-301。轉課程時會再核實最新考綱並調整內容深度。官方考綱：learningnetwork.cisco.com/s/ccna-exam-topics"},
+  body:"考試編號同為 200-301。平台會按你設定嘅考試日期建議版本同調整內容深度。官方考綱：learningnetwork.cisco.com/s/ccna-exam-topics"},
  {id:"n20261219d",date:"2026-12-19",cat:"新資源",t:"資源中心已核實官方/免費資源",
   body:"Cisco 官方考綱 PDF、NetAcad Packet Tracer 免費入門、Cisco U. 免費教學、已購 Udemy 主線。只收合法資源，絕不加入 exam dumps。去「🌐 線上資源總導航」睇。"},
  {id:"n20261219e",date:"2026-12-19",cat:"考試資訊",t:"考試規則核實：120 分鐘、兩份證件、24 小時改期",
@@ -4167,8 +4171,7 @@ function renderPlanner(){
  '<p class="small mut">輕量日：每 6 個學習日加 1 日只做翻卡/錯題；Buffer：每 14 日預留 1 日追落後。錯過一日用 buffer 補，唔好雪球式加倍。</p>'+
  '<h3>🎯 按你嘅考試日期倒推</h3>';
  if(!exam){
-  h+='<p>未設定考試日期。喺頂部設定後，呢度會倒推每日負荷同最遲開始日。'+
-  '轉課程（考完 AZ-802）嗰陣返嚟設定日期，系統會按剩餘日數自動建議預備日數同計劃檔。</p>';
+  h+='<p>未設定考試日期。喺頂部「▸ 配速」設定返你嘅目標考試日期後，呢度會按剩餘日數倒推每日負荷、最遲開始日同建議計劃檔；未設定之前唔會假設日期，今日任務照常進行。</p>';
  }else{
   var needMins=dleft>0?Math.ceil(w.remainH*60/Math.max(dleft-7,1)):999;
   var startBy={};
@@ -4184,7 +4187,7 @@ function renderPlanner(){
    ' 分鐘，屬衝刺節奏。建議加 buffer、減少選睇片，或者考慮改後少少。唔自動改日期。</div>';
   else h+='<div class="explain">🟢 負荷健康：每日約 '+needMins+' 分鐘，跟標準版節奏就得，記得留輕量日。</div>';
   var expected=12*(1-Math.max(dleft,0)/Math.max(dleft+doneCount()*2.5,1));
-  if(S.activated&&doneCount()<expected-2)h+='<div class="explain">📉 <b>進度落後自動重排：</b>'+
+  if(doneCount()<expected-2)h+='<div class="explain">📉 <b>進度落後自動重排：</b>'+
    '已完成 '+doneCount()+'/12 模塊，落後於配速。重排建議：先用 buffer 日追錯題同弱點組卷，'+
    '選睇片暫停，必睇片 1.25 倍速，模塊按依賴地圖次序攻。錯過一日唔好加倍補，順延一日就得。</div>';
  }
@@ -4228,7 +4231,7 @@ function homeBatch3HTML(){
 /* ============ 個人化設定中心 + 雲端同步（Google Drive / OneDrive） ============ */
 var HOME_CARD_NAMES={daily:"🌅 今日任務",weak:"📊 弱點分析",videos:"🎬 影片進度",badges:"🏅 里程碑徽章"};
 function homeCardHTML(key){
- if(key==="daily")return S.activated?dailyCardHTML():('<div class="card" style="border:2px solid var(--cyan)"><h2>⏸️ 未啟動／待轉課程</h2><p>先專心 Microsoft AZ-802，考完返嚟設定 CCNA 考試日期先啟動配速與每日任務。內容已按 200-301 v1.1 備好，轉課程時會再按最新考綱版本同剩餘日數調整深度。</p><button class="btn" id="activatebtn">✅ 我考完 Microsoft，啟動 CCNA 配速</button></div>');
+ if(key==="daily")return dailyCardHTML();
  if(key==="weak")return '<div class="card"><h2>📊 本機學習分析（無需 AI Key）</h2>'+localAnalysisHTML()+
   '<button class="btn ghost" onclick="go(\'ai\')">🤖 開啟 AI 學習分析（可選增強）</button></div>';
  if(key==="videos"){var st=videoStats();var nx=nextVideos(S.prefs.dailyGoal||60);
@@ -4834,7 +4837,7 @@ function render(){
 }
 $("examdate").addEventListener("change",function(){
  S.examDate=this.value;save();updatePace();renderNav();render();
- toast(this.value?"📅 考試日期已設定，倒數配速啟動":"已清除考試日期");
+ toast(this.value?"📅 考試日期已設定，倒數配速已更新":"已清除考試日期，今日任務照常可用");
 });
 function bindChrome(){
  $("menubtn").onclick=function(){
