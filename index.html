@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CCNA 學院">
 <link rel="icon" href="data:,">
 <title>Cisco CCNA 200-301 v2.0 主線互動教學平台（零基礎）</title>
 <style>
@@ -246,6 +250,100 @@ main>.card,main>details.group{max-width:940px}
 details.group{padding:4px 10px}
 .bigstart{font-size:1.12rem;min-height:58px}
 }
+</style>
+
+<style id="v157-ipad">
+/* v1.5.7 iPad 專門優化：直向820 / 橫向1180 / 分屏窄窗、48px觸控、拇指區、Pencil、Safari工具列 */
+:root{--tap:48px;--vvh:100dvh}
+html{-webkit-text-size-adjust:100%}
+body{min-height:var(--vvh);overscroll-behavior-y:none}
+button,.btn,.tabs button,summary,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#pacebar{padding-top:calc(7px + env(safe-area-inset-top,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+nav#side{padding-left:max(12px,env(safe-area-inset-left,0px))}
+main{padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+@media(pointer:coarse){
+ button,.btn,.tabs button,#pacebar button,nav#side button,details.group>summary,details.guide summary,select{min-height:var(--tap)}
+ .q label,.checkline{min-height:var(--tap);padding-top:12px;padding-bottom:12px}
+ .q input,.checkline input{width:24px;height:24px}
+ input[type=text],input[type=number],input[type=password],input[type=date],input[type=time],textarea{font-size:16px;min-height:var(--tap)}
+ [data-matchsrc],[data-matchtgt],[data-dragsrc],[data-mdragsrc]{min-height:56px!important;font-size:1.02rem}
+ [data-matchsrc].sel{outline:3px solid #f2b705;outline-offset:2px;background:var(--soft)}
+ .labstep button{min-height:var(--tap);padding:10px 18px}
+}
+@media(hover:none){button:active,.btn:active{transform:scale(.985)}}
+textarea{touch-action:auto} /* Apple Pencil Scribble 手寫輸入唔被攔截 */
+.fcard{touch-action:pan-y} /* 翻卡左右滑動切卡、上下照捲頁 */
+#vlabinput,#iosinput{min-height:60px;font-size:17px;padding:14px 16px;border-radius:12px}
+#vlabterm{max-height:46dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border-radius:10px}
+@media(max-width:1180px){
+ main table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ main th,main td{min-width:104px}
+}
+/* iPad 橫向 901–1180（1180x820）：雙欄＋底部浮動拇指欄 */
+@media(min-width:901px) and (max-width:1180px){
+ body{font-size:17px;line-height:1.75}
+ #layout{grid-template-columns:252px minmax(0,1fr)}
+ nav#side{top:96px;max-height:calc(var(--vvh) - 96px);padding-bottom:110px}
+ nav#side button{font-size:1rem;padding:12px}
+ main{padding:24px 30px calc(118px + env(safe-area-inset-bottom,0px))}
+ main>.card,main>details.group{max-width:980px;padding:24px 28px}
+ .card p,.card li{max-width:76ch}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+ .fcard{height:min(360px,54dvh)}
+ #thumbbar{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:70;width:min(680px,94vw);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px}
+ #thumbbar button{flex:1;background:none;border:0;color:var(--ink);font-size:.95rem;font-weight:700;min-height:56px;border-radius:12px}
+ #thumbbar button.on{background:var(--soft);color:var(--blue2)}
+}
+/* iPad 直向 641–900（820x1180）：抽屜目錄＋寬鬆單欄＋浮動拇指欄 */
+@media(min-width:641px) and (max-width:900px){
+ body{font-size:17px;line-height:1.75}
+ main{padding:24px 28px calc(124px + env(safe-area-inset-bottom,0px))}
+ main>.card,main>details.group{max-width:860px;padding:24px 26px;margin-left:auto;margin-right:auto}
+ .card p,.card li{max-width:72ch}
+ .hero h2{font-size:1.65rem}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+ nav#side{width:min(380px,82vw);padding-top:calc(20px + env(safe-area-inset-top,0px))}
+ .fcard{height:min(360px,50dvh)}
+ #thumbbar{left:50%;right:auto;transform:translateX(-50%);width:min(680px,94vw);bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px}
+ #thumbbar button{min-height:58px;font-size:.98rem}
+}
+/* 分屏窄窗 <=640：單欄、頂部唔擠、拇指欄貼底 */
+@media(max-width:640px){
+ body{font-size:16px;line-height:1.7}
+ main{padding:16px 14px calc(118px + env(safe-area-inset-bottom,0px))}
+ main>.card,main>details.group{padding:18px 16px}
+ .grid{grid-template-columns:1fr}
+ #pacebar .brand{max-width:34vw}
+ #thumbbar button{min-height:56px}
+ .fcard{height:min(320px,52dvh)}
+}
+/* 左右手拇指區（iPad 專頁可揀，存裝置） */
+@media(min-width:641px) and (max-width:1180px){
+ body.thumb-left #thumbbar{left:calc(12px + env(safe-area-inset-left,0px));right:auto;transform:none;width:min(560px,72vw)}
+ body.thumb-right #thumbbar{left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;width:min(560px,72vw)}
+}
+/* 深色：跟系統＋個人化深色，拇指欄/卡片邊界清晰 */
+@media(prefers-color-scheme:dark){
+ #thumbbar{box-shadow:0 10px 30px rgba(0,0,0,.55)}
+ .face.back{background:var(--card)}
+ pre,#vlabterm{border:1px solid var(--line)}
+}
+.ipadgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ipadstat{background:var(--soft);border-radius:12px;padding:14px 16px}
+.ipadstat b{display:block;font-size:1.05rem;margin-bottom:4px}
+.voicebar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:65;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:8px}
+.voicebar .btn{min-height:60px;font-size:1.05rem}
+.vsent{border-radius:6px;padding:1px 2px;transition:background .2s}
+.vsent.on{background:#ffe58a;color:#14202b;font-weight:700}
+.bigrec{min-height:64px;width:100%;font-size:1.12rem;font-weight:800}
+.voicectl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.voicectl select{width:100%;min-height:52px}
+.voicectl input[type=range]{width:100%;min-height:48px}
+.hero .mut{color:#d7ecfa}
+.hero details.guide{color:var(--ink)}
+.voiceab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.voiceab .btn{min-height:56px;flex:1 1 200px;text-align:left}
 </style>
 </head>
 <body>
@@ -817,6 +915,7 @@ function renderNav(){
  h+='<button data-nav="finale" class="'+(view.name==="finale"?"on":"")+'">🌟 最後一批＋🇭🇰報考指引</button>';
  h+='<button data-nav="gap" class="'+(view.name==="gap"?"on":"")+'">📈 缺口強化（v1.5.5）</button>';
 h+='<button data-nav="optimize" class="'+(view.name==="optimize"?"on":"")+'">🛠️ 優化中心（v1.5.6）</button>';
+h+='<button data-nav="ipad" class="'+(view.name==="ipad"?"on":"")+'">📱 iPad 溫習專區（v1.5.7）</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -882,7 +981,7 @@ function go(name,mod,tab){
 function installGuide(){
  if(window.__deferredInstall){window.__deferredInstall["prompt"]();return;}
  var ua=navigator.userAgent||"";
- if(/iPhone|iPad|iPod/.test(ua))toast("iPhone/iPad：用 Safari 開呢頁 → 撳底部分享掣 → 「加入主畫面」→ 加入。之後由主畫面圖示開，進度保留。");
+ if(/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))toast("iPad：用 Safari 開呢頁 → 撳頂部分享掣（方框向上箭咀）→ 向下捲揀「加入主畫面」→ 加入。之後由主畫面圖示開，全屏無 Safari 工具列，進度保留。");
  else if(/Android/.test(ua))toast("Android：Chrome 右上角選單 → 「安裝應用程式」或「加入主畫面」。之後由主畫面圖示開，進度保留。");
  else toast("桌面：Chrome 網址列右邊安裝圖示 → 安裝。手機：iPhone Safari 分享→加入主畫面；Android Chrome 選單→安裝應用程式。");
 }
@@ -1144,13 +1243,92 @@ function highlightEyes(txt){
  return esc(txt).replace(/\b(MOST|LEAST|FIRST|NOT|EXCEPT|BEST|Choose TWO|Choose THREE|persist|only|must match|default|automatically|prevent)\b/g,
   '<mark style="background:#ffe58a;color:#14202b;padding:0 3px;border-radius:3px">$1</mark>');
 }
+
+/* ============ v1.5.7 iPad 語音引擎：Safari 解鎖/分句連播/聲音選擇/逐句高亮 ============ */
+var __voiceUnlocked=false,__voiceKeepAlive=null,__wakeLock=null;
+function voiceList(){return ("speechSynthesis" in window)?speechSynthesis.getVoices():[];}
+function rankVoices(lang){
+ var allv=voiceList();
+ function score(v){
+  var l=(v.lang||"").toLowerCase(),n=(v.name||"").toLowerCase(),s=0;
+  if(lang==="en-US"){if(l==="en-us")s+=50;else if(l.indexOf("en")===0)s+=30;}
+  else{if(l==="yue-hk"||l==="zh-hk")s+=60;else if(/yue|cantonese|廣東|粵/.test(n))s+=55;
+   else if(l==="zh-tw")s+=35;else if(l.indexOf("zh")===0)s+=25;}
+  if(s>0&&v.localService)s+=5;
+  return s;}
+ return allv.map(function(v){return {v:v,s:score(v)}}).filter(function(x){return x.s>0})
+  .sort(function(a,b){return b.s-a.s}).map(function(x){return x.v;});
+}
+function pickVoice(lang,overrideURI){
+ var allv=voiceList();if(!allv.length)return null;
+ var want=overrideURI||(S.prefs&&(lang==="en-US"?S.prefs.voiceEN:S.prefs.voiceZH))||(S.prefs&&S.prefs.speechVoice)||"";
+ var pref=allv.filter(function(v){return v.voiceURI===want});
+ if(pref.length)return pref[0];
+ function score(v){
+  var l=(v.lang||"").toLowerCase(),n=(v.name||"").toLowerCase(),s=0;
+  if(lang==="en-US"){if(l==="en-us")s+=50;else if(l.indexOf("en")===0)s+=30;}
+  else{if(l==="yue-hk"||l==="zh-hk")s+=60;else if(/yue|cantonese|廣東|粵/.test(n))s+=55;
+   else if(l==="zh-tw")s+=35;else if(l.indexOf("zh")===0)s+=25;}
+  if(s>0&&v.localService)s+=5;
+  return s;}
+ var ranked=rankVoices(lang);
+ return ranked.length?ranked[0]:null;
+}
+function splitSentences(txt){
+ var parts=String(txt||"").match(/[^。！？.!?；;\n]+[。！？.!?；;]?/g)||[];
+ var out=[];
+ parts.forEach(function(s){s=s.trim();if(!s)return;
+  while(s.length>140){var cut=s.lastIndexOf("，",140);if(cut<40)cut=140;
+   out.push(s.slice(0,cut+1));s=s.slice(cut+1).trim();}
+  if(s)out.push(s);});
+ return out.length?out:[String(txt||"")];
+}
+function voiceKeepAliveStart(){
+ clearInterval(__voiceKeepAlive);
+ __voiceKeepAlive=setInterval(function(){
+  if(!("speechSynthesis" in window)){clearInterval(__voiceKeepAlive);return;}
+  var userPaused=(typeof voiceState!=="undefined"&&voiceState.userPaused);
+  if(speechSynthesis.speaking&&speechSynthesis.paused&&!userPaused)speechSynthesis.resume();
+  if(!speechSynthesis.speaking&&!speechSynthesis.pending)clearInterval(__voiceKeepAlive);
+ },8000);
+}
+function requestWakeLock(){
+ try{if(navigator.wakeLock&&navigator.wakeLock.request)
+  navigator.wakeLock.request("screen").then(function(w){__wakeLock=w;}).catch(function(){});}catch(e){}
+}
+function releaseWakeLock(){try{if(__wakeLock)__wakeLock.release();}catch(e){}__wakeLock=null;}
+function speakChunks(txt,lang,onDone,onChunk,voiceURI){
+ if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀，可以自己讀出嚟");return false;}
+ speechSynthesis.cancel();
+ if(speechSynthesis.paused)speechSynthesis.resume();
+ __voiceUnlocked=true;
+ var chunks=splitSentences(txt),idx=0,rate=(S.prefs&&S.prefs.speechRate)||0.95;
+ var pitch=(S.prefs&&S.prefs.speechPitch)||1;
+ function next(){
+  if(idx>=chunks.length){if(onDone)onDone();return;}
+  var cur=idx++;
+  if(onChunk)onChunk(cur,chunks.length);
+  var u=new SpeechSynthesisUtterance(chunks[cur]);
+  u.lang=lang||"zh-HK";u.rate=rate;u.pitch=pitch;
+  var v=pickVoice(u.lang,voiceURI);if(v)u.voice=v;
+  var advanced=false;
+  function adv(){if(advanced)return;advanced=true;next();}
+  u.onend=adv;u.onerror=adv;
+  /* iOS Safari 有時唔觸發 onend：安全計時推進連播，唔中斷 */
+  var perChar=(u.lang==="en-US"?115:330)/rate;
+  setTimeout(adv,Math.max(3500,chunks[cur].length*perChar+1600));
+  speechSynthesis.speak(u);voiceKeepAliveStart();
+ }
+ next();return true;
+}
+function unlockVoice(){
+ if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀，可以自己讀出嚟");return;}
+ /* Safari 要求用戶手勢先可出聲：呢個掣本身就係手勢，播一句確認解鎖 */
+ speakChunks("語音準備好，一齊溫習。","zh-HK",function(){
+  toast("🔊 語音已解鎖（廣東話質素視裝置聲音而定，真機音質未驗）");});
+}
 function speakEN(txt){
- if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀");return;}
- speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=(S.prefs&&S.prefs.speechRate)||0.92;
- var allv=speechSynthesis.getVoices(),pref=allv.filter(function(v){return v.voiceURI===(S.prefs&&S.prefs.speechVoice)});
- var vs=allv.filter(function(v){return v.lang&&v.lang.indexOf("en")===0});
- if(pref.length)u.voice=pref[0];else if(vs.length)u.voice=vs[0];speechSynthesis.speak(u);
- toast("🔊 朗讀中（質素視裝置語音而定）");
+ if(speakChunks(txt,"en-US"))toast("🔊 朗讀中（質素視裝置語音而定）");
 }
 function renderMod(){
  var m=modById(view.mod),tab=view.tab;
@@ -2500,7 +2678,7 @@ function renderFeynman(){
  }
  if(SR&&$("feysr")){
   $("feysr").onclick=function(){
-   var rec=new SR();rec.lang="yue-Hant-HK";rec.interimResults=false;rec.continuous=false;
+   var rec=new SR();rec.lang=($("voicereclang")&&$("voicereclang").value)||"yue-Hant-HK";rec.interimResults=false;rec.continuous=false;
    rec.onresult=function(e){
     var txt=e.results[0][0].transcript;feynmanState.transcript=txt;
     var box=$("feytranscript");box.hidden=false;box.textContent="辨識結果（質素視裝置）："+txt;
@@ -3743,12 +3921,7 @@ function renderDepMap(){
 /* ---- 5. 5 分鐘微學習 ---- */
 var microState=null,microTimer=null;
 function speakZH(txt){
- if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀，可以自己讀出嚟");return;}
- speechSynthesis.cancel();
- var u=new SpeechSynthesisUtterance(txt);u.lang="zh-HK";u.rate=(S.prefs&&S.prefs.speechRate)||0.95;
- var vs=speechSynthesis.getVoices().filter(function(v){return /zh|yue/i.test(v.lang||"")});
- if(vs.length)u.voice=vs[0];
- speechSynthesis.speak(u);toast("🔊 朗讀重點中（廣東話質素視裝置語音而定）");
+ if(speakChunks(txt,"zh-HK"))toast("🔊 朗讀重點中（廣東話質素視裝置語音而定）");
 }
 function renderMicro(){
  clearInterval(microTimer);
@@ -5513,7 +5686,7 @@ function renderMatchInto(el){
   return '<option value="'+s.id+'">'+esc(s.t)+'</option>'}).join("")+'</select></label> '+
  '<span class="small mut">手機：點左邊再點右邊（拖拉亦得）；鍵盤 Tab+Enter 都得。即時回饋，唔扣分。</span></p>'+
  '<div class="grid"><div>'+set.pairs.map(function(p,i){
-  return '<button class="btn ghost" data-matchsrc="'+i+'" draggable="true" style="display:block;width:100%;margin:6px 0">'+esc(p[0])+'</button>'}).join("")+'</div>'+
+  return '<button class="btn ghost'+(matchState.sel===i?" sel":"")+'" data-matchsrc="'+i+'" draggable="true" style="display:block;width:100%;margin:6px 0">'+esc(p[0])+(matchState.sel===i?" 👈 已揀，再點右邊":"")+'</button>'}).join("")+'</div>'+
  '<div>'+targets.map(function(tg){
   var assigned=Object.keys(matchState.map).filter(function(k){return matchState.map[k]===tg})[0];
   var cls="btn";
@@ -5523,7 +5696,7 @@ function renderMatchInto(el){
  $("matchset").value=matchState.set;
  $("matchset").onchange=function(){matchState.set=this.value;matchState.map={};matchState.sel=null;matchState.checked=false;renderMatchInto(el);};
  Array.prototype.forEach.call(el.querySelectorAll("[data-matchsrc]"),function(b){
-  b.onclick=function(){matchState.sel=+b.getAttribute("data-matchsrc");toast("已揀「"+set.pairs[matchState.sel][0]+"」，再點右邊配對");};
+  b.onclick=function(){matchState.sel=+b.getAttribute("data-matchsrc");renderMatchInto(el);toast("已揀「"+set.pairs[matchState.sel][0]+"」，再點右邊配對");};
   b.addEventListener("dragstart",function(e){matchState.sel=+b.getAttribute("data-matchsrc");
    if(e.dataTransfer)e.dataTransfer.setData("text/plain",String(matchState.sel));});});
  Array.prototype.forEach.call(el.querySelectorAll("[data-matchtgt]"),function(b){
@@ -5787,18 +5960,16 @@ function bindArticles(root){
   cb.onchange=function(){if(!S.resDone)S.resDone={};S.resDone[cb.getAttribute("data-resdone")]=cb.checked;save();};});
 }
 /* ---- 語音溫習 ---- */
-function speakText(txt,lang){
- if(!("speechSynthesis" in window)){toast("此裝置瀏覽器唔支援朗讀，可以自己讀出嚟");return false;}
- speechSynthesis.cancel();
- var u=new SpeechSynthesisUtterance(txt);u.lang=lang||"zh-HK";
- u.rate=(S.prefs&&S.prefs.speechRate)||0.95;
- var allv=speechSynthesis.getVoices();
- var pref=allv.filter(function(v){return v.voiceURI===(S.prefs&&S.prefs.speechVoice)});
- var vs=allv.filter(function(v){return v.lang&&(lang==="en-US"?v.lang.indexOf("en")===0:/zh|yue/i.test(v.lang))});
- if(pref.length)u.voice=pref[0];else if(vs.length)u.voice=vs[0];
- speechSynthesis.speak(u);return true;
+function speakText(txt,lang,onDone,onChunk,voiceURI){
+ return speakChunks(txt,lang||"zh-HK",onDone,onChunk,voiceURI);
 }
-var voiceState={queue:[],i:0,playing:false,auto:true,pauseSec:3};
+function previewVoice(lang,voiceURI,label){
+ var txt=lang==="en-US"
+  ?"Hello, I am English voice "+label+". Let's study CCNA together."
+  :"你好，我係廣東話聲 "+label+"，一齊溫 CCNA。";
+ speakChunks(txt,lang,null,null,voiceURI);
+}
+var voiceState={queue:[],i:0,playing:false,auto:true,pauseSec:3,userPaused:false,timer:null};
 function voiceQueueBuild(mode){
  var q=[];
  if(mode==="flash"){
@@ -5824,55 +5995,126 @@ function voiceQueueBuild(mode){
 function renderVoice(){
  var voices=("speechSynthesis" in window)?speechSynthesis.getVoices():[];
  var zhVoices=voices.filter(function(v){return /zh|yue/i.test(v.lang||"")});
+ var enVoices=voices.filter(function(v){return (v.lang||"").indexOf("en")===0});
+ function voiceOpts(list,cur){return '<option value="">自動揀最好（廣東話/美式優先）</option>'+
+  list.map(function(v){return '<option value="'+esc(v.voiceURI)+'"'+(v.voiceURI===cur?" selected":"")+'>'+esc(v.name)+'（'+esc(v.lang)+(v.localService?"・本機":"・網絡")+'）</option>'}).join("");}
+ var zhRanked=rankVoices("zh-HK"),enRanked=rankVoices("en-US");
+ function abButtons(ranked,lang,prefKey){
+  if(!ranked.length)return '<p class="small mut">裝置未提供呢種語言嘅聲音（唔假裝有）。iPad「設定 → 輔助使用 → 語音內容 → 聲音」可下載更多聲音，下載完返嚟重新整理就見到。</p>';
+  var cur=(S.prefs&&S.prefs[prefKey])||"";
+  var html=ranked.slice(0,2).map(function(v,i){
+   var label=i===0?"A":"B",on=cur===v.voiceURI;
+   return '<button type="button" class="btn'+(on?" good":" ghost")+'" data-voiceab="'+prefKey+'" data-lang="'+lang+
+    '" data-uri="'+esc(v.voiceURI)+'" data-label="'+label+'">'+(on?"✅ 用緊 ":"▶️ 試聽並揀 ")+
+    (lang==="en-US"?"英文聲 ":"廣東話聲 ")+label+'：'+esc(v.name)+'（'+esc(v.lang)+'）</button>';}).join("");
+  if(ranked.length<2)html+='<p class="small mut">裝置暫時只提供 1 把呢種語言嘅聲音，所以只有聲 A；去 iPad「設定 → 輔助使用 → 語音內容 → 聲音」下載多一把，返嚟就有聲 B 揀（唔假裝有兩把）。</p>';
+  else html+='<p class="small mut">裝置有 '+ranked.length+' 把呢種語言嘅聲音，上面係最啱嘅兩把（A/B）；全部清單喺下面下拉選單。</p>';
+  return '<div class="voiceab">'+html+'</div>';
+ }
  var h='<div class="card hero"><h2>🔊 語音溫習</h2>'+
  '<p>繁中/廣東話講解朗讀、英文題幹術語跟讀、翻卡語音問答（聽問題→停頓→播答案）、case 播報、口訣重複、錯題復盤。speechSynthesis 本機朗讀，唔上傳。</p>'+
- '<p class="small mut">誠實限制：WebApp 以前景播放為主，鎖屏/背景可能被系統暫停；廣東話質素同辨識視裝置而定，廣東話辨識未驗。唔支援朗讀嘅裝置會提示，唔假裝。</p>'+
+ '<p class="small mut">誠實限制：WebApp 以前景播放為主，鎖屏/切換 App 會被 iPadOS 暫停或中斷（唔扮背景播放）；播放時會嘗試保持螢幕亮住連播。廣東話質素同辨識視裝置聲音而定，真機音質未驗，要你真機聽先知。唔支援朗讀嘅裝置會提示，唔假裝。</p>'+
  '<p><span class="tag">裝置聲音 '+voices.length+' 個</span><span class="tag">中文/粵語聲音 '+zhVoices.length+' 個</span>'+
  (voices.length?"":'<span class="tag red">未偵測到聲音（可能要等載入或裝置唔支援）</span>')+'</p>'+
+ '<p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn warn" id="voiceunlock" style="min-height:60px;flex:1">🔓 第一步：撳呢度解鎖 Safari 語音</button>'+
+ '<button type="button" class="btn ghost" id="voicetest" style="min-height:60px">🎧 試聲（廣東話＋英文）</button></p>'+
+ '<p class="small mut">🎧 耳機/喇叭提示：聽唔到先檢查 iPad 靜音/音量掣同控制中心音量；用耳機聽英文題幹最清楚，喇叭播俾自己聽都得。Safari 規定要用戶撳一次掣先出聲，所以第一次入嚟先撳「解鎖」。</p>'+
+ '<div class="mini" style="margin:12px 0"><b>🎭 雙聲選擇：講解一把、題幹一把（分開設定、記住選擇）</b>'+
+ '<p class="small mut">廣東話聲負責講解/答案，英文聲負責題幹/術語跟讀，兩把分開揀，唔會撈亂。撳 A/B 即試聽並揀定，選擇存呢部裝置。</p>'+
+ '<p style="margin:6px 0"><b>廣東話講解聲</b>（裝置實際提供 '+zhRanked.length+' 把）</p>'+abButtons(zhRanked,"zh-HK","voiceZH")+
+ '<p style="margin:6px 0"><b>英文題幹聲</b>（裝置實際提供 '+enRanked.length+' 把）</p>'+abButtons(enRanked,"en-US","voiceEN")+'</div>'+
+ '<div class="voicectl">'+
+ '<label>廣東話/中文聲音（全部清單）<select id="voicezh">'+voiceOpts(zhVoices,(S.prefs&&S.prefs.voiceZH)||"")+'</select></label>'+
+ '<label>英文聲音（全部清單）<select id="voiceen">'+voiceOpts(enVoices,(S.prefs&&S.prefs.voiceEN)||"")+'</select></label>'+
+ '<label>音調 <span id="voicepitchval">'+Number((S.prefs&&S.prefs.speechPitch)||1).toFixed(2)+'</span><input type="range" id="voicepitch" min="0.8" max="1.2" step="0.05" value="'+((S.prefs&&S.prefs.speechPitch)||1)+'"></label>'+
+ '</div>'+
+ '<details class="guide"><summary>🎙️ 麥克風權限引導（語音答題用）</summary><ol>'+
+ '<li>撳下面「講答案」大掣，Safari 彈權限時揀「允許」</li>'+
+ '<li>之前拒絕咗：iPad「設定 → Safari → 麥克風」揀允許，或者撳網址列左邊圖示改網站設定</li>'+
+ '<li>要用 HTTPS 開（GitHub Pages 就係）；鎖屏/切換 App 時辨識會停，返嚟再撳一次</li>'+
+ '<li>唔支援或唔想開麥克風：用下面打字後備，一樣核對，唔扣分</li></ol></details>'+
  '<p><label>模式：<select id="voicemode"><option value="flash">翻卡問答（不熟優先）</option><option value="case">Case 情境播報</option>'+
  '<option value="mnemonic">口訣重複</option><option value="wrong">錯題語音復盤</option><option value="terms">術語跟讀</option><option value="micro">5 分鐘微學習</option></select></label> '+
- '<label>語速 <input type="range" id="voicerate" min="0.6" max="1.4" step="0.05" value="'+((S.prefs&&S.prefs.speechRate)||0.95)+'"></label> '+
+ '<label>語速 <span id="voicerateval">'+Number((S.prefs&&S.prefs.speechRate)||0.95).toFixed(2)+'×</span> <input type="range" id="voicerate" min="0.6" max="1.4" step="0.05" value="'+((S.prefs&&S.prefs.speechRate)||0.95)+'"></label> '+
  '<label class="checkline"><input type="checkbox" id="voiceauto" checked> 自動連播</label></p>'+
- '<p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="voiceplay" style="min-height:52px;flex:1">▶️ 播放</button>'+
- '<button class="btn ghost" id="voicepause" style="min-height:52px">⏸️ 暫停/繼續</button>'+
- '<button class="btn ghost" id="voicereplay" style="min-height:52px">🔁 重播</button>'+
- '<button class="btn ghost" id="voiceprev" style="min-height:52px">⬅ 上一張</button>'+
- '<button class="btn ghost" id="voicenext" style="min-height:52px">下一張 ➡</button>'+
- '<button class="btn bad" id="voicestop" style="min-height:52px">⏹️ 停止</button></p>'+
+ '<p class="voicebar" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="voiceplay" style="flex:2">▶️ 播放</button>'+
+ '<button class="btn ghost" id="voicepause" style="flex:1">⏸️ 暫停</button>'+
+ '<button class="btn ghost" id="voicereplay">🔁 重播</button>'+
+ '<button class="btn ghost" id="voiceprev">⬅ 上一張</button>'+
+ '<button class="btn ghost" id="voicenext">下一張 ➡</button>'+
+ '<button class="btn bad" id="voicestop">⏹️ 停止</button></p>'+
  '<div id="voicebody" aria-live="polite"><p class="mut">揀模式撳播放。翻卡模式會先播問題，停頓 '+voiceState.pauseSec+' 秒俾你諗，再播答案。</p></div>'+
  '<h3>🎙️ 可選語音答題（唔支援就打字）</h3>'+
- '<p><button class="btn ghost" id="voicerec">🎙️ 講答案/指令</button> <span id="voicerecmsg" class="small mut"></span></p>'+
- '<p><input type="text" id="voiceanswer" placeholder="打字後備：打你嘅答案/指令" style="width:min(420px,100%);padding:10px"> '+
+ '<p><label>辨識語言 <select id="voicereclang" style="min-height:52px"><option value="yue-Hant-HK">廣東話（yue-Hant-HK）</option><option value="zh-HK">中文（zh-HK）</option><option value="en-US">English (en-US)</option></select></label></p>'+
+ '<p><button class="btn bad bigrec" id="voicerec">🎙️ 撳住講答案／指令（大掣）</button></p>'+
+ '<p><span id="voicerecmsg" class="small mut" aria-live="polite"></span></p>'+
+ '<p><input type="text" id="voiceanswer" placeholder="打字後備：打你嘅答案/指令（Pencil 手寫都得）" style="width:min(520px,100%);min-height:56px;padding:12px;font-size:16px"> '+
  '<button class="btn ghost" id="voiceanscheck">核對（同目前卡答案關鍵字比對）</button> <span id="voiceansfb"></span></p>'+
  aiBtn("voicecoach","AI 語音陪練追問","用繁體中文陪我溫習：逐題問我，俾提示唔直接答案，答錯鼓勵試多一次。")+
  '</div>';
  $("main").innerHTML=h;bindAIBtns($("main"));
+ function sentSpans(txt,prefix){
+  return splitSentences(txt).map(function(s,i){
+   return '<span class="vsent" id="'+prefix+i+'">'+esc(s)+'</span>';}).join(" ");
+ }
+ function highlightSent(prefix,i){
+  Array.prototype.forEach.call(document.querySelectorAll('[id^="'+prefix+'"]'),function(el){
+   el.classList.toggle("on",el.id===prefix+i);});
+  var cur=$(prefix+i);if(cur)cur.scrollIntoView({block:"nearest",behavior:"smooth"});
+ }
  function showItem(){
   var item=voiceState.queue[voiceState.i];
-  $("voicebody").innerHTML=item?'<div class="mini"><b>第 '+(voiceState.i+1)+' / '+voiceState.queue.length+'</b><p>'+esc(item.t)+'</p><p class="mut" id="voiceans">（諗一諗，答案稍後播）</p></div>'
+  $("voicebody").innerHTML=item?'<div class="mini"><b>第 '+(voiceState.i+1)+' / '+voiceState.queue.length+'</b><p>'+sentSpans(item.t,"vsent-")+'</p><p class="mut" id="voiceans">（諗一諗，答案稍後播）</p></div>'
    :'<p class="mut">播完喇。休息下，或者換模式再嚟。</p>';
  }
  function playItem(){
-  var item=voiceState.queue[voiceState.i];if(!item){showItem();return;}
-  showItem();
-  if(!speakText(item.t,item.lang))return;
-  var wait=Math.max(2500,item.t.length*90)+voiceState.pauseSec*1000;
+  var item=voiceState.queue[voiceState.i];if(!item){showItem();releaseWakeLock();return;}
+  voiceState.userPaused=false;requestWakeLock();showItem();
   clearTimeout(voiceState.timer);
-  voiceState.timer=setTimeout(function(){
-   var el=$("voiceans");if(el)el.textContent="答案："+item.a;
-   if(item.a)speakText(item.a,"zh-HK");
-   if(voiceState.auto){voiceState.timer=setTimeout(function(){
-     voiceState.i++;if(voiceState.i<voiceState.queue.length)playItem();else showItem();},Math.max(3000,item.a.length*110));}
-  },wait);
+  /* 分句連播＋逐句高亮；播完先停頓諗，再播答案，連播唔中斷 */
+  if(!speakText(item.t,item.lang,function(){
+   voiceState.timer=setTimeout(function(){
+    var el=$("voiceans");
+    if(el)el.innerHTML="答案："+sentSpans(item.a||"（無答案）","vasent-");
+    function afterAns(){
+     if(voiceState.auto){voiceState.i++;
+      if(voiceState.i<voiceState.queue.length)playItem();else{showItem();releaseWakeLock();}}
+     else releaseWakeLock();}
+    if(item.a)speakText(item.a,"zh-HK",afterAns,function(i){highlightSent("vasent-",i);});
+    else afterAns();
+   },voiceState.pauseSec*1000);
+  },function(i){highlightSent("vsent-",i);}))return;
  }
- $("voiceplay").onclick=function(){voiceState.queue=voiceQueueBuild($("voicemode").value);voiceState.i=0;playItem();};
+ $("voiceunlock").onclick=unlockVoice;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-voiceab]"),function(b){
+  b.onclick=function(){
+   if(!S.prefs)S.prefs={};
+   S.prefs[b.getAttribute("data-voiceab")]=b.getAttribute("data-uri");save();
+   previewVoice(b.getAttribute("data-lang"),b.getAttribute("data-uri"),b.getAttribute("data-label"));
+   setTimeout(renderVoice,400);
+   toast("🎭 已揀定並記住呢把聲");};});
+ $("voicetest").onclick=function(){
+  speakText("試聲：廣東話朗讀。","zh-HK",function(){
+   speakText("Voice test: English reading.","en-US");});};
+ $("voicezh").onchange=function(){if(!S.prefs)S.prefs={};S.prefs.voiceZH=this.value;save();
+  speakText("已揀呢把廣東話聲音。","zh-HK");};
+ $("voiceen").onchange=function(){if(!S.prefs)S.prefs={};S.prefs.voiceEN=this.value;save();
+  speakText("English voice selected.","en-US");};
+ $("voicepitch").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechPitch=+this.value;save();
+  $("voicepitchval").textContent=(+this.value).toFixed(2);};
+ $("voiceplay").onclick=function(){voiceState.queue=voiceQueueBuild($("voicemode").value);voiceState.i=0;
+  $("voicepause").textContent="⏸️ 暫停";playItem();};
  $("voicepause").onclick=function(){if(!("speechSynthesis" in window))return;
-  if(speechSynthesis.paused)speechSynthesis.resume();else speechSynthesis.pause();};
+  if(speechSynthesis.paused){voiceState.userPaused=false;speechSynthesis.resume();this.textContent="⏸️ 暫停";}
+  else{voiceState.userPaused=true;speechSynthesis.pause();this.textContent="▶️ 繼續";}};
  $("voicereplay").onclick=function(){playItem();};
  $("voiceprev").onclick=function(){voiceState.i=Math.max(0,voiceState.i-1);playItem();};
  $("voicenext").onclick=function(){voiceState.i=Math.min(voiceState.queue.length-1,voiceState.i+1);playItem();};
- $("voicestop").onclick=function(){clearTimeout(voiceState.timer);if("speechSynthesis" in window)speechSynthesis.cancel();};
- $("voicerate").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechRate=+this.value;save();};
+ $("voicestop").onclick=function(){clearTimeout(voiceState.timer);voiceState.userPaused=false;
+  releaseWakeLock();if("speechSynthesis" in window)speechSynthesis.cancel();
+  $("voicepause").textContent="⏸️ 暫停";toast("⏹️ 已停止朗讀");};
+ $("voicerate").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechRate=+this.value;save();
+  $("voicerateval").textContent=(+this.value).toFixed(2)+"×";};
  $("voiceauto").onchange=function(){voiceState.auto=this.checked;};
  $("voicerec").onclick=function(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -5881,7 +6123,13 @@ function renderVoice(){
   $("voicerecmsg").textContent="聆聽中…（廣東話辨識未驗，結果要自己核對）";
   rec.onresult=function(e){var txt=e.results[0][0].transcript;$("voiceanswer").value=txt;
    $("voicerecmsg").textContent="聽到："+txt+"（請核對，辨識可能有誤）";};
-  rec.onerror=function(){$("voicerecmsg").textContent="辨識失敗，改打字啦。";};
+  rec.onerror=function(e){
+   var m={ "not-allowed":"麥克風權限被拒：去 iPad「設定 → Safari → 麥克風」允許，或者改打字。",
+    "service-not-allowed":"辨識服務唔俾用：改打字後備，一樣核對。",
+    "no-speech":"聽唔到聲音：貼近啲再講，或者檢查耳機麥克風。",
+    "audio-capture":"搵唔到麥克風：檢查耳機/藍牙連接，或者改打字。",
+    "network":"網絡問題令辨識失敗：改打字後備。"};
+   $("voicerecmsg").textContent=m[e&&e.error]||"辨識失敗，改打字啦（唔扣分）。";};
   try{rec.start();}catch(e){$("voicerecmsg").textContent="辨識啟動唔到，改打字啦。";}};
  $("voiceanscheck").onclick=function(){
   var item=voiceState.queue[voiceState.i];
@@ -7561,7 +7809,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.5.6";
+var APP_VERSION="1.5.7";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -7701,6 +7949,98 @@ else if(e.key==="h"||e.key==="H")go("home");
 else if(e.key==="l"||e.key==="L")go("lesson");
 else if(e.key==="m"||e.key==="M"){view.mock=1;go("mock");}
 });
+
+/* ============ v1.5.7 iPad 專門優化 ============ */
+function ipadInfo(){
+ var w=window.innerWidth,hh=window.innerHeight;
+ var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+ var mode=w>=901&&w<=1180?"iPad 橫向（雙欄＋浮動拇指欄）":(w>=641&&w<=900?"iPad 直向（抽屜目錄＋寬鬆單欄）":(w<=640?"分屏窄窗／手機（單欄）":"桌面寬屏"));
+ return {w:w,h:hh,mode:mode,standalone:standalone,
+  coarse:window.matchMedia&&window.matchMedia("(pointer: coarse)").matches,
+  dark:window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,
+  dpr:window.devicePixelRatio||1};
+}
+function applyThumbSide(){
+ var side=(S.prefs&&S.prefs.thumbSide)||"center";
+ document.body.classList.toggle("thumb-left",side==="left");
+ document.body.classList.toggle("thumb-right",side==="right");
+}
+function renderIPad(){
+ var info=ipadInfo(),side=(S.prefs&&S.prefs.thumbSide)||"center";
+ var h='<div class="card hero"><h2>📱 iPad 溫習專區（v1.5.7）</h2>'+
+ '<p>Kenny 主要用 iPad 溫習，今版專門優化：直向 820／橫向 1180／分屏窄窗版面、48px 大觸控掣、左右手拇指欄、Apple Pencil、外接鍵盤快捷鍵、Safari 工具列同 safe-area、表格橫捲唔溢出、拖拉配對觸控、虛擬 Lab 大輸入區、翻卡滑動、加入主畫面全屏、橫直切換唔遺失進度、深色跟系統。</p></div>';
+ h+='<div class="card"><h2>🔎 你部裝置而家嘅狀態（即時量度）</h2><div class="ipadgrid">'+
+ '<div class="ipadstat"><b>版面模式</b>'+esc(info.mode)+'<br>視窗 '+info.w+' × '+info.h+' px（DPR '+info.dpr+'）</div>'+
+ '<div class="ipadstat"><b>觸控</b>'+(info.coarse?"✅ 觸控裝置：掣最少 48px 高，配對掣 56px":"🖱️ 精確指標（滑鼠/鍵盤）：快捷鍵照用")+'</div>'+
+ '<div class="ipadstat"><b>開啟方式</b>'+(info.standalone?"✅ 已由主畫面全屏開啟（無 Safari 工具列）":"🌐 瀏覽器分頁：加入主畫面可全屏，見下面步驟")+'</div>'+
+ '<div class="ipadstat"><b>外觀</b>'+(info.dark?"🌙 系統深色：平台自動深色":"☀️ 系統淺色（個人化可改深色）")+'</div>'+
+ '</div><button type="button" class="btn ghost" id="ipadrefresh">↻ 轉咗方向後重新量度</button></div>';
+ h+='<div class="card"><h2>👍 左右手拇指欄</h2><p>底部浮動欄（今日任務／翻卡／錯題／模擬考／搜尋）可以置中、靠左或靠右，揀啱你拎 iPad 嘅手。設定存呢部裝置，橫直向都記住。</p>'+
+ '<button type="button" class="btn'+(side==="left"?" good":" ghost")+'" data-thumbside="left">👈 靠左（左手拎）</button>'+
+ '<button type="button" class="btn'+(side==="center"?" good":" ghost")+'" data-thumbside="center">↔️ 置中</button>'+
+ '<button type="button" class="btn'+(side==="right"?" good":" ghost")+'" data-thumbside="right">靠右（右手拎）👉</button></div>';
+ h+='<div class="card"><h2>📲 加入主畫面（全屏溫習）</h2><ol>'+
+ '<li>用 <b>Safari</b> 開呢個平台（唔好用其他瀏覽器內置視窗）</li>'+
+ '<li>撳頂部<b>分享掣</b>（方框向上箭咀）</li>'+
+ '<li>向下捲，揀「<b>加入主畫面</b>」→「加入」</li>'+
+ '<li>之後由主畫面「CCNA 學院」圖示開：全屏、無 Safari 工具列、進度保留；首次開啟需要網絡，其後已快取內容可離線（唔係 100% 離線）</li></ol>'+
+ '<button type="button" class="btn" id="ipadinstall">📲 即刻睇安裝引導</button></div>';
+ h+='<div class="card"><h2>⌨️ 外接鍵盤快捷鍵</h2><p>'+
+ '<span class="kbd">/</span> 搜尋　<span class="kbd">h</span> 首頁　<span class="kbd">l</span> 每節流程　<span class="kbd">m</span> 模擬考　'+
+ '<span class="kbd">f</span> 翻卡　<span class="kbd">w</span> 錯題　<span class="kbd">c</span> Case　<span class="kbd">v</span> 虛擬 Lab　'+
+ '<span class="kbd">t</span> 對照表　<span class="kbd">?</span> iPad 專區　<span class="kbd">Esc</span> 閂目錄抽屜　<span class="kbd">Tab</span> 逐個掣行（黃框）</p>'+
+ '<p class="small mut">打字入輸入框時唔會誤觸。虛擬 Lab 指令區：Enter 執行、Tab 補全（原有功能）。</p></div>';
+ h+='<div class="card"><h2>✏️ Apple Pencil 同觸控</h2><ul>'+
+ '<li>所有掣、選項、配對項目最少 48px 高，Pencil 點按唔易撳錯隔籬</li>'+
+ '<li>筆記/答案輸入框保留 iPadOS Scribble 手寫轉文字（唔攔截手寫）</li>'+
+ '<li>拖拉配對：Pencil 或手指點左邊（會黃框標示已揀）再點右邊即配對，唔使真拖</li>'+
+ '<li>翻卡：左右滑動切卡、上下照捲頁；點卡翻轉</li>'+
+ '<li>對照表/規格表：手指左右掃橫捲，成頁唔會橫向溢出</li></ul>'+
+ '<button type="button" class="btn" onclick="go(\'practice\')">🧠 試拖拉配對</button>'+
+ '<button type="button" class="btn ghost" onclick="go(\'flash\')">🎧 試翻卡滑動</button>'+
+ '<button type="button" class="btn ghost" onclick="go(\'vlab\')">🖥️ 虛擬 Lab 大輸入區</button>'+
+ '<button type="button" class="btn ghost" onclick="go(\'tables\')">📊 對照表橫捲</button></div>';
+ h+='<div class="card"><h2>🔊 iPad 語音使用</h2><p>Safari 要撳一次掣先出聲：先解鎖，再揀廣東話/英文聲音、語速音調；播放控制係底部大掣拇指區，逐句高亮同步，分句連播唔中斷；雙聲選擇：廣東話講解聲 A/B、英文題幹聲 A/B 分開揀連試聽（按裝置實際提供列出）。鎖屏/切換 App 會被系統暫停，唔扮背景播放；真機音質未驗，要你真機聽。</p>'+
+ '<button type="button" class="btn warn" id="ipadvoiceunlock" style="min-height:60px">🔓 解鎖 Safari 語音</button>'+
+ '<button type="button" class="btn" onclick="go(\'voice\')" style="min-height:60px">🔊 去語音溫習（揀聲/試聲/語音答題）</button></div>';
+ h+='<div class="card"><h2>🔄 橫直切換唔遺失進度</h2><p>轉方向/分屏改闊度時，平台會即時儲存進度同記住捲動位置，版面自動切換（直向抽屜、橫向雙欄、分屏單欄），唔使重新載入、唔會唔見答到一半嘅嘢。Safari 工具列伸縮用 100dvh＋safe-area 處理，底部拇指欄唔會俾工具列遮住。</p>'+
+ '<button type="button" class="btn" onclick="go(\'lesson\')">🎓 開始今日每節流程</button></div>';
+ $("main").innerHTML=h;
+ $("ipadrefresh").onclick=renderIPad;
+ $("ipadinstall").onclick=installGuide;
+ var vu=$("ipadvoiceunlock");if(vu)vu.onclick=unlockVoice;
+ Array.prototype.forEach.call(document.querySelectorAll("[data-thumbside]"),function(b){
+  b.onclick=function(){S.prefs.thumbSide=b.getAttribute("data-thumbside");save();applyThumbSide();renderIPad();
+   toast("👍 拇指欄已"+(S.prefs.thumbSide==="left"?"靠左":S.prefs.thumbSide==="right"?"靠右":"置中")+"，記住咗");};});
+}
+/* 橫直切換/分屏/Safari工具列：存進度、記捲動位、更新可視高度 */
+(function(){
+ var lastY=0,resizeT=null;
+ function setVVH(){var vv=window.visualViewport;
+  var hh=vv?vv.height:window.innerHeight;
+  document.documentElement.style.setProperty("--vvh",hh+"px");}
+ setVVH();applyThumbSide();
+ window.addEventListener("scroll",function(){lastY=window.scrollY;},{passive:true});
+ function onResize(){setVVH();saveRaw();
+  clearTimeout(resizeT);resizeT=setTimeout(function(){
+   if(Math.abs(window.scrollY-lastY)>4)window.scrollTo(0,lastY);
+  },120);}
+ window.addEventListener("orientationchange",function(){saveRaw();setTimeout(onResize,250);});
+ window.addEventListener("resize",onResize);
+ if(window.visualViewport)window.visualViewport.addEventListener("resize",setVVH);
+ document.addEventListener("visibilitychange",function(){if(document.hidden)saveRaw();});
+ window.addEventListener("pagehide",function(){saveRaw();});
+})();
+/* iPad 外接鍵盤額外快捷鍵（打字時唔觸發） */
+document.addEventListener("keydown",function(e){
+ var tag=(e.target&&e.target.tagName)||"";
+ if(e.key==="Escape"){$("side").classList.remove("open");return;}
+ if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||e.metaKey||e.ctrlKey||e.altKey)return;
+ var k=e.key.toLowerCase();
+ if(k==="f")go("flash");else if(k==="w")go("wrong");
+ else if(k==="c")go("cases");else if(k==="v")go("vlab");
+ else if(k==="t")go("tables");else if(e.key==="?")go("ipad");
+});
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -7763,6 +8103,7 @@ function render(){
  else if(view.name==="finale")renderFinale();
  else if(view.name==="gap")renderGap();
  else if(view.name==="optimize")renderOptimize();
+ else if(view.name==="ipad")renderIPad();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
@@ -7833,7 +8174,7 @@ cloudAutoCheckOnOpen();startReminderLoop();
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="1.5.6",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.5.7",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}

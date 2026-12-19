@@ -1,10 +1,10 @@
 {
-  "version": "1.5.6",
+  "version": "1.5.7",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "優化批：首屏一掣開始今日任務+分組收起、搜尋同義詞中英、無障礙鍵盤/螢幕閱讀/高對比/減少動畫、離線包檢查、內容質素審計、備份提示、錯誤回報一掣複製、延遲渲染效能、iPad橫直向版面、更新通知去重。",
-    "zh-Hans": "优化批：首屏一键开始今日任务+分组收起、搜索同义词中英、无障碍键盘/屏幕阅读/高对比/减少动画、离线包检查、内容质量审计、备份提示、错误回报一键复制、延迟渲染效能、iPad横竖版面、更新通知去重。",
-    "en": "Optimization batch: one-tap today task + grouped home, bilingual synonym search, accessibility, offline check, content audit, backup nudge, one-tap bug report, lazy rendering, iPad layouts, update dedup."
+    "zh-Hant": "iPad專門優化：直向820/橫向1180/分屏窄窗版面、48px觸控大掣、左右手拇指欄、Apple Pencil、外接鍵盤快捷鍵、Safari工具列100dvh safe-area、閱讀字體行距、表格橫捲唔溢出、拖拉配對觸控、虛擬Lab大輸入區、翻卡滑動、加入主畫面全屏引導、橫直切換唔遺失進度、深色跟系統。 iPad語音：Safari解鎖、廣東話/英文聲音選擇、語速音調、大掣拇指控制、分句連播、逐句高亮、麥克風引導打字後備、耳機試聲、語音答題大掣、鎖屏限制誠實標示（真機音質未驗）。 雙聲選擇：廣東話講解聲A/B＋英文題幹聲A/B，按裝置實際提供列出、試聽揀定記住、分開設定。",
+    "zh-Hans": "iPad专门优化：竖向820/横向1180/分屏窄窗版面、48px触控大按钮、左右手拇指栏、Apple Pencil、外接键盘快捷键、Safari工具列100dvh safe-area、阅读字体行距、表格横滚不溢出、拖拉配对触控、虚拟Lab大输入区、翻卡滑动、加入主画面全屏引导、横竖切换不遗失进度、深色跟系统。",
+    "en": "iPad-focused optimization: portrait 820 / landscape 1180 / split-view layouts, 48px touch targets, left/right thumb bar, Apple Pencil, external keyboard shortcuts, Safari toolbar 100dvh safe-area, reading typography, non-overflowing scrollable tables, touch drag-match, large virtual Lab CLI input, flashcard swipe, Add to Home Screen fullscreen guide, rotation-safe progress, system dark mode. iPad voice: Safari unlock, Cantonese/English voice picker, rate/pitch, big thumb controls, sentence-chunk continuous playback, sentence highlighting, mic permission guide with typing fallback, headphone test, big voice-answer button, honest lock-screen limits (real-device audio unverified). Dual voices: Cantonese narration A/B + English stem A/B from actual device voices, preview-and-pick, remembered, set separately."
   }
 }
