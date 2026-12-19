@@ -1,10 +1,10 @@
 {
-  "version": "1.5.3",
+  "version": "1.5.4",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "溫習工具箱十項：詞典、指令手冊、子網步驟計算器、題眼詞彙、錯題變體、每日5題、學習地圖熱力圖、速覽包、自製翻卡題目、專注計時白噪音。",
-    "zh-Hans": "温习工具箱十项：词典、指令手册、子网步骤计算器、题眼词汇、错题变体、每日5题、学习地图热力图、速览包、自制翻卡题目、专注计时白噪音。",
-    "en": "Study toolbox x10: glossary, command handbook, subnet step calculator, exam-word training, wrong-question variants, daily 5, learning map heatmap, cram pack, custom cards/questions, focus timer with white noise."
+    "zh-Hant": "深化訓練十項：白紙默寫、數制速算、封包旅程、故障決策樹、草稿紙速寫、信心校準、精力配速、錯因深度分類、英文速讀、考後路線。",
+    "zh-Hans": "深化训练十项：白纸默写、数制速算、封包旅程、故障决策树、草稿纸速写、信心校准、精力配速、错因深度分类、英文速读、考后路线。",
+    "en": "Deepening training x10: blank-paper recall, binary/hex drills, packet journey, fault decision tree, scratch-paper drills, confidence calibration, energy pacing, error-cause analysis, English speed reading, post-exam routes."
   }
 }

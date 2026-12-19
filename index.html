@@ -774,6 +774,7 @@ function renderNav(){
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
  h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
  h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 每節溫習流程</button>';
+ h+='<button data-nav="deepen" class="'+(view.name==="deepen"?"on":"")+'">🧗 深化訓練十項（v1.5.4）</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6682,6 +6683,236 @@ function renderLesson(){
   save();markStudy();renderNav();toast("🎉 今堂完成，下次開堂先重溫今日內容");renderLesson();};
 }
 
+
+/* ============ v1.5.4 深化訓練十項 ============ */
+var BLANK_TOPICS=[
+["拓撲默寫","唔睇書，默寫一個小型校園拓撲：PC、交換器、路由器、伺服器點連，邊段用邊種線，閘道放邊。","PC —(直通線)→ SW1 access port（VLAN 10）—(trunk)→ SW2／R1；R1 Gi0/0 = 192.168.10.1（VLAN10 閘道），Gi0/1 接伺服器段 192.168.20.1；伺服器 192.168.20.10。記住：同 VLAN 經交換器，跨網段一定要經路由器（閘道）。"],
+["路由表默寫","默寫 show ip route 入面 C、S、O 各代表乜，同一目的地有兩條路點揀。","C=Connected 直連（AD 0）、S=Static 靜態（AD 1）、O=OSPF（AD 110）。揀路次序：最長前綴配對先，其次 AD 細者勝，再睇 metric。"],
+["SSH 設定流程","由零默寫開 SSH 嘅完整指令次序。","hostname R1 → ip domain-name example.local → crypto key generate rsa → username admin secret … → line vty 0 4 → transport input ssh → login local。驗證：show ip ssh。"],
+["VLAN+Trunk 流程","默寫建立 VLAN 10、將 port 放入去、開 trunk 嘅指令。","vlan 10 → name Students；interface Gi0/1 → switchport mode access → switchport access vlan 10；上行 port：switchport mode trunk。驗證：show vlan brief、show interfaces trunk。"],
+["OSPF 基本流程","默寫啟用 OSPFv2 宣告網絡嘅步驟同驗證。","router ospf 1 → network 192.168.10.0 0.0.0.255 area 0（wildcard 係遮罩反轉）。驗證：show ip ospf neighbor（FULL）、show ip route（O 路線）。"],
+["排錯反射流程","默寫排錯五步口訣同每步做乜。","症（講清症狀）→ 層（OSI 邊層）→ 證（show/ping 攞證據）→ 改（一次改一樣）→ 驗（再 ping/show 確認，唔得就還原）。"]];
+var PKT_STEPS=[
+["PC 出發","PC1 192.168.10.11 想搵伺服器 192.168.20.10，唔同網段，先將封包交俾閘道 R1。","來源 MAC=PC1，目的 MAC=R1（閘道）","來源 IP=192.168.10.11，目的 IP=192.168.20.10","目的 MAC 寫邊個？",["伺服器 MAC","閘道 R1 MAC","交換器 MAC"],1,"跨網段：MAC 寫下一跳（閘道），IP 寫最終目的地。"],
+["交換器轉發","SW1 查 MAC 表，將 frame 由 PC port 轉去 R1 port，內容唔改。","MAC 唔變（L2 轉發）","IP 唔變","交換器會唔會改 IP？",["會","唔會，只睇 MAC","會改目的 IP"],1,"交換器係 L2，只睇 MAC 表轉發。"],
+["R1 路由","R1 拆走舊 frame，查路由表搵去 192.168.20.0/24 嘅路，重新封裝。","來源 MAC=R1 出口，目的 MAC=下一跳 R2／伺服器段閘道","IP 來源／目的唔變（無 NAT 時）","邊樣會變？",["目的 IP","MAC 地址","來源 IP"],1,"每過一個路由器，MAC 重寫；IP（無 NAT）由頭到尾唔變。"],
+["跨越骨幹","封包經 R1→R2，TTL 減 1，防無限循環。","MAC 再重寫一次","TTL-1，IP 唔變","TTL 減到 0 會點？",["照送","丟棄並回 ICMP Time Exceeded","自動加速"],1,"TTL 到 0 丟棄，係 traceroute 嘅原理。"],
+["到達伺服器段","R2 將封包交俾 SW2，目的 MAC 寫伺服器。","目的 MAC=伺服器","目的 IP=192.168.20.10","最後一跳目的 MAC 係？",["R2","SW2","伺服器"],2,"入到目的地網段，MAC 先寫最終主機。"],
+["回程","伺服器回覆，來源／目的 IP 對調，MAC 逐跳重寫返去 PC1。","逐跳重寫","IP 對調","回程閘道係邊個？",["PC1 自己","伺服器段閘道 R2","SW2"],1,"每部主機跨網段都交俾自己段嘅閘道。"]];
+var DP_TREES={
+"ping 唔通閘道":{start:"a",nodes:{
+ a:{q:"PC 個 IP／遮罩／閘道設定啱唔啱？",cmd:"PC: ipconfig / ifconfig；核對同閘道同網段",yes:"b",no:"fix:改返正確 IP、遮罩、預設閘道，再 ping 閘道驗證。"},
+ b:{q:"交換器 port up 唔 up、VLAN 啱唔啱？",cmd:"show interfaces status；show vlan brief",yes:"c",no:"fix:no shutdown，並將 port 放入正確 access VLAN。"},
+ c:{q:"閘道介面 up/up 同 IP 啱唔啱？",cmd:"show ip interface brief",yes:"done:三樣都正常，試 ping 同段另一部機分段定位，再查 ACL／防火牆。",no:"fix:開介面（no shutdown）或改返閘道 IP。"} }},
+"VLAN 之間唔通":{start:"a",nodes:{
+ a:{q:"Trunk 有冇 allowed 晒兩個 VLAN？",cmd:"show interfaces trunk",yes:"b",no:"fix:switchport trunk allowed vlan add <id>，兩邊都要。"},
+ b:{q:"Inter-VLAN 路由（SVI／router-on-a-stick）起咗未？",cmd:"show ip interface brief；show vlan brief",yes:"c",no:"fix:建立 SVI 或子介面 encapsulation dot1Q，並俾閘道 IP。"},
+ c:{q:"兩邊 PC 閘道指啱自己 VLAN 嘅 SVI 未？",cmd:"PC ipconfig 核對閘道",yes:"done:再查 ACL 有冇擋 inter-VLAN 流量。",no:"fix:改返 PC 預設閘道去自己 VLAN 嘅 SVI IP。"} }},
+"OSPF 鄰居起唔到":{start:"a",nodes:{
+ a:{q:"兩邊 area、遮罩（multiaccess）一致未？",cmd:"show ip ospf interface brief",yes:"b",no:"fix:改返同一 area 同遮罩。"},
+ b:{q:"Hello／Dead timer、network type 一致未？",cmd:"show ip ospf interface <int>",yes:"c",no:"fix:統一 timer 同 network type。"},
+ c:{q:"有冇 ACL／passive-interface 擋 hello？",cmd:"show running-config | section ospf；show access-lists",yes:"fix:移除 passive 或放行 OSPF（protocol 89／224.0.0.5）。",no:"done:睇 show ip ospf neighbor 卡邊個狀態（EXSTART 查 MTU）。"} }},
+"拎唔到 DHCP IP":{start:"a",nodes:{
+ a:{q:"PC 拎到 169.254.x.x（APIPA）？即係冇 DHCP 回應。",cmd:"PC ipconfig",yes:"b",no:"done:拎到正常 IP 就查閘道／DNS，唔係 DHCP 問題。"},
+ b:{q:"DHCP pool 有冇剩地址、excluded 有冇擋晒？",cmd:"show ip dhcp pool；show ip dhcp binding",yes:"c",no:"fix:擴大 pool 或修正 excluded-address。"},
+ c:{q:"跨網段有冇 ip helper-address 指去 DHCP server？",cmd:"show running-config interface <SVI>",yes:"done:查 server 服務開咗未、relay 有冇被 ACL 擋 UDP 67/68。",no:"fix:喺閘道介面加 ip helper-address <DHCP server IP>。"} }},
+"DNS 解析失敗":{start:"a",nodes:{
+ a:{q:"ping IP 通、ping 名唔通？（分開連線同解析）",cmd:"ping 8.8.8.8；ping example.com",yes:"b",no:"done:IP 都唔通就先排連線／路由，唔係 DNS。"},
+ b:{q:"PC 嘅 DNS server 設定啱唔啱？",cmd:"ipconfig /all；nslookup example.com",yes:"c",no:"fix:改返正確 DNS server（DHCP option 6）。"},
+ c:{q:"記錄類型啱唔啱？（A=IPv4、AAAA=IPv6、CNAME=別名、MX=郵件）",cmd:"nslookup -type=A example.com",yes:"done:查記錄內容有冇打錯 IP、TTL 未過期。",no:"fix:用啱記錄類型查詢／修正記錄。"} }},
+"無線連唔到":{start:"a",nodes:{
+ a:{q:"SSID 搵唔搵到、訊號夠唔夠？",cmd:"show wireless client summary（WLC）",yes:"b",no:"fix:查 AP 上線、射頻開關、覆蓋／干擾。"},
+ b:{q:"密碼／認證（WPA2/WPA3、802.1X）過唔過？",cmd:"WLC client debug／authentication log",yes:"c",no:"fix:核對 PSK 或 RADIUS／證書設定。"},
+ c:{q:"連到但拎唔到 IP／上唔到網？",cmd:"查 WLAN 對應 VLAN 同 DHCP",yes:"done:查 ACL／captive portal／DNS。",no:"fix:修正 WLAN→VLAN mapping 同 DHCP relay。"} }}};
+var READ_QS=[
+["Which command verifies that the trunk allows VLAN 20 and is NOT filtering it?","trunk","Which word tells you to look for what is NOT happening?",["verifies","NOT","allows"],1,"Which command shows the trunk allowed VLAN list?",["show interfaces trunk","show vlan brief","show ip route"],0],
+["A host can ping its gateway but cannot reach a remote network. What is MOST likely missing?","gateway","Which phrase means pick the best-supported cause?",["cannot","MOST likely","remote"],1,"What should you check first?",["Default route / routing table","Monitor brightness","Hostname"],0],
+["Which two settings must match for OSPF adjacency? (Choose TWO.)","OSPF","Which instruction warns there are two answers?",["must match","Choose TWO","settings"],1,"Which pair must match?",["Area ID and subnet mask","Hostname and banner","Clock and timezone"],0],
+["A user reports slow wireless only in one room. What should you check FIRST?","wireless","Which word asks for the first step?",["only","FIRST","reports"],1,"Best first check?",["Signal strength / AP coverage in that room","Replace all switches","Change every password"],0]];
+var dpState={bin:null,binAt:0,binScore:0,binStreak:0,pkt:0,tree:null,treeNode:null,scratch:null,scratchAt:0,read:null,readAt:0};
+function dpInit(){if(!S.deepen)S.deepen={};var d=S.deepen;
+ if(!d.blank)d.blank={};if(!d.conf)d.conf=[];if(!d.energy)d.energy={};if(!d.causes)d.causes={};if(!d.route)d.route={};if(!d.binBest)d.binBest=0;return d;}
+function dpBar(label,n,max,color){var pct=max?Math.round(n/max*100):0;
+ return '<div style="margin:4px 0"><span class="small">'+esc(label)+'：'+n+'</span><div style="background:var(--soft);border-radius:99px;height:12px"><div style="background:'+color+';height:100%;width:'+pct+'%;border-radius:99px"></div></div></div>';}
+function renderDeepen(){
+ var d=dpInit(),today=new Date().toISOString().slice(0,10);
+ var h='<div class="card hero"><h2>🧗 深化訓練十項（v1.5.4）</h2><p>零基礎、即時評分、全部本機運作，唔加外部提醒。慢唔扣分，錯唔鬧你——每項都係幫你記得實、答得穩。</p>'+
+ '<p class="small">'+["1 白紙默寫","2 數制速算","3 封包旅程","4 故障決策樹","5 草稿紙速寫","6 信心校準","7 精力配速","8 錯因分類","9 英文速讀","10 考後路線"].map(function(x,i){return '<a href="#dp'+(i+1)+'">'+x+'</a>'}).join("｜")+'</p></div>';
+ /* 1 白紙默寫 */
+ h+='<div class="card" id="dp1"><h3>1️⃣ 白紙默寫訓練</h3><p class="small mut">遮住答案，喺下面默寫（打字或拎紙寫再對照）。寫唔出唔緊要，揭曉對照先係學習。</p>'+
+ '<p><select id="dpblanktopic" style="padding:10px;min-height:48px">'+BLANK_TOPICS.map(function(t,i){return '<option value="'+i+'">'+esc(t[0])+(d.blank[i]?"（上次："+esc(d.blank[i])+"）":"")+'</option>'}).join("")+'</select></p>'+
+ '<p id="dpblankprompt"><b>'+esc(BLANK_TOPICS[0][1])+'</b></p>'+
+ '<p><textarea id="dpblanktext" rows="4" style="width:100%;padding:10px" placeholder="喺度默寫…唔使完美，寫到幾多得幾多"></textarea></p>'+
+ '<p><button class="btn" id="dpblankreveal">👀 揭曉對照</button></p><div id="dpblankout"></div></div>';
+ /* 2 數制速算 */
+ h+='<div class="card" id="dp2"><h3>2️⃣ 二進制／十六進制速算遊戲</h3>'+
+ '<p class="small mut">最佳連對：'+d.binBest+'｜今次得分 <span id="dpbinscore">0</span>｜連對 <span id="dpbinstreak">0</span></p>'+
+ '<p><label class="checkline"><input type="checkbox" id="dpbintimer" checked> ⏱️ 計時（可關，關咗唔顯示秒數）</label></p>'+
+ '<p id="dpbinq" style="font-size:1.3em"><b>撳開始出題</b></p>'+
+ '<p><input id="dpbina" style="padding:12px;width:min(260px,80%);font-size:1.1em" placeholder="你嘅答案"> <button class="btn" id="dpbincheck">核對</button> <button class="btn ghost" id="dpbinnext">下一題</button></p>'+
+ '<p id="dpbinfb" aria-live="polite"></p><p class="small mut">口訣：128-64-32-16-8-4-2-1；十六進制 A=10、B=11、C=12、D=13、E=14、F=15。</p></div>';
+ /* 3 封包旅程 */
+ var nodes=["💻 PC1","🔀 SW1","🛣️ R1","🛣️ R2","🔀 SW2","🖥️ 伺服器"];
+ h+='<div class="card" id="dp3"><h3>3️⃣ 封包旅程逐步動畫</h3>'+
+ '<p style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">'+nodes.map(function(n,i){
+   var active=(dpState.pkt===0&&i===0)||(dpState.pkt===1&&i===1)||(dpState.pkt===2&&i===2)||(dpState.pkt===3&&i===3)||(dpState.pkt===4&&i>=4)||(dpState.pkt===5&&i===5);
+   return '<span style="padding:10px;border-radius:12px;'+(active?"background:var(--blue2);color:#fff;font-weight:bold":"background:var(--soft)")+'">'+n+'</span>'+(i<5?" ➡":"");}).join("")+'</p>'+
+ '<div id="dppkt"></div><p><button class="btn ghost" id="dppktprev" style="min-height:52px">⬅ 上一步</button> <button class="btn" id="dppktnext" style="min-height:52px">下一步 ➡</button></p></div>';
+ /* 4 決策樹 */
+ h+='<div class="card" id="dp4"><h3>4️⃣ 故障決策樹（引導排錯）</h3><p class="small mut">揀症狀，逐條答係／否，平台帶你行「症→層→證→改→驗」，每步俾 show 指令。</p>'+
+ '<p><select id="dptreesym" style="padding:10px;min-height:48px">'+Object.keys(DP_TREES).map(function(k){return '<option>'+esc(k)+'</option>'}).join("")+'</select> '+
+ '<button class="btn" id="dptreestart">開始排錯</button></p><div id="dptreeout"></div></div>';
+ /* 5 草稿紙 */
+ h+='<div class="card" id="dp5"><h3>5️⃣ 考試草稿紙速寫練習</h3>'+
+ '<p class="small">範本（開考首 2 分鐘默寫）：<b>128 64 32 16 8 4 2 1</b>｜block size：/24=256、/25=128、/26=64、/27=32、/28=16、/29=8、/30=4｜主機數=2^(32-前綴)-2</p>'+
+ '<p><button class="btn ghost" id="dpscratchcopy">📋 複製範本</button> <button class="btn" id="dpscratchnew">🎲 出一題計時速寫</button></p>'+
+ '<div id="dpscratchq"></div>'+
+ '<p><textarea id="dpscratchpad" rows="3" style="width:100%;padding:10px" placeholder="草稿區：喺度速寫計算過程"></textarea></p>'+
+ '<p>網絡地址答案 <input id="dpscratcha" style="padding:12px;width:min(220px,80%)" placeholder="例 192.168.10.64"> <button class="btn" id="dpscratchcheck">核對</button></p>'+
+ '<p id="dpscratchfb" aria-live="polite"></p></div>';
+ /* 6 信心校準 */
+ var confAvg=d.conf.length?Math.round(d.conf.reduce(function(a,c){return a+(c.pred-c.act)},0)/d.conf.length):null;
+ h+='<div class="card" id="dp6"><h3>6️⃣ 信心校準日記</h3><p class="small mut">做模擬考前預測自己拎幾多%，做完填實際。偏差大唔係衰，係俾你知自己邊度高估／低估。</p>'+
+ '<p>預測 <input id="dpconfpred" type="number" min="0" max="100" style="padding:10px;width:80px"> %　實際 <input id="dpconfact" type="number" min="0" max="100" style="padding:10px;width:80px"> % '+
+ '<button class="btn" id="dpconfadd">記錄</button></p><div id="dpconfout">'+
+ (d.conf.length?d.conf.slice(-8).map(function(c){var diff=c.pred-c.act;
+   return dpBar(c.date+" 預測"+c.pred+"% 實際"+c.act+"%（"+(diff>0?"高估"+diff:diff<0?"低估"+(-diff):"啱啱好")+"）",c.act,100,"var(--blue2)");}).join("")+
+  '<p>'+(confAvg>8?"你傾向<b>高估</b>約 "+confAvg+"%：考試時俾自己多啲檢查時間，唔好太快交卷。":confAvg<-8?"你傾向<b>低估</b>約 "+(-confAvg)+"%：你其實識多過你以為，唔好俾緊張呃到，證據喺度。":"你嘅預測幾準，信心同實力對得上，繼續。")+'</p>'
+  :'<p class="mut">未有記錄。下次模擬考前先預測，再返嚟填。</p>')+'</div></div>';
+ /* 7 精力配速 */
+ var en=d.energy[today]||{};
+ h+='<div class="card" id="dp7"><h3>7️⃣ 精力配速（今日狀態）</h3><p class="small mut">攰唔係懶，係身體訊號。揀今日狀態，平台自動調今日量。</p>'+
+ '<p>昨晚瞓咗 <select id="dpensleep" style="padding:10px;min-height:48px">'+[4,5,6,7,8,9].map(function(x){return '<option value="'+x+'"'+(en.sleep===x?" selected":"")+'>約 '+x+' 小時</option>'}).join("")+'</select> '+
+ '精神 <select id="dpenlevel" style="padding:10px;min-height:48px">'+[["1","😴 好攰"],["2","🥱 有啲攰"],["3","😐 一般"],["4","🙂 精神"],["5","💪 好精神"]].map(function(x){return '<option value="'+x[0]+'"'+(String(en.level)===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select> '+
+ '<button class="btn" id="dpenapply">按狀態排今日</button></p><div id="dpenout">'+(en.plan?'<p>'+esc(en.plan)+'</p>':"")+'</div></div>';
+ /* 8 錯因分類 */
+ var causes=[["concept","🧩 概念唔明","返模塊理論＋圖解，費曼講一次"],["calc","🔢 計算錯","子網速算＋草稿紙速寫每日短練"],["english","🔤 英文睇唔明","題眼詞彙＋英文速讀訓練"],["careless","👀 粗心睇漏","圈題眼 NOT/MOST/BEST，交卷前檢查"],["time","⏱️ 時間唔夠","計時分析＋跳題策略，case 先攞部分分"]];
+ var causeTotal=causes.reduce(function(a,c){return a+(d.causes[c[0]]||0)},0);
+ var topCause=causes.slice().sort(function(a,b){return (d.causes[b[0]]||0)-(d.causes[a[0]]||0)})[0];
+ h+='<div class="card" id="dp8"><h3>8️⃣ 錯因深度分類</h3><p class="small mut">錯題本現有 '+(S.wrong||[]).length+' 題。每錯一題，撳一次原因；平台按最大錯因排針對訓練。唔係追究，係搵槓桿。</p>'+
+ causes.map(function(c){return '<p><button class="btn ghost" data-cause="'+c[0]+'" style="min-height:48px">+1 '+c[1]+'</button></p>'+dpBar(c[1],d.causes[c[0]]||0,Math.max(1,causeTotal),"#e67e22");}).join("")+
+ (causeTotal?'<p><b>最大錯因：'+topCause[1]+'</b> → 針對訓練：'+topCause[2]+'。</p>':'<p class="mut">未記錄錯因。下次錯題時撳一次。</p>')+'</div>';
+ /* 9 英文速讀 */
+ h+='<div class="card" id="dp9"><h3>9️⃣ 英文題幹速讀訓練</h3><p class="small mut">計時讀題，先圈題眼，再答理解題。目標唔係快到睇漏，係快而準。</p>'+
+ '<p><button class="btn" id="dpreadnew">🎲 開始一題（計時）</button></p><div id="dpreadout"></div></div>';
+ /* 10 考後路線 */
+ var routeItems=[["pass1","合格：保存證書／分數報告，更新 CV 同 LinkedIn（自己決定公開程度）"],
+ ["pass2","合格：留意續期要求（以 Cisco 官方最新公布為準，唔好靠記憶）"],
+ ["pass3","合格：考慮進階方向（ENARSI／保安／自動化），按工作需要揀，唔使急"],
+ ["fail1","未合格：唔好即刻重考，先睇分數報告邊個領域最弱"],
+ ["fail2","未合格：用錯因分類＋弱點組卷針對補，模擬考穩定達標先再報"],
+ ["fail3","未合格：留意重考等候期同費用（以 Cisco／Pearson VUE 官方為準）"]];
+ h+='<div class="card" id="dp10"><h3>🔟 考後路線（合格／未合格都唔慌）</h3>'+
+ '<p class="small mut">誠實講：平台唔保證合格，考後安排以 Cisco 官方最新公布為準。兩條路都預先諗好，入試場就少一份慌。</p>'+
+ routeItems.map(function(r){return '<p><label class="checkline"><input type="checkbox" data-route="'+r[0]+'" '+(d.route[r[0]]?"checked":"")+'> '+esc(r[1])+'</label></p>'}).join("")+
+ '<p><button class="btn ghost" onclick="go(\'wrong\')">📕 錯題本</button> <button class="btn ghost" onclick="go(\'weakquiz\')">🎯 弱點組卷</button> <button class="btn ghost" onclick="go(\'examday\')">🏛️ 考場日</button></p></div>';
+ $("main").innerHTML=h;
+ /* --- 1 --- */
+ $("dpblanktopic").onchange=function(){$("dpblankprompt").innerHTML="<b>"+esc(BLANK_TOPICS[+this.value][1])+"</b>";$("dpblankout").innerHTML="";};
+ $("dpblankreveal").onclick=function(){var i=+$("dpblanktopic").value;
+  $("dpblankout").innerHTML='<div class="mini"><b>標準答案對照：</b><p>'+esc(BLANK_TOPICS[i][2])+'</p>'+
+  '<p>自評：<button class="btn" data-blankrate="記得">✅ 記得</button> <button class="btn ghost" data-blankrate="半熟">🌓 半熟</button> <button class="btn ghost" data-blankrate="未熟">🌱 未熟（排重溫）</button></p><p id="dpblankfb"></p></div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-blankrate]"),function(b){b.onclick=function(){
+   var r=b.getAttribute("data-blankrate");d.blank[i]=r;save();markStudy();
+   if(typeof scheduleSRS==="function")scheduleSRS("blank:"+i,r==="記得");
+   $("dpblankfb").textContent=r==="記得"?"✅ 好實淨，下次隔耐啲再默。":r==="半熟"?"🌓 半熟好正常，已排間隔重溫。":"🌱 未熟唔緊要，已排重溫，睇多一次再默。";};});};
+ /* --- 2 --- */
+ function binNew(){var types=["dec2bin","bin2dec","dec2hex","hex2dec"],ty=types[Math.floor(Math.random()*4)],n;
+  if(ty==="dec2bin"){n=Math.floor(Math.random()*256);dpState.bin={q:"十進制 "+n+" → 二進制（8 位）？",a:n.toString(2).padStart(8,"0"),alt:String(n.toString(2))};}
+  else if(ty==="bin2dec"){n=Math.floor(Math.random()*256);dpState.bin={q:"二進制 "+n.toString(2).padStart(8,"0")+" → 十進制？",a:String(n)};}
+  else if(ty==="dec2hex"){n=Math.floor(Math.random()*256);dpState.bin={q:"十進制 "+n+" → 十六進制？",a:n.toString(16).toUpperCase()};}
+  else{n=Math.floor(Math.random()*256);dpState.bin={q:"十六進制 "+n.toString(16).toUpperCase()+" → 十進制？",a:String(n)};}
+  dpState.binAt=Date.now();$("dpbinq").innerHTML="<b>"+esc(dpState.bin.q)+"</b>";$("dpbina").value="";$("dpbinfb").textContent="";$("dpbina").focus();}
+ $("dpbinnext").onclick=binNew;
+ $("dpbincheck").onclick=function(){if(!dpState.bin){binNew();return;}
+  var v=$("dpbina").value.trim().toUpperCase().replace(/^0X/,"");
+  var ok=v===dpState.bin.a||(dpState.bin.alt&&v===dpState.bin.alt);
+  var secs=Math.round((Date.now()-dpState.binAt)/1000);
+  if(ok){dpState.binScore+=10;dpState.binStreak++;if(dpState.binStreak>d.binBest){d.binBest=dpState.binStreak;save();}}
+  else dpState.binStreak=0;
+  $("dpbinscore").textContent=dpState.binScore;$("dpbinstreak").textContent=dpState.binStreak;
+  $("dpbinfb").innerHTML=(ok?"✅ 啱！+10 分":"💪 唔啱，答案係 <b>"+esc(dpState.bin.a)+"</b>，下一題再嚟")+($("dpbintimer").checked?"（用咗 "+secs+" 秒）":"");
+  markStudy();};
+ $("dpbina").addEventListener("keydown",function(e){if(e.key==="Enter")$("dpbincheck").click();});
+ /* --- 3 --- */
+ function pktShow(){var s=PKT_STEPS[dpState.pkt];
+  $("dppkt").innerHTML='<p><b>第 '+(dpState.pkt+1)+'/'+PKT_STEPS.length+' 步：'+esc(s[0])+'</b></p><p>'+esc(s[1])+'</p>'+
+  '<p class="small">🏷️ MAC：'+esc(s[2])+'<br>📮 IP：'+esc(s[3])+'</p><p><b>小測：'+esc(s[4])+'</b></p>'+
+  s[5].map(function(o,j){return '<button class="btn ghost" data-pktopt="'+j+'" style="margin:4px;min-height:48px">'+esc(o)+'</button>'}).join("")+
+  '<p id="dppktfb" aria-live="polite"></p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pktopt]"),function(b){b.onclick=function(){
+   var ok=+b.getAttribute("data-pktopt")===s[6];
+   $("dppktfb").innerHTML=(ok?"✅ 啱！":"💪 唔啱。")+esc(s[7]);markStudy();};});}
+ pktShow();
+ $("dppktprev").onclick=function(){dpState.pkt=Math.max(0,dpState.pkt-1);renderDeepen();};
+ $("dppktnext").onclick=function(){dpState.pkt=Math.min(PKT_STEPS.length-1,dpState.pkt+1);renderDeepen();};
+ /* --- 4 --- */
+ function treeShow(){var sym=dpState.tree;if(!sym)return;var node=DP_TREES[sym].nodes[dpState.treeNode];
+  if(!node){$("dptreeout").innerHTML="<p>完成。</p>";return;}
+  $("dptreeout").innerHTML='<div class="mini"><p><b>'+esc(sym)+'</b></p><p>'+esc(node.q)+'</p>'+
+  '<p class="small">🔎 攞證據：<code>'+esc(node.cmd)+'</code> <button class="btn ghost" id="dptreecopy">📋 Copy 指令</button></p>'+
+  '<p><button class="btn" id="dptreeyes" style="min-height:52px">係／正常</button> <button class="btn ghost" id="dptreeno" style="min-height:52px">否／異常</button></p></div>';
+  $("dptreecopy").onclick=function(){copyText(node.cmd.split("；")[0],"指令已複製 ✓");};
+  function goNext(v){if(v.indexOf("fix:")===0||v.indexOf("done:")===0){
+    $("dptreeout").innerHTML='<div class="mini"><p>'+(v.indexOf("fix:")===0?"🛠️ <b>改：</b>":"✅ <b>驗：</b>")+esc(v.slice(v.indexOf(":")+1))+'</p>'+
+    '<p class="small mut">改完記得驗證（ping／show），一次改一樣，唔得就還原。</p>'+
+    '<p><button class="btn" id="dptreeagain">再排一次</button></p></div>';
+    $("dptreeagain").onclick=function(){$("dptreestart").click();};markStudy();}
+   else{dpState.treeNode=v;treeShow();}}
+  $("dptreeyes").onclick=function(){goNext(node.yes);};
+  $("dptreeno").onclick=function(){goNext(node.no);};}
+ $("dptreestart").onclick=function(){dpState.tree=$("dptreesym").value;dpState.treeNode=DP_TREES[dpState.tree].start;treeShow();};
+ /* --- 5 --- */
+ $("dpscratchcopy").onclick=function(){copyText("128 64 32 16 8 4 2 1 | block: /24=256 /25=128 /26=64 /27=32 /28=16 /29=8 /30=4 | hosts=2^(32-prefix)-2","草稿範本已複製 ✓");};
+ $("dpscratchnew").onclick=function(){var prefix=[24,25,26,27,28,29,30][Math.floor(Math.random()*7)];
+  var ip=[192,168,Math.floor(Math.random()*20),Math.floor(Math.random()*256)];
+  var mask=prefix===32?0xFFFFFFFF:(0xFFFFFFFF<<(32-prefix))>>>0;
+  var ipNum=((ip[0]<<24)|(ip[1]<<16)|(ip[2]<<8)|ip[3])>>>0,net=(ipNum&mask)>>>0;
+  var netStr=[net>>>24,(net>>>16)&255,(net>>>8)&255,net&255].join(".");
+  dpState.scratch={q:ip.join(".")+"/"+prefix,a:netStr,prefix:prefix};dpState.scratchAt=Date.now();
+  $("dpscratchq").innerHTML='<p style="font-size:1.2em"><b>'+esc(dpState.scratch.q)+' 嘅網絡地址係？</b></p><p class="small mut">⏱️ 計時中…用草稿區速寫 block size 再答。</p>';
+  $("dpscratchfb").textContent="";$("dpscratcha").value="";};
+ $("dpscratchcheck").onclick=function(){if(!dpState.scratch){$("dpscratchfb").textContent="先撳「出一題」。";return;}
+  var ok=$("dpscratcha").value.trim()===dpState.scratch.a;
+  var secs=Math.round((Date.now()-dpState.scratchAt)/1000);
+  $("dpscratchfb").innerHTML=(ok?"✅ 啱！":"💪 答案係 <b>"+esc(dpState.scratch.a)+"</b>。")+" 用咗 "+secs+" 秒。速寫法：block="+Math.pow(2,32-dpState.scratch.prefix)+"，網絡地址係 block 倍數入面唔大過 IP 嗰個。";
+  markStudy();};
+ /* --- 6 --- */
+ $("dpconfadd").onclick=function(){var p=+$("dpconfpred").value,a=+$("dpconfact").value;
+  if(isNaN(p)||isNaN(a)){$("dpconfout").innerHTML="<p>填晒預測同實際先記錄到。</p>";return;}
+  d.conf.push({date:today,pred:p,act:a});save();renderDeepen();};
+ /* --- 7 --- */
+ $("dpenapply").onclick=function(){var sleep=+$("dpensleep").value,level=+$("dpenlevel").value;
+  var plan,mins;
+  if(level<=2||sleep<=5){mins=15;plan="😴 今日輕量版（約 15 分鐘）：只做到期翻卡＋每日 5 題＋口訣喚醒，唔開新模塊。瞓好先係最強溫習，唔斷鏈就贏。";}
+  else if(level===3){mins=30;plan="😐 今日標準版（約 30 分鐘）：重溫上堂＋今堂重點一半＋錯題快測。做到邊停邊，進度會保存。";}
+  else{mins=60;plan="💪 今日進取版（約 60 分鐘）：完整每節流程＋一個 case 引導版＋子網速算。記得每 25 分鐘休息 5 分鐘。";}
+  d.energy[today]={sleep:sleep,level:level,plan:plan,mins:mins};save();
+  $("dpenout").innerHTML='<p>'+esc(plan)+'</p><p><button class="btn" onclick="go(\'lesson\')">🎓 開每節流程</button> <button class="btn ghost" onclick="go(\'flash\')">🎧 翻卡</button></p>';};
+ /* --- 8 --- */
+ Array.prototype.forEach.call(document.querySelectorAll("[data-cause]"),function(b){b.onclick=function(){
+  var k=b.getAttribute("data-cause");d.causes[k]=(d.causes[k]||0)+1;save();renderDeepen();};});
+ /* --- 9 --- */
+ $("dpreadnew").onclick=function(){var r=READ_QS[Math.floor(Math.random()*READ_QS.length)];
+  dpState.read=r;dpState.readAt=Date.now();
+  $("dpreadout").innerHTML='<div class="mini"><p style="font-size:1.15em"><b>'+esc(r[0])+'</b></p>'+
+  '<p><b>1) 圈題眼：'+esc(r[2])+'</b></p>'+r[3].map(function(o,j){return '<button class="btn ghost" data-readk="'+j+'" style="margin:4px;min-height:48px">'+esc(o)+'</button>'}).join("")+
+  '<p id="dpreadkfb"></p><p><b>2) 理解：'+esc(r[5])+'</b></p>'+
+  r[6].map(function(o,j){return '<button class="btn ghost" data-readq="'+j+'" style="margin:4px;min-height:48px">'+esc(o)+'</button>'}).join("")+
+  '<p id="dpreadqfb" aria-live="polite"></p></div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-readk]"),function(b){b.onclick=function(){
+   $("dpreadkfb").innerHTML=(+b.getAttribute("data-readk")===r[4]?"✅ 圈啱題眼！":"💪 題眼係「"+esc(r[3][r[4]])+"」。");};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-readq]"),function(b){b.onclick=function(){
+   var secs=Math.round((Date.now()-dpState.readAt)/1000);
+   var words=r[0].split(/\s+/).length,wpm=secs?Math.round(words/secs*60):words;
+   $("dpreadqfb").innerHTML=(+b.getAttribute("data-readq")===r[7]?"✅ 理解啱！":"💪 再睇題眼，答案唔係呢個。")+
+    " 用咗 "+secs+" 秒，約 "+wpm+" 字/分鐘。快而準先係目標，唔好為快睇漏 NOT。";markStudy();};});};
+ /* --- 10 --- */
+ Array.prototype.forEach.call(document.querySelectorAll("[data-route]"),function(c){c.onchange=function(){
+  d.route[c.getAttribute("data-route")]=c.checked;save();};});
+}
+
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6740,6 +6971,7 @@ function render(){
  else if(view.name==="examday")renderExamDay();
  else if(view.name==="studytools")renderStudyTools();
  else if(view.name==="lesson")renderLesson();
+ else if(view.name==="deepen")renderDeepen();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();

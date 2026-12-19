@@ -20,6 +20,7 @@ check("no dumps claim", "嚴禁 dumps" in html)
 check("exam timer analytics", "mocktimerstats" in html and "計時分析" in html and "緊張模式" in html)
 check("guided lesson flow", "renderLesson" in html and "每節溫習流程" in html and "重溫上堂" in html)
 check("study toolbox x10", "renderStudyTools" in html and "溫習工具箱（十項＋計時分析）" in html and "每日 5 題快測" in html)
+check("deepening training x10", "renderDeepen" in html and "深化訓練十項" in html and "白紙默寫" in html and "封包旅程" in html and "故障決策樹" in html and "信心校準" in html and "考後路線" in html)
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)
