@@ -211,8 +211,45 @@ label{max-width:100%}
   .table-wrap,.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 }
 </style>
+<style id="v156-optimize">
+/* v1.5.6 優化：無障礙 / 效能 / iPad 版面 */
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px;border-radius:6px}
+.skiplink{position:absolute;left:-9999px;top:0;background:#f2b705;color:#14202b;font-weight:800;padding:12px 18px;z-index:200;border-radius:0 0 12px 0}
+.skiplink:focus{left:0}
+details.group{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);margin:0 0 18px;padding:6px 14px}
+details.group>summary{cursor:pointer;font-weight:800;font-size:1.08rem;min-height:48px;display:flex;align-items:center;color:var(--blue2)}
+details.group.card{box-shadow:none}
+.bigstart{display:block;width:100%;min-height:64px;font-size:1.25rem;font-weight:900;background:#f2b705;color:#14202b;border:0;border-radius:14px;padding:14px;margin:12px 0}
+html.hc body{filter:contrast(1.3)}
+html.hc.mut{color:var(--ink)}
+html.hc.card,html.hc details.group{border-width:2px}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main>.card,main>details.group{content-visibility:auto;contain-intrinsic-size:auto 420px}
+@media print{main>.card,main>details.group{content-visibility:visible}}
+/* iPad 直向 768-900：目錄抽屜闊啲、卡片唔太窄 */
+@media(min-width:641px) and (max-width:900px){
+nav#side{width:min(360px,80vw)}
+main>.card,main>details.group{max-width:860px}
+.hero h2{font-size:1.55rem}
+}
+/* iPad 橫向 901-1180：雙欄但主區留呼吸位，表格唔溢出 */
+@media(min-width:901px) and (max-width:1180px){
+#layout{grid-template-columns:230px minmax(0,1fr)}
+main{padding:20px 22px 80px}
+main>.card,main>details.group{max-width:940px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+}
+/* iPad 分屏窄窗 <=640：跟手機單欄，頂部唔擠 */
+@media(max-width:640px){
+#pacebar.brand{max-width:38vw}
+details.group{padding:4px 10px}
+.bigstart{font-size:1.12rem;min-height:58px}
+}
+</style>
 </head>
 <body>
+<a class="skiplink" href="#main">跳去主要內容（鍵盤 Tab 後 Enter）</a>
 <header id="pacebar">
  <div class="row1">
   <button id="menubtn" aria-label="開關目錄">☰ 目錄</button>
@@ -246,7 +283,7 @@ label{max-width:100%}
 </header>
 <div id="layout">
  <nav id="side" aria-label="課程導航"></nav>
- <main id="main" tabindex="-1"></main>
+ <main id="main" tabindex="-1" aria-label="主要學習內容"></main>
 </div>
 <nav id="thumbbar" aria-label="常用入口">
  <button data-thumb="home">🏠<br>今日任務</button>
@@ -725,6 +762,8 @@ function applyPrefs(){
  document.documentElement.style.fontSize=fs;
  document.body.style.filter=S.prefs.contrast?"contrast(1.25)":"";
  document.body.classList.toggle("focusmode",!!S.prefs.focusMode);
+ document.documentElement.classList.toggle("hc",!!S.prefs.contrast);
+ document.documentElement.classList.toggle("rm",!!(S.prefs.reduced||S.prefs.focusMode));
  var th=S.prefs.theme==="custom"?{blue:shade(S.prefs.customColor,-45),blue2:S.prefs.customColor,cyan:shade(S.prefs.customColor,45)}:(THEMES[S.prefs.theme]||THEMES.ocean);
  var root=document.documentElement.style;
  root.setProperty("--blue",th.blue);root.setProperty("--blue2",th.blue2);root.setProperty("--cyan",th.cyan);
@@ -777,6 +816,7 @@ function renderNav(){
  h+='<button data-nav="deepen" class="'+(view.name==="deepen"?"on":"")+'">🧗 深化訓練十項（v1.5.4）</button>';
  h+='<button data-nav="finale" class="'+(view.name==="finale"?"on":"")+'">🌟 最後一批＋🇭🇰報考指引</button>';
  h+='<button data-nav="gap" class="'+(view.name==="gap"?"on":"")+'">📈 缺口強化（v1.5.5）</button>';
+h+='<button data-nav="optimize" class="'+(view.name==="optimize"?"on":"")+'">🛠️ 優化中心（v1.5.6）</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -861,12 +901,16 @@ function renderHome(){
  (isV2?'<p>預計考新課程：五大領域 <b>25/25/20/20/10</b>——Network Infrastructure and Connectivity 25%、Switching and Network Access 25%、IP Routing 20%、Network Services and Security 20%、AI and Network Operations and Management 10%。v2.0 首考 2027-02-03。QoS/NTP/REST/JSON/SDN/Terraform 降選修參考。</p>'
       :'<p>你手動揀咗 v1.1 參考模式（已記住）。撳頂部 v2.0 隨時返新課程主線，內容兩版保留。</p>')+
  '<p>零基礎由地圖開始：先「零基礎起步」，再今日任務、Case 訓練、12 模塊。唔假設你識任何嘢。</p>'+
- (today?'<button class="btn" style="background:#f2b705;color:#14202b" onclick="go(\'mod\','+today.id+',1)">🎯 今日攻克 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
+ '<button type="button" class="bigstart" onclick="go(\'lesson\')">▶️ 一掣開始今日任務（重溫上堂 → 今堂重點 → 一步步學）</button>'+
+ '<details class="group" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)"><summary style="color:#fff">📂 其他入口（收起，首屏唔逼）</summary>'+
+ (today?'<button class="btn" onclick="go(\'mod\','+today.id+',1)">🎯 今日模塊 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
  '<button class="btn" onclick="go(\'zero\')">🌱 零基礎起步</button>'+
  '<button class="btn" onclick="openCase(nextCase().id)">🧩 今日 Case</button>'+
- '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流答題心法</button></div>';
+ '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流答題心法</button>'+
+ '<button class="btn ghost" onclick="go(\'optimize\')">🛠️ 優化中心</button></details></div>';
+ h+=backupNudgeHTML();
  h+=homeCardsHTML();
- h+='<div class="card">'+readinessHTML()+'</div>';
+ h+='<details class="group"><summary>📊 進度分析（準備度／證據牆，撳開先睇）</summary><div class="card">'+readinessHTML()+'</div></details>';
  if(d!==null&&d<=14&&d>=0)h+=battle14HTML();
  if(sprint){
   h+='<div class="card" style="border:2px solid var(--bad)"><h2>🔴 最後 7 日衝刺模式（仲有 '+d+' 日）</h2>'+
@@ -875,7 +919,8 @@ function renderHome(){
   '<button class="btn" onclick="view.mock=1;go(\'mock\')">🏆 模擬考</button>'+
   '<button class="btn ghost" onclick="go(\'tool2\')">🔢 速查神表</button></div>';
  }
- h+='<div class="card"><h2>📅 今日間隔重溫到期清單（1 / 3 / 7 / 14 / 30 日）</h2>';
+ h+='<details class="group"><summary>📂 更多溫習入口（到期重溫／加強訓練／學習路線，收起唔逼首屏）</summary>';
+h+='<div class="card"><h2>📅 今日間隔重溫到期清單（1 / 3 / 7 / 14 / 30 日）</h2>';
  if(!due.length)h+='<p class="mut">今日無到期項目。做錯嘅題同標記「不熟」嘅翻卡會自動排入 1 日後重溫，答啱再延至 3、7、14、30 日，之後畢業。</p>';
  else{h+="<p>今日有 <b>"+due.length+"</b> 項到期：</p><ul>"+due.slice(0,20).map(function(x){
    return "<li>"+esc(srsLabel(x.key))+"（第 "+(x.stage+1)+" 段重溫）</li>"}).join("")+"</ul>"+
@@ -888,7 +933,8 @@ function renderHome(){
  h+='<div class="card"><h2>🗺️ 學習路線</h2><div class="grid">'+MODS.map(function(m){
   return '<div class="mini"><b>'+(S.done[m.id]?"✅ ":"")+"Mod "+String(m.id).padStart(2,"0")+"｜"+esc(m.dom)+'</b>'+esc(m.t)+
   '<br><span class="tag">'+esc(m.w)+'</span><br><button class="btn ghost" onclick="go(\'mod\','+m.id+',1)">進入模塊</button></div>'}).join("")+"</div></div>";
-  $("main").innerHTML=h;bindDaily();
+  h+="</details>";
+ $("main").innerHTML=h;bindDaily();bindBackupNudge();
 }
 function srsLabel(key){
  if(key.indexOf("q:")===0){var p=key.split(":");return "錯題 Mod "+p[1]+" 第 "+(+p[2]+1)+" 題";}
@@ -3783,10 +3829,51 @@ function searchIndex(){
   push("影片",v.title+"（"+v.channel+"）",v.topic,["videos"]);});}catch(e){}
  return idx;
 }
+/* v1.5.6 搜尋同義詞（中英互通）：打中文搵到英文考點，打英文搵到中文講解 */
+var SEARCH_SYN={
+"子網":["subnet","子網路","subnetting"],"子網路":["subnet","子網"],
+"路由":["routing","route","router"],"路由器":["router","routing"],
+"交換器":["switch","switching"],"交換機":["switch","switching"],
+"閘道":["gateway"],"網關":["gateway"],
+"無線":["wireless","wifi","wlan"],"保安":["security"],"安全":["security"],
+"密碼":["password","secret"],"指令":["command","cli","ios"],
+"排錯":["troubleshoot","troubleshooting","debug"],"故障":["fault","troubleshoot"],
+"廣播":["broadcast"],"組播":["multicast"],"單播":["unicast"],
+"遮罩":["mask"],"掩碼":["mask"],"前綴":["prefix"],
+"鄰居":["neighbor","adjacency"],"鄰接":["adjacency","neighbor"],
+"封包":["packet"],"幀":["frame"],"埠":["port"],"端口":["port"],
+"地址":["address"],"自動化":["automation","ansible","terraform"],
+"備份":["backup"],"還原":["restore","backup"],"考試":["exam","mock"],
+"模擬考":["mock","exam"],"翻卡":["flashcard","anki"],"錯題":["wrong","mistake"],
+"影片":["video"],"記憶":["memory","srs"],"口訣":["mnemonic"],
+"subnet":["子網","subnetting"],"router":["路由器","路由"],"switch":["交換器"],
+"gateway":["閘道","網關"],"wireless":["無線"],"security":["保安","安全"],
+"password":["密碼"],"command":["指令"],"troubleshoot":["排錯","故障"],
+"broadcast":["廣播"],"mask":["遮罩","掩碼"],"prefix":["前綴"],
+"neighbor":["鄰居"],"packet":["封包"],"frame":["幀"],"port":["埠","端口"],
+"address":["地址"],"automation":["自動化"],"backup":["備份"],
+"exam":["考試"],"mock":["模擬考"],"video":["影片"],"memory":["記憶"],
+"wildcard":["萬用遮罩","acl"],"acl":["存取清單","wildcard"],
+"nat":["地址轉換","pat"],"vlan":["虛擬區域網路","trunk"],
+"trunk":["主幹","vlan"],"ospf":["路由協定","鄰居"],
+"dns":["域名","名稱解析"],"dhcp":["自動派地址","helper"],
+"ssh":["安全遠端登入"],"stp":["生成樹","root"],"ipv6":["slaac","eui-64"],
+"ipv4":["子網","地址"]};
+function searchExpand(q){
+var terms=q.split(/\s+/).filter(Boolean),groups=[];
+terms.forEach(function(t){
+var g=[t];
+Object.keys(SEARCH_SYN).forEach(function(k){
+if(k===t||t.indexOf(k)>=0||k.indexOf(t)>=0)SEARCH_SYN[k].forEach(function(s){if(g.indexOf(s)<0)g.push(s);});
+});
+groups.push(g);
+});
+return groups;
+}
 function renderSearch(){
  var prev=window.__searchQ||"";
  $("main").innerHTML='<div class="card"><h2>🔍 全平台搜尋</h2>'+
- '<p>考點、指令、術語、題目、錯題、影片、資源一搜即達。打字即時出結果，亦可撳「搜尋」掣或按 Enter。</p>'+
+ '<p>考點、指令、術語、題目、錯題、影片、資源一搜即達。打字即時出結果，亦可撳「搜尋」掣或按 Enter。同義詞中英互通：打「子網」搵到 subnet，打「router」搵到路由器。</p>'+
  '<p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
  '<input type="search" id="searchq" name="searchq" placeholder="輸入關鍵字（中英文都得）…" value="'+esc(prev)+'" style="flex:1 1 260px;max-width:520px;font-size:1.1rem;padding:10px 12px" aria-label="全平台搜尋" autocomplete="off" enterkeyhint="search">'+
  '<button type="button" class="btn" id="searchbtn">🔍 搜尋</button></p>'+
@@ -3803,14 +3890,13 @@ function renderSearch(){
   lastQ=q;box.setAttribute("data-q",q);
   if(!q){box.innerHTML='<p class="mut">打字即搜，唔使撳掣。例如打 OSPF 即刻搵到相關考點、指令同題目。</p>';return;}
   if(!index)index=searchIndex();
-  var terms=q.split(/\s+/).filter(Boolean);
-  var hits=index.filter(function(x){
-   var hay=(x.title+" "+x.body+" "+x.cat).toLowerCase();
-   return terms.every(function(t){return hay.indexOf(t)>=0;});}).slice(0,40);
+  var groups=searchExpand(q);var expanded=groups.map(function(g){return g.join('/')}).join(' ＋ ');
+  var hits=index.filter(function(x){var hay=(x.title+' '+x.body+' '+x.cat).toLowerCase();
+   return groups.every(function(g){return g.some(function(t){return hay.indexOf(t)>=0;});});}).slice(0,40);
   if(!hits.length){box.innerHTML='<p>搵唔到「'+esc(raw.trim())+'」嘅結果。試下英文術語（例如 OSPF、VLAN），或者去 AI 導師問。</p>'+
    aiBtn("tutor","AI 導師解釋呢個詞","請用繁體中文解釋 CCNA 概念："+raw.trim());
    bindAIBtns(box);return;}
-  box.innerHTML="<p>搜尋「"+esc(raw.trim())+"」搵到 <b>"+hits.length+"</b> 項結果，撳任何一項即可跳轉：</p>"+hits.map(function(x,i){
+  box.innerHTML="<p>搜尋「"+esc(raw.trim())+"」搵到 <b>"+hits.length+"</b> 項結果，撳任何一項即可跳轉：</p>"+'<p class="small mut">同義詞擴展（中英互通）：'+esc(expanded)+"</p>"+hits.map(function(x,i){
    return '<div class="mini" style="margin:8px 0"><span class="tag">'+esc(x.cat)+"</span>"+
     '<button type="button" class="btn ghost" data-searchgo="'+i+'" style="text-align:left">'+esc(x.title)+" → 去睇</button>"+
     '<br><span class="small mut">'+esc(x.body.slice(0,140))+"</span></div>"}).join("");
@@ -7474,6 +7560,147 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 }
 
 
+/* ============ v1.5.6 優化中心十項 ============ */
+var APP_VERSION="1.5.6";
+function backupNudgeHTML(){
+var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
+var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
+if(!hasProgress)return "";
+if(last&&days<7)return "";
+if(S.backupSnoozeUntil&&Date.now()<S.backupSnoozeUntil)return "";
+return '<div class="card" role="status" style="border:2px solid #f2b705"><h2>💾 進度備份提示</h2>'+
+'<p>'+(last?("你上次匯出備份係 <b>"+days+" 日前</b>。"):("你仲未匯出過進度備份。"))+
+'進度只存呢部裝置，換機/清瀏覽器資料會唔見——匯出 JSON 備份（唔含 AI Key）或者開雲端同步就安心。呢個提示只喺平台內顯示，唔加外部提醒。</p>'+
+'<button type="button" class="btn" id="homebackup">⬇ 即刻匯出備份</button>'+
+'<button type="button" class="btn ghost" onclick="go(\'cloud\')">☁️ 雲端同步</button>'+
+'<button type="button" class="btn ghost" id="backupsnooze">7 日後再提</button></div>';
+}
+function bindBackupNudge(){
+var b=$("homebackup");if(b)b.onclick=function(){$("exportbtn").click();setTimeout(render,600);};
+var s=$("backupsnooze");if(s)s.onclick=function(){S.backupSnoozeUntil=Date.now()+7*86400000;saveRaw();render();toast("好，7 日後先再提備份");};
+}
+function contentAudit(){
+var pool=gapPool(),seen={},dups=[],dist=[0,0,0,0],missing={explain:0,zh:0,opts:0,ans:0},multi=0;
+pool.forEach(function(it){
+var q=it.q,key=String(q[0]||"").trim().toLowerCase().replace(/\s+/g," ");
+if(seen[key])dups.push(q[0]);else seen[key]=1;
+var opts=String(q[2]||"").split("|").filter(function(s){return s.trim()});
+if(opts.length<3)missing.opts++;
+if(!q[1]||String(q[1]).trim().length<2)missing.zh++;
+if(!q[4]||String(q[4]).trim().length<6)missing.explain++;
+if(!Array.isArray(q[3])||!q[3].length||q[3].some(function(a){return a<0||a>=opts.length}))missing.ans++;
+else if(q[3].length>1)multi++;
+else if(dist[q[3][0]]!==undefined)dist[q[3][0]]++;
+});
+var single=dist.reduce(function(a,b){return a+b},0);
+return {total:pool.length,dups:dups,dist:dist,single:single,multi:multi,missing:missing,
+distPct:dist.map(function(n){return single?Math.round(n/single*100):0})};
+}
+function renderOptimize(){
+var last=S.lastBackupAt?new Date(S.lastBackupAt).toLocaleString():"未匯出過";
+var h='<div class="card hero"><h2>🛠️ 優化中心（v1.5.6）</h2>'+
+'<p>首屏簡化、搜尋同義詞、無障礙、離線檢查、內容審計、備份提示、錯誤回報、效能、iPad 版面、更新去重——十項全部本機運作，唔加外部提醒，保留 v2.0 主線、零基礎、無廣告。</p></div>';
+/* 1 首屏 */
+h+='<div class="card"><h2>1️⃣ 首屏簡化</h2><p>首頁而家一粒大掣「一掣開始今日任務」直入每節流程；其他入口、進度分析、更多溫習入口分組收起（details），首屏只突出今日任務，唔逼唔長。</p>'+
+'<button type="button" class="btn" onclick="go(\'home\')">🏠 返首頁睇效果</button></div>';
+/* 2 搜尋 */
+h+='<div class="card"><h2>2️⃣ 全平台搜尋加強（同義詞中英）</h2><p>打「子網」搵到 subnet 考點，打「router」搵到路由器講解；搜尋結果會顯示同義詞擴展，唔會黑箱。</p>'+
+'<button type="button" class="btn" onclick="window.__searchQ=\'子網\';go(\'search\')">🔍 試搜「子網」</button>'+
+'<button type="button" class="btn ghost" onclick="window.__searchQ=\'router\';go(\'search\')">🔍 試搜「router」</button></div>';
+/* 3 無障礙 */
+h+='<div class="card"><h2>3️⃣ 無障礙</h2>'+
+'<p>鍵盤：<span class="kbd">Tab</span> 逐個掣行（焦點有黃框）、頁頂有「跳去主要內容」；快捷鍵 <span class="kbd">/</span> 搜尋、<span class="kbd">h</span> 首頁、<span class="kbd">l</span> 每節流程、<span class="kbd">m</span> 模擬考（打字時唔會誤觸）。螢幕閱讀器：主要區/導航有標籤、目前頁有 aria-current、提示訊息 aria-live。</p>'+
+'<label class="checkline"><input type="checkbox" id="optcontrast" '+(S.prefs.contrast?"checked":"")+'> 高對比</label>'+
+'<label class="checkline"><input type="checkbox" id="optreduced" '+(S.prefs.reduced?"checked":"")+'> 減少動畫（亦跟系統 prefers-reduced-motion）</label>'+
+'<label class="checkline"><input type="checkbox" id="optbig" '+(S.prefs.big?"checked":"")+'> 大字體</label></div>';
+/* 4 離線 */
+h+='<div class="card"><h2>4️⃣ 離線包完整性檢查</h2><p>檢查 service worker、快取、網絡狀態同本機進度大小。誠實講：首次開啟需要網絡，之後已快取內容可離線；外部影片/AI/雲端離線用唔到。</p>'+
+'<button type="button" class="btn" id="offlinecheck">🔎 即刻檢查離線包</button><div id="offlineresult" aria-live="polite"></div></div>';
+/* 5 內容審計 */
+h+='<div class="card"><h2>5️⃣ 內容質素審計</h2><p>即時掃描全部題庫：重複題、正確答案位置分佈、詳解/翻譯/選項缺失。撳掣先計（延遲運算，唔拖慢開頁）。</p>'+
+'<button type="button" class="btn" id="auditrun">🧾 執行內容審計</button><div id="auditresult" aria-live="polite"></div></div>';
+/* 6 備份 */
+h+='<div class="card"><h2>6️⃣ 進度備份自動提示</h2><p>上次匯出備份：<b>'+esc(last)+'</b>。有進度而超過 7 日未備份，首頁會溫和提示一次，可揀 7 日後再提；只喺平台內，唔加外部提醒。</p>'+
+'<button type="button" class="btn" id="optbackup">⬇ 匯出備份（唔含 AI Key）</button>'+
+'<button type="button" class="btn ghost" onclick="go(\'cloud\')">☁️ 雲端同步</button></div>';
+/* 7 錯誤回報 */
+h+='<div class="card"><h2>7️⃣ 錯誤回報一掣複製</h2><p>寫低邊度出問題，撳掣複製一份回報（版本、目前頁面、螢幕大小、瀏覽器）貼俾 Muse。唔含姓名、進度、AI Key 或任何個人資料。</p>'+
+'<label>問題描述<textarea id="bugdesc" placeholder="例如：iPad 橫向撳模擬考，計時器遮住題目"></textarea></label>'+
+'<button type="button" class="btn" id="bugcopy">📋 複製錯誤回報</button></div>';
+/* 8 效能 */
+h+='<div class="card"><h2>8️⃣ 載入效能（延遲渲染）</h2><p>大區卡片用 content-visibility 延遲渲染（捲到先畫）、搜尋索引第一次搜尋先建立、內容審計撳掣先計、首頁分組收起減少首屏節點。</p>'+
+'<button type="button" class="btn" id="perfrun">⚡ 量度目前頁面</button><div id="perfresult" aria-live="polite"></div></div>';
+/* 9 iPad */
+h+='<div class="card"><h2>9️⃣ iPad 橫直向版面</h2><p>直向（641–900px）：目錄抽屜加闊、卡片放寬；橫向（901–1180px）：雙欄主區限闊留呼吸位、表格唔溢出；分屏窄窗跟手機單欄，頂部唔擠。真機版面仍要你 iPad 實試確認。</p></div>';
+/* 10 更新去重 */
+h+='<div class="card"><h2>🔟 更新通知去重</h2><p>目前版本 <b>v'+APP_VERSION+'</b>。新版本提示同一版本只溫和顯示一次，揀「稍後」7 日內唔再彈、「跳過此版」永不重彈；每日最多檢查一次，離線靜默唔騷擾。</p>'+
+'<button type="button" class="btn ghost" id="updcheck">🔔 即刻檢查更新</button></div>';
+$("main").innerHTML=h;
+$("optcontrast").onchange=function(){S.prefs.contrast=this.checked;save();applyPrefs();renderNav();toast(this.checked?"高對比已開":"高對比已關");};
+$("optreduced").onchange=function(){S.prefs.reduced=this.checked;save();applyPrefs();renderNav();toast(this.checked?"減少動畫已開":"減少動畫已關");};
+$("optbig").onchange=function(){S.prefs.big=this.checked;S.prefs.fontSize=this.checked?"large":"normal";save();applyPrefs();renderNav();toast(this.checked?"大字體已開":"大字體已關");};
+$("offlinecheck").onclick=function(){
+var box=$("offlineresult");box.innerHTML="<p>檢查中…</p>";
+var lines=[];
+lines.push("網絡狀態："+(navigator.onLine?"🟢 線上":"🔴 離線（已快取內容照用）"));
+lines.push("Service Worker 支援："+("serviceWorker" in navigator?"✅ 支援":"❌ 此瀏覽器唔支援，離線靠瀏覽器快取"));
+var lsSize=0;try{lsSize=(localStorage.getItem(LSKEY)||"").length;}catch(e){}
+lines.push("本機進度大小：約 "+Math.round(lsSize/102.4)/10+" KB（存裝置，唔上傳）");
+lines.push("安裝提示："+(window.__deferredInstall?"✅ 可安裝做 WebApp":"用瀏覽器選單「加入主畫面」安裝"));
+function done(){box.innerHTML="<ul>"+lines.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"+
+'<p class="small mut">檢查只讀本機狀態，唔上傳任何嘢。</p>';}
+if("caches" in window){caches.keys().then(function(keys){
+lines.push("離線快取："+(keys.length?("✅ "+keys.length+" 個快取（"+keys.join("、")+"）"):"⚠️ 未有快取，重新整理一次等佢建立"));
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller)lines.push("目前頁面由 Service Worker 控制：✅ 離線重開有保障");
+done();
+}).catch(function(){lines.push("離線快取：⚠️ 讀唔到快取清單");done();});}
+else{lines.push("離線快取：❌ 此瀏覽器唔支援 Cache API");done();}
+};
+$("auditrun").onclick=function(){
+var t0=performance.now(),a=contentAudit(),ms=Math.round(performance.now()-t0);
+var balanced=a.distPct.every(function(p){return p>=15&&p<=40});
+$("auditresult").innerHTML=
+"<p>掃描 <b>"+a.total+"</b> 題（"+ms+"ms）：重複題 <b>"+a.dups.length+"</b> 條；"+
+"詳解缺失 <b>"+a.missing.explain+"</b>、中文翻譯缺失 <b>"+a.missing.zh+"</b>、選項不足 <b>"+a.missing.opts+"</b>、答案索引錯誤 <b>"+a.missing.ans+"</b>。</p>"+
+"<p>單選正確答案位置分佈（共 "+a.single+" 題，另多選 "+a.multi+" 題）：A "+a.dist[0]+"（"+a.distPct[0]+"%）、B "+a.dist[1]+"（"+a.distPct[1]+"%）、C "+a.dist[2]+"（"+a.distPct[2]+"%）、D "+a.dist[3]+"（"+a.distPct[3]+"%）——"+
+(balanced?"✅ 分佈均衡，唔會俾人估中位置規律。":"⚠️ 分佈偏側，下一批內容更新會再平衡。")+"</p>"+
+(a.dups.length?("<p>重複題目：</p><ul>"+a.dups.slice(0,10).map(function(d){return "<li>"+esc(d)+"</li>"}).join("")+"</ul>")
+:"<p>✅ 無完全重複題目。</p>")+
+'<p class="small mut">審計即時喺你裝置計，結果唔上傳；發現缺失會排入下一批修復，唔會即場改你進度。</p>';
+};
+$("optbackup").onclick=function(){$("exportbtn").click();setTimeout(renderOptimize,600);};
+$("bugcopy").onclick=function(){
+var desc=($("bugdesc").value||"").trim()||"（未填描述）";
+var txt="\n版本：v"+APP_VERSION+"\n頁面："+view.name+
+"\n螢幕："+window.innerWidth+"x"+window.innerHeight+
+"\n瀏覽器："+navigator.userAgent+
+"\n問題："+desc+"\n（此回報不含姓名、進度、AI Key 或個人資料）";
+copyText(txt,"📋 錯誤回報已複製，貼俾 Muse 就得");
+};
+$("perfrun").onclick=function(){
+var nodes=document.querySelectorAll("*").length;
+var cards=document.querySelectorAll("main>.card,main>details.group").length;
+var nav=performance.getEntriesByType?performance.getEntriesByType("navigation")[0]:null;
+$("perfresult").innerHTML="<ul>"+
+"<li>目前頁面 DOM 節點："+nodes+" 個</li>"+
+"<li>延遲渲染大區："+cards+" 個（content-visibility，捲到先畫）</li>"+
+(nav?"<li>今次載入：約 "+Math.round(nav.duration)+"ms（裝置/網絡而定）</li>":"")+
+"<li>搜尋索引：第一次搜尋先建立，唔拖慢開頁</li></ul>";
+};
+$("updcheck").onclick=function(){
+if(window.UpdateCheck&&window.UpdateCheck.checkNow){window.UpdateCheck.checkNow();toast("🔔 已檢查更新，有新版會溫和提示一次");}
+else toast("更新檢查未就緒，重新整理後再試");
+};
+}
+/* 鍵盤快捷鍵（打字時唔觸發） */
+document.addEventListener("keydown",function(e){
+var tag=(e.target&&e.target.tagName)||"";
+if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||e.metaKey||e.ctrlKey||e.altKey)return;
+if(e.key==="/"){e.preventDefault();go("search");}
+else if(e.key==="h"||e.key==="H")go("home");
+else if(e.key==="l"||e.key==="L")go("lesson");
+else if(e.key==="m"||e.key==="M"){view.mock=1;go("mock");}
+});
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -7535,9 +7762,12 @@ function render(){
  else if(view.name==="deepen")renderDeepen();
  else if(view.name==="finale")renderFinale();
  else if(view.name==="gap")renderGap();
+ else if(view.name==="optimize")renderOptimize();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
+ Array.prototype.forEach.call(document.querySelectorAll("#side button"),function(b){
+ if(b.classList.contains("on"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
  updatePace();
 }
 $("examdate").addEventListener("change",function(){
@@ -7572,6 +7802,7 @@ $("exportbtn").onclick=function(){
  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="ccna-progress-backup.json";a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ S.lastBackupAt=Date.now();S.backupSnoozeUntil=0;saveRaw();
  toast("⬇ 已匯出進度備份（不含 AI Key）");
 };
 $("importbtn").onclick=function(){$("importfile").click()};
@@ -7602,7 +7833,7 @@ cloudAutoCheckOnOpen();startReminderLoop();
 <!-- update-check:start -->
 <script>
 (function(){try{
-var CUR="1.5.2",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.5.6",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
@@ -7611,7 +7842,7 @@ var T={"zh-Hant":{t:"有新版本",u:"立即更新",l:"稍後提醒",s:"跳過�
 "zh-Hans":{t:"有新版本",u:"立即更新",l:"稍后提醒",s:"跳过此版",c:"关闭",f:"检查频率",d:"每日",w:"每周",o:"关闭检查"},
 "en":{t:"New version available",u:"Update now",l:"Remind me later",s:"Skip this version",c:"Close",f:"Check frequency",d:"Daily",w:"Weekly",o:"Off"}};
 function cmp(a,b){a=a.replace(/^v/,"").split(".").map(Number);b=b.replace(/^v/,"").split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0}
-function show(info){if(document.getElementById("uc2-banner"))return;var L=lang(),t=T[L];
+function show(info){if(document.getElementById("uc2-banner"))return;if(ls("_shown")===info.version&&Date.now()-(+ls("_shownAt")||0)<7*864e5)return;ls("_shown",info.version);ls("_shownAt",String(Date.now()));var L=lang(),t=T[L];
 var notes=(info.notes&&(info.notes[L]||info.notes["zh-Hant"]))||"";
 var bar=document.createElement("div");bar.id="uc2-banner";bar.setAttribute("role","status");bar.setAttribute("aria-live","polite");
 bar.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#123332;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:16px;line-height:1.5;max-width:720px;margin:0 auto";

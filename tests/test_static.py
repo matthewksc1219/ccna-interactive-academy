@@ -24,6 +24,7 @@ check("deepening training x10", "renderDeepen" in html and "深化訓練十項" 
 check("finale x10 + hk registration", "renderFinale" in html and "入門診斷測" in html and "香港報名考試指引" in html and "Pearson VUE" in html and "唔代報名付款" in html)
 check("finale extra five", "考試中心路線規劃" in html and "費用預算計算器" in html and "特殊安排申請指引" in html and "Credly" in html and "持續進修基金" in html)
 check("gap batch v1.5.5", "renderGap" in html and "GAP_QUIZ" in html and "全真 120 分鐘長卷" in html and "Adaptive 組卷" in html and "Objective 逐點" in html and "Boson" in html)
+check("optimize v1.5.6 x10", "renderOptimize" in html and "優化中心（v1.5.6）" in html and "一掣開始今日任務" in html and "SEARCH_SYN" in html and "離線包完整性檢查" in html and "contentAudit" in html and "backupNudgeHTML" in html and "錯誤回報一掣複製" in html and "content-visibility" in html and 'CUR="1.5.6"' in html and "skiplink" in html)
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)

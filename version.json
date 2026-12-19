@@ -1,10 +1,10 @@
 {
-  "version": "1.5.5",
+  "version": "1.5.6",
   "released": "2026-12-19",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "缺口批：題庫+120原創題、全真120分鐘長卷、錯誤選項詳解、objective報告匯出、adaptive組卷、Lab任務+10、影片章節對應、難度分佈報告。",
-    "zh-Hans": "缺口批：题库+120原创题、全真120分钟长卷、错误选项详解、objective报告导出、adaptive组卷、Lab任务+10、影片章节对应、难度分布报告。",
-    "en": "Gap batch: +120 original questions, 120-minute full exam, wrong-option explanations, objective report export, adaptive quiz, +10 lab tasks, video chapter mapping, difficulty distribution."
+    "zh-Hant": "優化批：首屏一掣開始今日任務+分組收起、搜尋同義詞中英、無障礙鍵盤/螢幕閱讀/高對比/減少動畫、離線包檢查、內容質素審計、備份提示、錯誤回報一掣複製、延遲渲染效能、iPad橫直向版面、更新通知去重。",
+    "zh-Hans": "优化批：首屏一键开始今日任务+分组收起、搜索同义词中英、无障碍键盘/屏幕阅读/高对比/减少动画、离线包检查、内容质量审计、备份提示、错误回报一键复制、延迟渲染效能、iPad横竖版面、更新通知去重。",
+    "en": "Optimization batch: one-tap today task + grouped home, bilingual synonym search, accessibility, offline check, content audit, backup nudge, one-tap bug report, lazy rendering, iPad layouts, update dedup."
   }
 }
