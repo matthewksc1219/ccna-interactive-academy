@@ -17,7 +17,8 @@ check("case library", html.count('type:"故障診斷"')+html.count('type:"配置
 check("lab library", html.count('goal:"')>=20)
 check("official format honest", "數量不公開" in html)
 check("no dumps claim", "嚴禁 dumps" in html)
-check("study toolbox x10", "renderStudyTools" in html and "溫習工具箱（十項）" in html and "每日 5 題快測" in html)
+check("exam timer analytics", "mocktimerstats" in html and "計時分析" in html and "緊張模式" in html)
+check("study toolbox x10", "renderStudyTools" in html and "溫習工具箱（十項＋計時分析）" in html and "每日 5 題快測" in html)
 for name, ok in checks:
     print(("PASS " if ok else "FAIL ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)

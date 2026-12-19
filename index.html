@@ -772,7 +772,7 @@ function renderNav(){
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
- h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項）</button>';
+ h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -5949,7 +5949,11 @@ function renderMock(){
  '<p><b>計時漸進：</b><label><input type="radio" name="mocktiming" value="untimed"> 不限時（先熟流程）</label> '+
  '<label><input type="radio" name="mocktiming" value="relaxed"> 寬鬆計時 90 分鐘</label> '+
  '<label><input type="radio" name="mocktiming" value="real"> 真計時 45 分鐘（30 項節奏預演）</label></p>'+
- '<p class="timer" id="mocktimer">--:--</p><p id="mockwarn" class="mut" aria-live="polite"></p>'+
+ '<details open id="mocktimerbox"><summary>⏱️ 考試計時器（可收起）</summary><p class="timer" id="mocktimer" style="font-size:2.2rem">--:--</p>'+
+ '<p id="mocktimerstats" class="small" aria-live="polite">開始後顯示：已用時間、剩餘題數、按目前速度預計完成、平均每題時間。</p>'+
+ '<p><button class="btn ghost" id="mockpause">⏸️ 暫停（只限練習模式）</button> '+
+ '<label class="checkline"><input type="checkbox" id="mockcalm"> 😌 緊張模式：隱藏秒數，只顯示進度</label></p></details>'+
+ '<p id="mockwarn" class="mut" aria-live="polite"></p>'+
  '<button class="btn" id="mockstart">▶️ 開始作答</button><div id="mockbody"></div></div>'+calmHTML();
  bindCalm($("main"));
  Array.prototype.forEach.call(document.querySelectorAll('input[name="mocktiming"]'),function(r){
@@ -5980,16 +5984,37 @@ function renderMock(){
    b.addEventListener("dragover",function(e){e.preventDefault();});
    b.addEventListener("drop",function(e){e.preventDefault();assign();});});
   Array.prototype.forEach.call(document.querySelectorAll("[data-instant]"),function(b){
-   b.onclick=function(){var i=+b.getAttribute("data-instant"),r=scoreMockItem(items[i],i);
+   b.onclick=function(){var i=+b.getAttribute("data-instant");markItem(i);var r=scoreMockItem(items[i],i);
     $("instant"+i).innerHTML='<div class="explain"><b>'+r.score+' / '+items[i].pts+' 分</b> '+r.detail+'</div>';};});
   var left=timingVal==="real"?45*60:timingVal==="relaxed"?90*60:0,elapsed=0,qStart=Date.now();
+  var itemTimes={},lastMark=Date.now(),paused=false,pauseStart=0;
+  function markItem(i){if(itemTimes[i]!==undefined)return;var now=Date.now();
+   itemTimes[i]=Math.max(1,Math.round((now-lastMark)/1000));lastMark=now;}
+  function answeredCount(){return Object.keys(itemTimes).length;}
+  function avgSec(){var v=Object.keys(itemTimes).map(function(k){return itemTimes[k]});
+   return v.length?Math.round(v.reduce(function(a,b){return a+b},0)/v.length):null;}
+  $("mockpause").onclick=function(){
+   if(!practice){toast("考試模式唔可以暫停（似真考場）；練習模式先可以。");return;}
+   paused=!paused;
+   if(paused){pauseStart=Date.now();this.textContent="▶️ 繼續";}
+   else{lastMark+=Date.now()-pauseStart;this.textContent="⏸️ 暫停（只限練習模式）";}
+   toast(paused?"已暫停，唔計時":"繼續作答");};
+  $("mockcalm").onchange=function(){var el=$("mocktimer");if(el)el.style.visibility=this.checked?"hidden":"visible";
+   toast(this.checked?"緊張模式：秒數已隱藏，只睇進度":"秒數顯示返");};
   clearInterval(mockTimer);
   mockTimer=setInterval(function(){
+   if(paused)return;
    elapsed++;if(left>0)left--;
    var el=$("mocktimer");if(!el){clearInterval(mockTimer);return;}
    var show=timingVal==="untimed"?elapsed:left;
    el.textContent=(timingVal==="untimed"?"已用 ":"剩餘 ")+String(Math.floor(show/60)).padStart(2,"0")+":"+String(show%60).padStart(2,"0");
    el.className="timer"+(left>0&&left<300?" hot":"");
+   var _done=answeredCount(),_avg=avgSec(),_remain=items.length-_done;
+   var _eta=_avg?Math.round(_avg*_remain/60):null;
+   var _st=$("mocktimerstats");
+   if(_st)_st.textContent="已用 "+Math.floor(elapsed/60)+" 分 "+(elapsed%60)+" 秒｜已答 "+_done+"/"+items.length+
+    "｜剩餘 "+_remain+" 項"+(_avg?"｜平均每項 "+_avg+" 秒｜按目前速度預計再用約 "+_eta+" 分鐘完成":"｜答第一項後計平均速度")+
+    (practice?"｜練習模式可暫停":"｜考試模式唔暫停");
    var total=timingVal==="real"?45*60:90*60;
    if(timingVal!=="untimed"&&left===Math.floor(total/2))$("mockwarn").textContent="⏰ 時間檢查點：用咗一半時間，做完約一半未？卡題先 flag 跳過。";
    else if(timingVal!=="untimed"&&left===Math.floor(total/4))$("mockwarn").textContent="⏰ 剩四分一時間：返去處理 flag 題，唔留空。";
@@ -5997,7 +6022,11 @@ function renderMock(){
    if(timingVal!=="untimed"&&left<=0){clearInterval(mockTimer);submitMock();}
   },1000);
   Array.prototype.forEach.call(document.querySelectorAll("#mockbody input,#mockbody textarea"),function(inp){
-   inp.addEventListener("change",function(){qStart=Date.now();});});
+   inp.addEventListener("change",function(){qStart=Date.now();
+    var m=(inp.name||"").match(/kq(\d+)/)||(inp.id||"").match(/(\d+)$/);
+    var box=inp.closest?inp.closest(".q"):null;
+    var bm=box&&box.id?box.id.match(/kq(\d+)/):null;
+    if(bm)markItem(+bm[1]);else if(m)markItem(+m[1]);});});
   function submitMock(){
    clearInterval(mockTimer);
    var total=mockTotalPts(items),score=0,byDom={},flagged=[];
@@ -6019,7 +6048,16 @@ function renderMock(){
    score=Math.round(score*10)/10;
    var pct=Math.round(score/total*100);
    if(pct>(S.mockScores[set]||0))S.mockScores[set]=pct;
-   S.mockHistory.push({set:set,score:pct,ts:Date.now(),mode:practice?"practice":"exam",timing:timingVal});
+   var _times=items.map(function(x,i){return {i:i+1,kind:x.kind,sec:itemTimes[i]||null,
+     ok:scoreMockItem(x,i).ok,score:scoreMockItem(x,i).score,pts:x.pts};});
+   var _secs=_times.filter(function(t){return t.sec}).map(function(t){return t.sec}).sort(function(a,b){return a-b});
+   var _avg2=_secs.length?Math.round(_secs.reduce(function(a,b){return a+b},0)/_secs.length):null;
+   var _med=_secs.length?_secs[Math.floor(_secs.length/2)]:null;
+   var _slow=_times.filter(function(t){return t.sec}).sort(function(a,b){return b.sec-a.sec}).slice(0,5);
+   var _byKind={};_times.forEach(function(t){if(!t.sec)return;
+     if(!_byKind[t.kind])_byKind[t.kind]={n:0,sec:0};_byKind[t.kind].n++;_byKind[t.kind].sec+=t.sec;});
+   S.mockHistory.push({set:set,score:pct,ts:Date.now(),mode:practice?"practice":"exam",timing:timingVal,
+     elapsedSec:elapsed,avgSec:_avg2,medianSec:_med,slowest:_slow,byKind:_byKind,itemTimes:_times});
    save();markStudy();renderNav();updatePace();
    var weakDom=Object.keys(byDom).sort(function(a,b){return byDom[a].score/byDom[a].pts-byDom[b].score/byDom[b].pts})[0];
    $("mockresult").innerHTML='<div class="card"><h3>成績：'+score+' / '+total+'（'+pct+'%）</h3>'+
@@ -6029,6 +6067,11 @@ function renderMock(){
    '</table></div>'+confidenceCalibrationHTML()+
    '<p>'+(pct>=85?"🏅 好扎實，保持節奏。":pct>=65?"接近就緒，跟弱點傳送門補一補。":"呢套係診斷，唔係判決。錯題已排延遲重測，逐個領域補返。")+'</p>'+
    (flagged.length?'<p>🚩 你 flag 咗第 '+flagged.join("、")+' 項，復盤先睇呢啲。</p>':"")+
+   '<h3>⏱️ 計時分析（慢唔扣分，只俾策略）</h3><p>總用時 '+Math.floor(elapsed/60)+' 分 '+(elapsed%60)+' 秒'+
+   (_avg2?'｜平均每項 <b>'+_avg2+' 秒</b>｜中位數 <b>'+_med+' 秒</b>':'｜未有每項計時紀錄')+'</p>'+
+   (_slow.length?'<p>最慢 5 項：'+_slow.map(function(t){return '第'+t.i+'項('+t.kind+') '+t.sec+'秒'+(t.ok&&t.sec>120?'（答啱但太慢，練熟流程可慳時間）':'')}).join('、')+'</p>':"")+
+   '<p>邊類最耗時間：'+Object.keys(_byKind).map(function(k){return k+' 平均 '+Math.round(_byKind[k].sec/_byKind[k].n)+' 秒/項'}).join('、')+'</p>'+
+   '<p>時間分配建議：單項超過 2 分鐘未有頭緒就 flag 跳題；case/lab 先做有把握步驟攞部分分；最後 5 分鐘返去 flag 題，唔留空。</p>'+
    '<h3>弱點傳送門</h3><button class="btn" onclick="openCase(nextCase().id)">🧩 做弱點 case</button>'+
    '<button class="btn ghost" onclick="go(\'weakquiz\')">🎯 弱點組卷</button>'+
    '<button class="btn ghost" onclick="go(\'review\')">📅 復盤＋延遲重測</button>'+
@@ -6355,7 +6398,7 @@ function renderExamDay(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);};
 }
 
-/* ============ v1.5.3 溫習工具箱（十項） ============ */
+/* ============ v1.5.3 溫習工具箱（十項＋計時分析） ============ */
 var CMD_HANDBOOK=[
 ["查 VLAN","show vlan brief","睇邊啲 port 入邊個 VLAN；active 先算生效"],
 ["查 Trunk","show interfaces trunk","睇 trunk port、allowed VLAN、native VLAN"],
@@ -6409,7 +6452,7 @@ function renderStudyTools(){
  var seed=0;today.split("").forEach(function(c){seed+=c.charCodeAt(0);});
  var daily=[];for(var i=0;i<5;i++){var m=MODS[(seed+i*5)%12];daily.push({m:m,q:m.quiz[(seed+i*7)%m.quiz.length]});}
  var weak=weakMods();
- var h='<div class="card hero"><h2>🧰 溫習工具箱（十項）</h2><p>零基礎、即時評分、全部本機運作。每日 5 題只喺平台內顯示，唔加外部提醒。</p></div>';
+ var h='<div class="card hero"><h2>🧰 溫習工具箱（十項＋計時分析）</h2><p>零基礎、即時評分、全部本機運作。每日 5 題只喺平台內顯示，唔加外部提醒。</p></div>';
  /* 1 詞典 */
  h+='<div class="card"><h3>1️⃣ 術語詞典即點即查（'+gloss.length+' 詞）</h3><p><input id="stglossq" type="search" placeholder="搜尋英文或中文…" style="width:min(420px,100%);padding:10px"></p><div id="stgloss"></div></div>';
  /* 2 指令手冊 */
@@ -6441,6 +6484,18 @@ function renderStudyTools(){
  '<p>題目 <input id="stquizq" style="padding:10px;width:min(420px,100%)"><br>選項（| 分隔）<input id="stquizo" style="padding:10px;width:min(420px,100%)"> 答案編號(0起) <input id="stquiza" type="number" value="0" style="width:60px;padding:10px"> <button class="btn" id="stquizadd">加入題目（'+S.myQuiz.length+'）</button></p>'+
  '<div id="stmylist"></div><p><button class="btn ghost" id="stexport">⬇ 匯出 JSON</button> <button class="btn ghost" id="stimport">⬆ 匯入（貼下面）</button></p>'+
  '<textarea id="stjson" style="width:100%;min-height:90px" placeholder="匯出內容會出現喺度；匯入就貼 JSON 入嚟再撳匯入"></textarea></div>';
+ /* 11 計時歷史趨勢 */
+ var hist=(S.mockHistory||[]).slice(-8);
+ h+='<div class="card"><h3>1️⃣1️⃣ 考試計時分析（歷史趨勢）</h3>'+
+ '<p class="small mut">模擬考入面有大字計時器（可收起）、已用/剩餘、預計完成、檢查點；練習模式可暫停，考試模式唔暫停；緊張模式可隱藏秒數。</p>'+
+ (hist.length?'<div class="tblwrap"><table><tr><th>日期</th><th>卷</th><th>分數</th><th>總用時</th><th>平均/項</th><th>中位數</th></tr>'+
+  hist.map(function(m){return '<tr><td>'+new Date(m.ts).toLocaleDateString("zh-HK")+'</td><td>'+m.set+'</td><td>'+m.score+'%</td><td>'+
+   (m.elapsedSec?Math.floor(m.elapsedSec/60)+"分"+(m.elapsedSec%60)+"秒":"—")+'</td><td>'+(m.avgSec?m.avgSec+"秒":"—")+
+   '</td><td>'+(m.medianSec?m.medianSec+"秒":"—")+'</td></tr>'}).join("")+'</table></div>'+
+  '<p>速度 vs 正確率：'+hist.map(function(m){return (m.avgSec?m.avgSec+"秒/項":"未計時")+" → "+m.score+"%"}).join("；")+
+  '。慢唔扣分：先求準，流程熟咗速度自然嚟；準備度睇分數同平均時間一齊進步。</p>'
+  :'<p class="mut">未做過模擬考。做完一套，呢度會顯示平均每題時間同趨勢。</p>')+
+ '<p><button class="btn" onclick="view.mock=1;go(\'mock\')">🏆 去模擬考計時</button></p></div>';
  /* 10 專注 */
  h+='<div class="card"><h3>🔟 專注計時＋白噪音</h3><p style="font-size:2rem" id="stfocusclock">25:00</p>'+
  '<p><button class="btn" data-focus="1500">25 分鐘</button> <button class="btn ghost" data-focus="300">5 分鐘</button> '+
