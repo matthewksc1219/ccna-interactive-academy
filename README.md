@@ -71,3 +71,7 @@ python3 scripts/automate.py
 ## 版本
 
 見 [CHANGELOG.md](CHANGELOG.md)。目前版本：1.5.8。
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。
