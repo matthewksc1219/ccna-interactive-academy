@@ -771,6 +771,7 @@ function renderNav(){
  h+='<button data-nav="voice" class="'+(view.name==="voice"?"on":"")+'">🔊 語音溫習</button>';
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
+ h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -6275,6 +6276,84 @@ function renderNotes(){
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("⬇ 已匯出官方重點精華（可列印）");};
 }
 
+/* ---- 考場日全流程 + 學習支援十項 ---- */
+var pomTimer=null;
+function renderExamDay(){
+ var d=daysLeft();
+ var h='<div class="card hero"><h2>🏛️ 考場日全流程預演 + 學習支援</h2>'+
+ '<p>官方規則以 Cisco/Pearson VUE 最新公布為準（核實 '+VERIFIED_DATE+'）：200-301 考試 120 分鐘，題型可包括 multiple choice、drag-and-drop、lablets/performance-based，題數不公開。</p>'+
+ '<ol><li><b>報到：</b>提早到考場，帶齊官方要求證件（以 Pearson VUE 確認電郵為準），存好個人物品。</li>'+
+ '<li><b>介面：</b>先睇教學畫面同時間顯示，唔好急住開始計時題。</li>'+
+ '<li><b>首 2 分鐘：</b>呼吸三次，講口訣「症層證改驗」，第一題讀最後一句。</li>'+
+ '<li><b>卡題：</b>60–90 秒唔識就 flag、揀最似、跳下一題；一半時間檢查進度。</li>'+
+ '<li><b>收尾：</b>剩四分一時間處理 flag，唔留空，交卷前深呼吸。</li></ol>'+
+ '<button class="btn" onclick="go(\'examsim\')">🏛️ 考場介面仿真</button>'+
+ '<button class="btn ghost" onclick="go(\'booking\')">🔟 報考助手</button></div>';
+ h+='<div class="card"><h3>⚡ 英文題幹速讀訓練</h3>'+
+ '<p>關鍵字：<b>MOST</b>（最）、<b>NOT/EXCEPT</b>（否定，圈起）、<b>FIRST</b>（第一步）、<b>Choose TWO</b>（多選逐個判）、<b>secure</b>（揀加密）、<b>persist</b>（儲存）。計時讀題：先讀最後一句，再圈題眼。</p>'+
+ '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流題眼表</button>'+
+ '<button class="btn ghost" onclick="go(\'dictation\')">🎧 術語聽寫</button></div>';
+ h+='<div class="card"><h3>🔢 子網/二進制每日挑戰 + ⌨️ 指令速打縮寫</h3>'+
+ '<p>子網每日 10 題計時，錯因標記（借位/遮罩/網絡地址）。指令縮寫：sh=show、conf t=configure terminal、int=interface、wr=write memory（真 IOS Tab 補全最穩陣）。</p>'+
+ '<button class="btn ghost" onclick="go(\'subnet\')">🔢 子網速算</button>'+
+ '<button class="btn ghost" onclick="go(\'typing\')">⌨️ 指令速打</button>'+
+ '<button class="btn ghost" onclick="go(\'vlab\')">🖥️ 虛擬 Lab</button></div>';
+ h+='<div class="card"><h3>📈 每週模擬報告 + 準備度趨勢（誠實）</h3>'+
+ '<p>準備度 '+readiness().total+'/100；模擬考紀錄 '+(S.mockHistory.length?S.mockHistory.slice(-5).map(function(m){return "卷"+m.set+" "+m.score+"%"}).join(" → "):"未做過")+'。趨勢只作參考，唔保證考試結果。</p>'+
+ '<button class="btn ghost" onclick="go(\'weekly\')">📅 每週報告</button>'+
+ '<button class="btn ghost" onclick="go(\'forecast\')">🔮 信心預測</button></div>';
+ h+='<div class="card"><h3>🍅 疲勞保護：番茄鐘 + 休息 + 輕量日</h3>'+
+ '<p>25 分鐘專注 → 5 分鐘休息；攰就開輕量模式，今日只做 3 項。休息唔係偷懶，係記憶鞏固。</p>'+
+ '<p class="timer" id="pomtime">25:00</p>'+
+ '<button class="btn" id="pomstart">▶️ 開始 25 分鐘</button> <button class="btn ghost" id="pomstop">⏹️ 停止</button> '+
+ '<label class="checkline"><input type="checkbox" id="pomlight" '+(S.lightMode?"checked":"")+'> 輕量模式</label></div>';
+ h+='<div class="card"><h3>🗒️ 我的筆記系統（標籤/搜尋/匯出）</h3>'+
+ '<p><input type="text" id="noteinput" placeholder="寫低你嘅筆記…" style="width:min(360px,100%);padding:10px"> '+
+ '<input type="text" id="notetag" placeholder="標籤（如 OSPF）" style="width:140px;padding:10px"> '+
+ '<button class="btn" id="noteadd">儲存</button></p>'+
+ '<p><input type="search" id="noteq" placeholder="搜尋筆記…" style="padding:10px"> '+
+ '<button class="btn ghost" id="noteexport">⬇ 匯出列印</button></p><div id="notelist"></div></div>';
+ h+='<div class="card"><h3>📦 離線溫習包（誠實清單）</h3>'+
+ '<p>首次開啟需要網絡；其後已快取內容可離線睇（唔係 100% 離線）。出門前：開一次首頁/case/對照表俾快取、匯出對照表精簡包同官方筆記、Anki 匯出翻卡。雲端同步/AI/影片需要網絡。</p>'+
+ '<button class="btn ghost" onclick="go(\'tables\')">📊 對照表匯出</button>'+
+ '<button class="btn ghost" onclick="go(\'notes\')">📝 官方筆記匯出</button>'+
+ '<button class="btn ghost" onclick="go(\'flash\')">🎧 Anki 匯出</button></div>';
+ h+='<div class="card"><h3>📅 報名日期倒數助手（唔代報名付款）</h3>'+
+ '<p>'+(d===null?"未設定考試日期——喺頂部「▸ 配速」設定，系統先倒數配速，唔假設日期。":"距離考試仲有 <b>"+d+"</b> 日。")+
+ ' 報名、付款、改期要你本人喺 Pearson VUE/Cisco 官方做，平台只做倒數同準備清單，唔代辦。</p>'+
+ '<button class="btn ghost" onclick="go(\'booking\')">🔟 報考助手清單</button>'+
+ '<button class="btn ghost" onclick="go(\'planner\')">📅 預備日數計劃</button></div>';
+ h+='<div class="card"><h3>🎓 考後復盤 + 下一步</h3>'+
+ '<p>考完先休息，之後用錯題日記復盤邊啲領域最弱。合格後證書有效期同續證要求以 Cisco 官方為準；下一步可考慮 CCNP 專項（ENARSI/ENCOR 等，以官方考綱為準），或者先用 Packet Tracer/真拓撲深化 Lab。唔好即刻買課程，先睇免費官方資源。</p>'+
+ '<button class="btn ghost" onclick="go(\'review\')">📅 復盤</button>'+
+ '<button class="btn ghost" onclick="go(\'videos\')">🎬 資源中心</button></div>';
+ $("main").innerHTML=h;
+ $("pomstart").onclick=function(){
+  clearInterval(pomTimer);var left=25*60;
+  pomTimer=setInterval(function(){left--;var el=$("pomtime");if(!el){clearInterval(pomTimer);return;}
+   el.textContent=String(Math.floor(Math.max(left,0)/60)).padStart(2,"0")+":"+String(Math.max(left,0)%60).padStart(2,"0");
+   if(left<=0){clearInterval(pomTimer);el.textContent="🍅 完成！休息 5 分鐘，飲水行下。";}},1000);};
+ $("pomstop").onclick=function(){clearInterval(pomTimer);$("pomtime").textContent="25:00";};
+ $("pomlight").onchange=function(){S.lightMode=this.checked;save();toast(this.checked?"🌿 輕量模式開":"輕量模式關");};
+ function drawNotes(){
+  var q=($("noteq").value||"").toLowerCase();
+  var list=(S.myNotes||[]).filter(function(n){return !q||(n.text+" "+n.tag).toLowerCase().indexOf(q)>=0});
+  $("notelist").innerHTML=list.length?list.slice().reverse().map(function(n){
+   return '<p>• <span class="tag">'+esc(n.tag||"無標籤")+'</span> '+esc(n.text)+'</p>'}).join("")
+   :'<p class="mut">未有筆記，寫低第一句你記得嘅。</p>';
+ }
+ drawNotes();
+ $("noteadd").onclick=function(){var v=$("noteinput").value.trim();if(!v)return;
+  if(!S.myNotes)S.myNotes=[];S.myNotes.push({text:v,tag:$("notetag").value.trim(),ts:Date.now()});
+  save();$("noteinput").value="";drawNotes();};
+ $("noteq").oninput=drawNotes;
+ $("noteexport").onclick=function(){
+  var txt=(S.myNotes||[]).map(function(n){return "["+(n.tag||"")+"] "+n.text}).join("\n");
+  var blob=new Blob([txt],{type:"text/plain;charset=utf-8"});var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="ccna-my-notes.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);};
+}
+
 function render(){
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
@@ -6330,6 +6409,7 @@ function render(){
  else if(view.name==="voice")renderVoice();
  else if(view.name==="vlab")renderVLab();
  else if(view.name==="notes")renderNotes();
+ else if(view.name==="examday")renderExamDay();
  else if(view.name==="cloud")renderCloud();
  else if(view.name==="settings")renderSettings();
  else renderHome();
