@@ -379,6 +379,44 @@ nav#side details{margin:8px 0}nav#side summary{cursor:pointer;font-weight:800;mi
 @media(max-width:900px){main{padding:14px 12px 100px}.card{padding:18px 16px}.hero h2{font-size:1.3rem}}
 @media(min-width:901px) and (max-width:1180px){#layout{grid-template-columns:240px minmax(0,1fr)}}
 </style>
+<style id="v163-screenshot-fix">
+/* v1.6.3 截圖修正：防橫向溢出/遮擋，手機頂部簡化 */
+html,body{overflow-x:hidden!important;max-width:100vw;width:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{overflow-wrap:break-word}
+#layout,main,.card,details.group,#pacebar,#thumbbar{max-width:100%;min-width:0}
+#layout{width:100%}
+main{width:100%}
+.card,.hero,details.group{overflow-wrap:anywhere;word-break:break-word}
+.card h2,.card h3,.card p,.card li,.hero h2,.hero p{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.grid,.nc-grid,.setgrid,.ipadgrid,.voicectl{min-width:0}
+.grid>*,.nc-grid>*,.setgrid>*,.ipadgrid>*{min-width:0}
+input,select,textarea,button{max-width:100%}
+#pacebar .row1,#pacebar .row2{min-width:0}
+#pacebar .brand{flex:1 1 auto;min-width:0}
+#pacebar button{flex:none}
+#quicknote{min-height:48px;padding:10px 14px;font-size:.95rem;bottom:calc(78px + env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));max-width:44vw;z-index:69}
+body.kbopen #quicknote{display:none!important}
+#nc-quickpanel{max-width:calc(100vw - 24px)!important}
+.notes-intro{margin-top:10px}
+.notes-intro summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+@media(max-width:640px){
+ #pacebar .vergrp{display:none!important} /* 版本切換入設定頁 */
+ #pacecollapse{display:none!important}
+ #pacebar{padding-left:8px;padding-right:8px}
+ #pacebar .row1{gap:6px}
+ #menubtn{padding:5px 9px}
+ #pacebar .brand{max-width:none;font-size:.98rem}
+ #searchtopbtn,#gearbtn{min-width:44px;padding:5px 8px}
+ #pacebar .row2{flex-wrap:wrap}
+ #pacebar .pill{white-space:normal;flex:0 1 auto}
+ #pacebar .progresswrap{display:none}
+ main{padding-left:10px;padding-right:10px}
+ .card{padding:16px 14px}
+ .hero h2{font-size:1.28rem}
+ #quicknote{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+</style>
 </head>
 <body>
 <a class="skiplink" href="#main">跳去主要內容（鍵盤 Tab 後 Enter）</a>
@@ -868,11 +906,19 @@ function lum(hex){var n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map
 function contrastVsWhite(hex){return (1.05)/(lum(hex)+0.05);}
 var THUMB_OPTS={home:["🏠","今日任務"],flash:["🎧","翻卡"],wrong:["📕","錯題"],mock:["🏆","模擬考"],search:["🔍","搜尋"],
  videos:["🎬","影片"],micro:["⏱️","微學習"],badges:["🏅","徽章"],cloud:["☁️","雲端"],settings:["⚙️","設定"],lesson:["🎓","課程"],mynotes:["🗒️","筆記"],planner:["📅","計劃"],v2:["🚀","v2.0"],cases:["🧩","Case"],zero:["🌱","零基礎"],practice:["🧠","練習"],tables:["📊","對照表"],voice:["🔊","語音"],labs:["⌨️","Lab"]};
+function thumbKeyForView(){
+ var n=view.name;
+ if(n==="home"||n==="search")return "home";
+ if(["lesson","mod","zero","videos","notes","tool3","v2","planner"].indexOf(n)>=0)return "lesson";
+ if(n==="mynotes")return "mynotes";
+ if(["settings","cloud","ipad","notices","migrate","encbackup","qr","booking"].indexOf(n)>=0)return "settings";
+ return "practice";
+}
 function renderThumb(){
  var bar=$("thumbbar");if(!bar)return;
- var five=["home","lesson","practice","mynotes","settings"];
+ var five=["home","lesson","practice","mynotes","settings"],cur=thumbKeyForView();
  bar.innerHTML=five.map(function(k){var o=THUMB_OPTS[k];
-  return '<button data-thumb="'+k+'" class="'+(view.name===k?"on":"")+'">'+o[0]+'<br>'+o[1]+'</button>'}).join("");
+  return '<button data-thumb="'+k+'" class="'+(cur===k?"on":"")+'"'+(cur===k?' aria-current="page"':"")+'>'+o[0]+'<br>'+o[1]+'</button>'}).join("");
  Array.prototype.forEach.call(bar.querySelectorAll("[data-thumb]"),function(b){
   b.onclick=function(){go(b.getAttribute("data-thumb"));};});
 }
@@ -4605,7 +4651,7 @@ function renderSettings(){
   '<p>更新通知未讀：<b>'+unread+'</b> 則。新版本溫和提示、去重、離線靜默。</p>'+
   '<button class="btn ghost" onclick="go(\'notices\')">🔔 開更新通知中心</button>');
  h+=sec("about","ℹ️ 關於","關於 版本 更新 無廣告 開源",
-  '<p><b>Cisco CCNA 200-301 v2.0 主線互動教學平台（零基礎）</b><br>版本 v'+(typeof APP_VERSION!=="undefined"?APP_VERSION:"1.6.2")+'｜無廣告｜原創題目，嚴禁 dumps｜進度只存裝置（除非你自己開雲端同步）。</p>'+
+  '<p><b>Cisco CCNA 200-301 v2.0 主線互動教學平台（零基礎）</b><br>版本 v'+(typeof APP_VERSION!=="undefined"?APP_VERSION:"1.6.3")+'｜無廣告｜原創題目，嚴禁 dumps｜進度只存裝置（除非你自己開雲端同步）。</p>'+
   '<p><button class="btn ghost" id="setcheckupdate">↻ 重新整理檢查新版</button> <button class="btn ghost" onclick="go(\'home\')">🏠 返今日任務</button></p>');
  h+='</div>';
  $("main").innerHTML=h;
@@ -8096,7 +8142,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.6.2";
+var APP_VERSION="1.6.3";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -8324,6 +8370,7 @@ document.addEventListener("keydown",function(e){
  else if(k==="t")go("tables");else if(e.key==="?")go("ipad");
 });
 function render(){
+ renderThumb();if(typeof ensureQuickNote==="function")ensureQuickNote();
  clearInterval(mockTimer);if(typeof caseState!=="undefined")clearInterval(caseState.timer);
  if(view.name==="home")renderHome();
  else if(view.name==="tool1")renderTool1();
@@ -8392,6 +8439,7 @@ function render(){
  else renderHome();
  Array.prototype.forEach.call(document.querySelectorAll("#side button"),function(b){
  if(b.classList.contains("on"))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+ renderThumb();
  if(typeof ensureQuickNote==="function")ensureQuickNote();
  updatePace();
 }
@@ -8507,11 +8555,15 @@ function ensureQuickNote(){var b=$("quicknote");if(!b){b=document.createElement(
    $("nc-quicksave").onclick=function(){var v=$("nc-quicktext").value.trim();if(!v){toast("寫少少先存啦");return}
     var now=Date.now();ncNotes().push({id:ncId(),title:v.slice(0,40),body:v,tags:"快速記",pin:false,color:"yellow",linkType:c.type,linkLabel:c.label,imgIds:[],ts:now,updated:now,srsStage:0,srsDue:now+86400000});
     save();d.remove();toast("💾 快速記已存（聽日入重溫）")};}}
+ if(!window.__kbGuard){window.__kbGuard=true;
+  document.addEventListener("focusin",function(e){if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add("kbopen")});
+  document.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!/INPUT|TEXTAREA|SELECT/.test(a.tagName))document.body.classList.remove("kbopen")},60)});}
  b.style.display=view.name==="mynotes"?"none":"block"}
 function renderMyNotes(){var notes=ncNotes();
  var tags={};notes.forEach(function(n){(n.tags||"").split(/[,，\s]+/).forEach(function(t){if(t)tags[t]=1})});
  var editing=notes.filter(function(n){return n.id===ncState.editId})[0]||null;
- var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.6.2 筆記改善十項）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。十項：快速記浮動掣、多頁手寫／螢光筆／方格紙／相上標註、本機 OCR、語音加強、AI／本機整理、1/3/7/14 日重溫、搜尋顏色分類、小冊／逐課／Anki 匯出、同步衝突提示、考前最弱 20 精華包。</p></div>';
+ var h='<div class="card hero"><h2>🗒️ 我的筆記</h2><p>打字、手寫、上載圖片、語音轉文字都得，只存你呢部裝置。</p>'+
+ '<details class="guide notes-intro"><summary>展開說明：私隱同功能</summary><p>我的筆記中心（筆記改善十項）：有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。十項：快速記浮動掣、多頁手寫／螢光筆／方格紙／相上標註、本機 OCR、語音加強、AI／本機整理、1/3/7/14 日重溫、搜尋顏色分類、小冊／逐課／Anki 匯出、同步衝突提示、考前最弱 20 精華包。</p></details></div>';
  h+='<div class="card"><h3>'+(editing?"✏️ 編輯筆記":"➕ 新增筆記")+'</h3>'+
  '<label>標題<input class="nc-input" id="nc-title" placeholder="例如：OSPF 鄰居卡住點查" value="'+esc(editing?editing.title:"")+'"></label>'+
  '<label>內容（打字，或者用 Pencil Scribble 手寫轉文字）<textarea id="nc-body" style="min-height:130px;font-size:16px" placeholder="用自己說話寫低…">'+esc(editing?editing.body:"")+'</textarea></label>'+
@@ -8543,7 +8595,7 @@ function renderMyNotes(){var notes=ncNotes();
  '<p><select class="nc-input" id="nc-tagf"><option value="">全部標籤</option>'+Object.keys(tags).map(function(t){return '<option'+(ncState.tag===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select>'+
  '<select class="nc-input" id="nc-colorf" aria-label="顏色分類篩選">'+NC_COLORS.map(function(x){return '<option value="'+x[0]+'"'+(ncState.colorCat===x[0]?" selected":"")+'>'+(x[0]?x[1]:"全部顏色")+'</option>'}).join("")+'</select>'+
  '<select class="nc-input" id="nc-sort" aria-label="排序"><option value="new">最新優先</option><option value="due">到期重溫優先</option><option value="weak">最弱優先</option><option value="pin">釘選優先</option></select></p>'+
- '<p class="small mut" id="nc-duesummary"></p>'
+ '<p class="small mut" id="nc-duesummary"></p>'+
  '<p><button class="btn ghost nc-big" id="nc-export">⬇️ 匯出備份（連圖片）</button>'+
  '<label class="btn ghost nc-big" style="display:inline-block">⬆️ 匯入備份<input type="file" id="nc-import" accept="application/json" hidden></label>'+
  '<button class="btn ghost nc-big" id="nc-print">🖨️ 列印筆記</button>'+
@@ -8792,7 +8844,7 @@ function ncOCR(){var x=ncState.pending[0];
  toast("呢部裝置瀏覽器唔支援本機 OCR（無 TextDetector/Tesseract），唔會上傳相片去雲端辨識。請手動打字、語音轉文字，或用 iPad 相簿 Live Text 複製貼上。")}
 
 window.renderMyNotes=renderMyNotes;window.ensureQuickNote=ensureQuickNote;
-var CUR="1.6.2",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.6.3",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}

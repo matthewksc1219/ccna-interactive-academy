@@ -1,10 +1,10 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "released": "2026-12-20",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "統一⚙️設定頁（頂部齒輪+左側目錄）：考試/顯示/iPad/語音雙聲/AI Key最多5槽/雲端/資料備份/通知更新/關於分組摺疊連搜尋設定，散落設定改連結去設定頁，舊設定遷移唔遺失。頁面簡化十項：首頁只留今日任務開始掣進度、底部5大掣今日課程練習筆記設定、一般模式簡潔進階收更多工具、頂部縮細首屏見內容、卡片分組摺疊、課堂四步一條線上下步大掣、搜尋置頂、留呼吸空間、iPad橫雙欄直單欄。功能唔刪只收起。保留v2主線零基礎無廣告筆記case每日90分鐘，暫唔加外部提醒。",
+    "zh-Hant": "截圖修正：全站防橫向溢出（overflow-x hidden、box-sizing、word-break、min-width:0），筆記標題縮短、藍色介紹摺疊一行展開，快速記細掣避輸入框同鍵盤（打字時自動隱藏、筆記頁唔顯示），手機頂部收起 v1.1/v2.0 切換入設定頁只留目錄標題搜尋設定，底部高亮跟當前頁。保留全部功能。",
     "zh-Hans": "每课至少3个不同行业Case：12模块共39个原创case，模块页入口、按行业/模块筛选、今日任务行业轮换、引导版逐步即时评分。",
-    "en": "Unified Settings page with grouped searchable sections; page simplification x10 (simple home, 5-button bottom bar, collapsed tools/cards, compact header, search on top, iPad layouts). Features kept, only collapsed."
+    "en": "Screenshot fixes: no horizontal overflow, short notes title with collapsed intro, smaller quick-note button hidden while typing/on notes page, mobile header hides version switch (in Settings), bottom bar highlight follows current page."
   }
 }
