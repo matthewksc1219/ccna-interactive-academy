@@ -1,10 +1,10 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "released": "2026-12-20",
   "url": "https://github.com/matthewksc1219/ccna-interactive-academy",
   "notes": {
-    "zh-Hant": "每課至少3個不同行業Case Reference：12模塊共39個原創case（舊20整合擴充+新19），行業輪換學校/SEN、NGO、零售、診所、教會、物流、酒店、政府、製造、金融、餐飲、物業；模塊頁直接列本課case，Case中心按行業/模塊篩選搜尋，今日任務行業輪換，引導版逐步即時評分、考試版、症層證改驗、常見錯誤。保留v2主線零基礎無廣告每日90分鐘筆記中心iPad語音雙聲暫唔加外部提醒。 筆記改善十項 v1.6.1：快速記浮動掣、多頁手寫螢光筆方格紙相上標註、本機OCR（唔支援誠實提示唔上傳）、語音連續轉文字加強、AI整理（有Key先雲端要確認、無Key本機規則唔扮AI）、筆記間隔重溫1/3/7/14、搜尋顏色分類排序、匯出小冊PDF/逐課/Anki、同步衝突提示、考前最弱20精華包。全部本機唔上傳冇廣告。",
+    "zh-Hant": "統一⚙️設定頁（頂部齒輪+左側目錄）：考試/顯示/iPad/語音雙聲/AI Key最多5槽/雲端/資料備份/通知更新/關於分組摺疊連搜尋設定，散落設定改連結去設定頁，舊設定遷移唔遺失。頁面簡化十項：首頁只留今日任務開始掣進度、底部5大掣今日課程練習筆記設定、一般模式簡潔進階收更多工具、頂部縮細首屏見內容、卡片分組摺疊、課堂四步一條線上下步大掣、搜尋置頂、留呼吸空間、iPad橫雙欄直單欄。功能唔刪只收起。保留v2主線零基礎無廣告筆記case每日90分鐘，暫唔加外部提醒。",
     "zh-Hans": "每课至少3个不同行业Case：12模块共39个原创case，模块页入口、按行业/模块筛选、今日任务行业轮换、引导版逐步即时评分。",
-    "en": "At least 3 industry cases per lesson: 39 original cases across 12 modules, industry/module filters, daily industry rotation, guided step-by-step instant feedback."
+    "en": "Unified Settings page with grouped searchable sections; page simplification x10 (simple home, 5-button bottom bar, collapsed tools/cards, compact header, search on top, iPad layouts). Features kept, only collapsed."
   }
 }

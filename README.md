@@ -51,7 +51,7 @@
 - **iPhone／iPad 移動端優化**：頂部緊湊摺疊（首屏即見學習內容）、底部拇指熱區、目錄抽屜、大觸控掣、翻卡滑動、子網大鍵盤、PWA 分平台引導、深色跟系統；iPad 直橫向版面適配
 
 - **個人雲端同步（Google Drive／OneDrive）**：連用家自己嘅雲端帳戶同步學習進度，跨 iPhone／iPad／MacBook／Android。Google Drive 用 Google Identity Services＋`drive.file` 最小權限（只存取本程式建立嘅備份檔，唔睇你其他檔案）；OneDrive 用 MSAL＋Microsoft Graph `Files.ReadWrite.AppFolder`（只存取應用程式專用資料夾）。用家自帶 Client ID，平台內有逐步申請引導；Client ID 只存用戶裝置，同步檔唔含 AI Key／密碼／Client ID。支援手動上載／下載還原、版本備份同可選自動同步；唔連接雲端，本機功能照常完整，進度照存裝置
-- **個人化設定中心**：主題／深色、字體大小、版面密度、一般／進階模式、語言、學習偏好（每日分鐘／提醒）、無障礙（高對比／減少動畫）集中設定，記住選擇並可跟進度一齊雲端同步
+- **⚙️ 設定頁（v1.6.2）**：考試／顯示／iPad／語音雙聲／AI Key（最多 5 槽）／雲端／資料備份／通知更新／關於分組摺疊連搜尋設定，全部設定收喺一頁；頁面簡化十項（首頁只留今日任務、底部 5 大掣、一般模式收起進階工具、頂部縮細、卡片摺疊、搜尋置頂），功能唔刪只收起
 
 ## 私隱與原則
 
@@ -74,7 +74,7 @@ python3 scripts/automate.py
 
 ## 版本
 
-見 [CHANGELOG.md](CHANGELOG.md)。目前版本：1.6.1。
+見 [CHANGELOG.md](CHANGELOG.md)。目前版本：1.6.2。
 
 ## 授權
 

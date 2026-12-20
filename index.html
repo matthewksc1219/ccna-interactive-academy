@@ -122,7 +122,7 @@ svg.diagram line{stroke:var(--cyan);stroke-width:3;marker-end:url(#arr)}
 #thumbbar{display:none}
 @media(max-width:1100px){#layout{grid-template-columns:250px 1fr}}
 @media(max-width:900px){
- #thumbbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #thumbbar{display:flex;position:fixed;left:0;right:0;transform:none;width:auto;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #thumbbar button{flex:1;background:none;border:0;color:var(--ink);font-size:.94rem;font-weight:700;min-height:52px;border-radius:10px;padding:4px 2px}
  #thumbbar button.on{background:var(--soft);color:var(--blue2)}
  body{padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -357,6 +357,28 @@ textarea{touch-action:auto} /* Apple Pencil Scribble 手寫輸入唔被攔截 */
 .voiceab{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .voiceab .btn{min-height:56px;flex:1 1 200px;text-align:left}
 </style>
+<style id="v162-simple-settings">
+/* v1.6.2 設定頁＋頁面簡化：功能唔刪只收起，留呼吸空間 */
+body{line-height:1.75} main{max-width:980px;margin:auto}
+.card{margin:0 0 22px;padding:22px 24px}.card h2{font-size:1.35rem}.hero h2{font-size:1.55rem}
+#pacebar{padding:5px 10px 6px}#pacebar .row1,#pacebar .row2{gap:6px}
+#gearbtn,#searchtopbtn{font-size:1.05rem;min-width:48px}
+.setsec{border:1px solid var(--line);border-radius:16px;padding:6px 18px 16px;margin:16px 0;background:var(--card)}
+.setsec>summary{cursor:pointer;font-weight:800;font-size:1.12rem;min-height:56px;display:flex;align-items:center;color:var(--blue2)}
+.setsec label{display:block;font-weight:700;margin:12px 0 5px}.setsec input,.setsec select{width:100%;min-height:52px}
+.setsec .btn{min-height:52px}.setchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.setchips button{min-height:48px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700}
+#setsearch{width:100%;min-height:56px;font-size:1.05rem}
+.lessonsteps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.lessonsteps span{flex:1 1 120px;text-align:center;background:rgba(255,255,255,.16);border-radius:999px;padding:10px 6px;font-weight:700}
+.lessonsteps span.on{background:#f2b705;color:#14202b}
+nav#side details{margin:8px 0}nav#side summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;color:var(--blue2);padding:6px 8px}
+@media(max-width:1180px){#thumbbar{display:flex;position:fixed;left:0;right:0;transform:none;width:auto;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#thumbbar button{flex:1;background:none;border:0;color:var(--ink);font-size:.95rem;font-weight:800;min-height:56px;border-radius:12px}
+#thumbbar button.on{background:var(--soft);color:var(--blue2)}body{padding-bottom:82px}}
+@media(max-width:640px){#gearbtn{font-size:0}#gearbtn::first-letter{font-size:1.05rem}#pacebar .brand{max-width:26vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:900px){main{padding:14px 12px 100px}.card{padding:18px 16px}.hero h2{font-size:1.3rem}}
+@media(min-width:901px) and (max-width:1180px){#layout{grid-template-columns:240px minmax(0,1fr)}}
+</style>
 </head>
 <body>
 <a class="skiplink" href="#main">跳去主要內容（鍵盤 Tab 後 Enter）</a>
@@ -367,7 +389,7 @@ textarea{touch-action:auto} /* Apple Pencil Scribble 手寫輸入唔被攔截 */
   <span class="vergrp" role="group" aria-label="考試版本">
    <button type="button" id="ver11" aria-label="考試版本 v1.1">v1.1</button><button type="button" id="ver20" aria-label="考試版本 v2.0">v2.0</button>
   </span>
-  <button type="button" id="pacecollapse" aria-expanded="false" aria-controls="paceexpand">▸ 配速</button>
+  <button type="button" id="searchtopbtn" aria-label="搜尋">🔍</button><button type="button" id="gearbtn" aria-label="設定">⚙️ 設定</button><button type="button" id="pacecollapse" aria-expanded="false" aria-controls="paceexpand">▸ 配速</button>
  </div>
  <div class="row2">
   <span class="pill" id="countdown">📅 未設定考試日期</span>
@@ -375,17 +397,8 @@ textarea{touch-action:auto} /* Apple Pencil Scribble 手寫輸入唔被攔截 */
   <div class="progresswrap" aria-hidden="true"><i id="progressfill" style="width:0%"></i></div>
  </div>
  <div id="paceexpand" hidden>
-  <div class="exrow">
-   <label>📅 目標考試日期：<input type="date" id="examdate"></label>
-   <span class="pill" id="pacelight">⚡ 設定日期後顯示配速</span>
-   <span class="backup">
-    <button type="button" id="exportbtn">⬇ 匯出備份</button>
-    <button type="button" id="importbtn">⬆ 匯入備份</button>
-   </span>
-   <span class="backup">
-    <button type="button" id="cloudbtn">☁️ 雲端同步</button>
-    <button type="button" id="settingsbtn">⚙️ 個人化</button>
-   </span>
+  <div class="exrow"><span class="pill" id="pacelight">⚡ 設定日期後顯示配速</span>
+   <button type="button" onclick="goSettings('exam')">⚙️ 去設定頁改考試日期／版本／每日目標</button>
    <input type="file" id="importfile" accept=".json,application/json" hidden>
   </div>
   <div class="sub" id="pacesub">進度自動儲存於此瀏覽器，匯出 JSON 即可跨裝置同步。</div>
@@ -396,11 +409,7 @@ textarea{touch-action:auto} /* Apple Pencil Scribble 手寫輸入唔被攔截 */
  <main id="main" tabindex="-1" aria-label="主要學習內容"></main>
 </div>
 <nav id="thumbbar" aria-label="常用入口">
- <button data-thumb="home">🏠<br>今日任務</button>
- <button data-thumb="flash">🎧<br>翻卡</button>
- <button data-thumb="wrong">📕<br>錯題</button>
- <button data-thumb="mock">🏆<br>模擬考</button>
- <button data-thumb="search">🔍<br>搜尋</button>
+ <button data-thumb="home">🏠<br>今日</button><button data-thumb="lesson">🎓<br>課程</button><button data-thumb="practice">🧠<br>練習</button><button data-thumb="mynotes">🗒️<br>筆記</button><button data-thumb="settings">⚙️<br>設定</button>
 </nav>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -858,14 +867,17 @@ function lum(hex){var n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map
  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
 function contrastVsWhite(hex){return (1.05)/(lum(hex)+0.05);}
 var THUMB_OPTS={home:["🏠","今日任務"],flash:["🎧","翻卡"],wrong:["📕","錯題"],mock:["🏆","模擬考"],search:["🔍","搜尋"],
- videos:["🎬","影片"],micro:["⏱️","微學習"],badges:["🏅","徽章"],cloud:["☁️","雲端"],settings:["⚙️","個人化"],planner:["📅","計劃"],v2:["🚀","v2.0"],cases:["🧩","Case"],zero:["🌱","零基礎"],practice:["🧠","練習"],tables:["📊","對照表"],voice:["🔊","語音"],labs:["⌨️","Lab"]};
+ videos:["🎬","影片"],micro:["⏱️","微學習"],badges:["🏅","徽章"],cloud:["☁️","雲端"],settings:["⚙️","設定"],lesson:["🎓","課程"],mynotes:["🗒️","筆記"],planner:["📅","計劃"],v2:["🚀","v2.0"],cases:["🧩","Case"],zero:["🌱","零基礎"],practice:["🧠","練習"],tables:["📊","對照表"],voice:["🔊","語音"],labs:["⌨️","Lab"]};
 function renderThumb(){
  var bar=$("thumbbar");if(!bar)return;
- bar.innerHTML=S.prefs.thumb.map(function(k){var o=THUMB_OPTS[k]||THUMB_OPTS.home;
+ var five=["home","lesson","practice","mynotes","settings"];
+ bar.innerHTML=five.map(function(k){var o=THUMB_OPTS[k];
   return '<button data-thumb="'+k+'" class="'+(view.name===k?"on":"")+'">'+o[0]+'<br>'+o[1]+'</button>'}).join("");
  Array.prototype.forEach.call(bar.querySelectorAll("[data-thumb]"),function(b){
-  b.onclick=function(){var n=b.getAttribute("data-thumb");if(n==="mock")view.mock=1;go(n);};});
+  b.onclick=function(){go(b.getAttribute("data-thumb"));};});
 }
+function goSettings(group){view.setGroup=group||"";go("settings");
+ setTimeout(function(){var el=group&&document.getElementById("set-"+group);if(el){el.open=true;el.scrollIntoView({block:"start",behavior:"smooth"});}},60);}
 function applyPrefs(){
  initPrefs();
  var fs={normal:"",large:"18px",xlarge:"20px"}[S.prefs.fontSize]||"";
@@ -889,13 +901,13 @@ function applyPrefs(){
 }
 function updatePace(){
  var d=daysLeft(),done=doneCount(),pct=Math.round(done/12*100),cd=$("countdown"),pl=$("pacelight"),sub=$("pacesub");
- $("examdate").value=S.examDate||"";
+ var _ed=$("examdate");if(_ed)_ed.value=S.examDate||"";
  $("progresspill").textContent="📊 "+pct+"%（"+done+"/12 模塊）";
  $("progressfill").style.width=pct+"%";
  var today=firstUndone();
  try{var _v=examVersion();$("ver11").classList.toggle("on",_v==="v1.1");$("ver20").classList.toggle("on",_v==="v2.0");}catch(e){}
  if(d===null){cd.textContent="📅 未設定考試日期";cd.className="pill";pl.textContent="⚡ 設定考試日期後顯示倒數配速";
-  sub.textContent="現用 "+examVersion()+(examVersion()==="v2.0"?" 主線（五領域 25/25/20/20/10）":" 參考模式")+"。今日任務已經啟用，可以即刻開始學。未設定考試日期——喺上面揀返你嘅 CCNA 目標考試日期，系統先會按剩餘日數倒數配速；唔設定都唔會假設日期，照今日任務一步一步嚟。進度自動儲存於此瀏覽器。";return;}
+  sub.textContent="現用 "+examVersion()+(examVersion()==="v2.0"?" 主線（五領域 25/25/20/20/10）":" 參考模式")+"。今日任務已經啟用，可以即刻開始學。未設定考試日期——去 ⚙️ 設定頁揀返你嘅 CCNA 目標考試日期，系統先會按剩餘日數倒數配速；唔設定都唔會假設日期，照今日任務一步一步嚟。進度自動儲存於此瀏覽器。";return;}
  if(d<0){cd.textContent="⏳ 考試日已過 "+(-d)+" 日";cd.className="pill alert";}
  else{cd.textContent="⏳ 仲有 "+d+" 日考試"+(d<=7?" 🔴":"");cd.className="pill"+(d<=7?" alert":"");}
  var remain=12-done;
@@ -911,24 +923,27 @@ function updatePace(){
 /* ============ 導航 ============ */
 function renderNav(){
  var today=firstUndone(),h="";
- h+='<button data-nav="home" class="'+(view.name==="home"?"on":"")+'">'+t("home")+"</button>";
+ h+='<button data-nav="search" class="'+(view.name==="search"?"on":"")+'">🔍 搜尋（置頂）</button>';
+ h+='<button data-nav="home" class="'+(view.name==="home"?"on":"")+'">🏠 今日任務</button>';
+ h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 課程（每節四步）</button>';
+ h+='<button data-nav="practice" class="'+(view.name==="practice"?"on":"")+'">🧠 練習中心</button>';
+ h+='<button data-nav="mynotes" class="'+(view.name==="mynotes"?"on":"")+'">🗒️ 我的筆記</button>';
+ h+='<button data-nav="settings" class="'+(view.name==="settings"?"on":"")+'">⚙️ 設定</button>';
  h+='<button data-nav="zero" class="'+(view.name==="zero"?"on":"")+'">🌱 零基礎起步</button>';
  h+='<button data-nav="cases" class="'+(view.name==="cases"?"on":"")+'">🧩 Case 訓練庫（20）</button>';
  h+='<button data-nav="labs" class="'+(view.name==="labs"?"on":"")+'">⌨️ Lab 庫（22）</button>';
- h+='<button data-nav="practice" class="'+(view.name==="practice"?"on":"")+'">🧠 練習中心（配對/圖解）</button>';
  h+='<button data-nav="tables" class="'+(view.name==="tables"?"on":"")+'">📊 對照表中心（20）</button>';
  h+='<button data-nav="voice" class="'+(view.name==="voice"?"on":"")+'">🔊 語音溫習</button>';
  h+='<button data-nav="vlab" class="'+(view.name==="vlab"?"on":"")+'">🖥️ 虛擬設定 Lab</button>';
  h+='<button data-nav="notes" class="'+(view.name==="notes"?"on":"")+'">📝 官方重點筆記</button>';
- h+='<button data-nav="mynotes" class="'+(view.name==="mynotes"?"on":"")+'">🗒️ 我的筆記中心（打字/手寫/圖片）</button>';
  h+='<button data-nav="examday" class="'+(view.name==="examday"?"on":"")+'">🏛️ 考場日+學習支援</button>';
  h+='<button data-nav="studytools" class="'+(view.name==="studytools"?"on":"")+'">🧰 溫習工具箱（十項＋計時分析）</button>';
- h+='<button data-nav="lesson" class="'+(view.name==="lesson"?"on":"")+'">🎓 每節溫習流程</button>';
  h+='<button data-nav="deepen" class="'+(view.name==="deepen"?"on":"")+'">🧗 深化訓練十項（v1.5.4）</button>';
  h+='<button data-nav="finale" class="'+(view.name==="finale"?"on":"")+'">🌟 最後一批＋🇭🇰報考指引</button>';
  h+='<button data-nav="gap" class="'+(view.name==="gap"?"on":"")+'">📈 缺口強化（v1.5.5）</button>';
 h+='<button data-nav="optimize" class="'+(view.name==="optimize"?"on":"")+'">🛠️ 優化中心（v1.5.6）</button>';
 h+='<button data-nav="ipad" class="'+(view.name==="ipad"?"on":"")+'">📱 iPad 溫習專區（v1.5.7）</button>';
+ if(S.prefs.mode!=="advanced")h+='<details><summary>📂 更多工具（一般模式收起，功能唔刪）</summary>';
  h+="<h3>"+t("toolbox")+"</h3>";
  [["tool1","🛡️ 三刀流反恐答題心法"],["tool2","🔢 速算與規格神表"],["tool3","🌐 線上資源總導航"]].forEach(function(x){
   h+='<button data-nav="'+x[0]+'" class="'+(view.name===x[0]?"on":"")+'">'+x[1]+"</button>";});
@@ -962,28 +977,11 @@ h+='<button data-nav="ipad" class="'+(view.name==="ipad"?"on":"")+'">📱 iPad �
  }else{
   h+='<button data-nav="ios">⌨️ IOS 指令模擬器</button>';
  }
- h+="<h3>"+t("settings")+"</h3>";
- h+='<button data-nav="cloud" class="'+(view.name==="cloud"?"on":"")+'">☁️ 雲端同步（Google Drive／OneDrive）</button>';
- h+='<button data-nav="settings" class="'+(view.name==="settings"?"on":"")+'">⚙️ 個人化設定中心</button>';
- h+='<div style="padding:4px 8px"><label class="small">語言 / Language<br><select id="langsel" style="width:100%">'+
-  '<option value="zhHant">繁體中文（香港）</option><option value="zhHans">简体中文</option><option value="en">English</option></select></label>'+
-  '<label class="small">模式<br><select id="modesel" style="width:100%"><option value="normal">一般模式（大字大掣、少步驟）</option><option value="advanced">進階模式（全部工具）</option></select></label>'+
-  '<label class="checkline"><input type="checkbox" id="prefbig"> 大字體</label>'+
-  '<label class="checkline"><input type="checkbox" id="prefcontrast"> 高對比</label>'+
-  '<label class="checkline"><input type="checkbox" id="prefreduced"> 減少動畫</label>'+
-  '<button class="btn ghost" id="installbtn" style="width:100%">📲 加入主畫面（安裝 WebApp）</button>'+
-  '<p class="small mut">首次開啟需要網絡，其後可離線使用已快取內容（唔係 100% 離線）。</p></div>';
+ if(S.prefs.mode!=="advanced")h+="</details>";
+ h+="<h3>⚙️ 設定</h3>";
+ h+='<button data-nav="settings" class="'+(view.name==="settings"?"on":"")+'">⚙️ 設定（全部設定喺呢度）</button>';
+ h+='<div style="padding:4px 8px"><button class="btn ghost" id="installbtn" style="width:100%">📲 加入主畫面</button><p class="small mut">語言／模式／字體／語音／AI Key／雲端／備份全部去 ⚙️ 設定頁。首次開啟需要網絡，其後可離線使用已快取內容。</p></div>';
  $("side").innerHTML=h;
- $("langsel").value=S.prefs.lang;$("modesel").value=S.prefs.mode;
- $("prefbig").checked=!!S.prefs.big;$("prefcontrast").checked=!!S.prefs.contrast;$("prefreduced").checked=!!S.prefs.reduced;
- Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"),function(b){b.onclick=function(){go(b.getAttribute("data-nav"))}});
- Array.prototype.forEach.call(document.querySelectorAll("[data-mod]"),function(b){b.onclick=function(){go("mod",+b.getAttribute("data-mod"),1)}});
- Array.prototype.forEach.call(document.querySelectorAll("[data-mock]"),function(b){b.onclick=function(){view.mock=+b.getAttribute("data-mock");go("mock")}});
- $("langsel").onchange=function(){S.prefs.lang=this.value;save();renderNav();render()};
- $("modesel").onchange=function(){S.prefs.mode=this.value;save();renderNav();toast(this.value==="advanced"?"已切換進階模式":"已切換一般模式")};
- $("prefbig").onchange=function(){S.prefs.big=this.checked;save();applyPrefs()};
- $("prefcontrast").onchange=function(){S.prefs.contrast=this.checked;save();applyPrefs()};
- $("prefreduced").onchange=function(){S.prefs.reduced=this.checked;save();applyPrefs()};
  $("installbtn").onclick=installGuide;
 }
 function go(name,mod,tab){
@@ -1010,9 +1008,7 @@ function renderHome(){
  var greet=S.prefs.displayName?('<p style="font-size:1.1rem;font-weight:800">'+esc(S.prefs.avatar||"🎓")+' '+esc(S.prefs.displayName)+'，今日一步一步嚟。</p>'):"";
  var isV2=examVersion()==="v2.0";
  var h='<div class="card hero">'+greet+'<h2>🎓 Cisco CCNA (200-301 '+(isV2?"v2.0 主線":"v1.1 參考")+') 零基礎系統備考・一步步建立考試信心</h2>'+
- (isV2?'<p>預計考新課程：五大領域 <b>25/25/20/20/10</b>——Network Infrastructure and Connectivity 25%、Switching and Network Access 25%、IP Routing 20%、Network Services and Security 20%、AI and Network Operations and Management 10%。v2.0 首考 2027-02-03。QoS/NTP/REST/JSON/SDN/Terraform 降選修參考。</p>'
-      :'<p>你手動揀咗 v1.1 參考模式（已記住）。撳頂部 v2.0 隨時返新課程主線，內容兩版保留。</p>')+
- '<p>零基礎由地圖開始：先「零基礎起步」，再今日任務、Case 訓練、12 模塊。唔假設你識任何嘢。</p>'+
+ '<p>今日只做一件事：跟住四步完成今日任務。進度 '+doneCount()+' / 12 模塊'+(d!==null?'｜仲有 '+d+' 日考試':'｜未設定考試日期（去 ⚙️ 設定頁）')+'。五大領域 25/25/20/20/10，零基礎一步步嚟。</p>'+
  '<button type="button" class="bigstart" onclick="go(\'lesson\')">▶️ 一掣開始今日任務（重溫上堂 → 今堂重點 → 一步步學）</button>'+
  '<details class="group" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)"><summary style="color:#fff">📂 其他入口（收起，首屏唔逼）</summary>'+
  (today?'<button class="btn" onclick="go(\'mod\','+today.id+',1)">🎯 今日模塊 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
@@ -1020,8 +1016,7 @@ function renderHome(){
  '<button class="btn" onclick="openCase(todayCase().id)">🧩 今日 Case</button>'+
  '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流答題心法</button>'+
  '<button class="btn ghost" onclick="go(\'optimize\')">🛠️ 優化中心</button></details></div>';
- h+=backupNudgeHTML();
- h+=homeCardsHTML();
+ h+='<details class="group"><summary>📂 更多（首頁卡片／備份提示，收起唔逼首屏）</summary>';h+=backupNudgeHTML();h+=homeCardsHTML();h+='</details>';
  h+='<details class="group"><summary>📊 進度分析（準備度／證據牆，撳開先睇）</summary><div class="card">'+readinessHTML()+'</div></details>';
  if(d!==null&&d<=14&&d>=0)h+=battle14HTML();
  if(sprint){
@@ -1728,9 +1723,7 @@ function dailyCardHTML(){
 }
 function bindDaily(){
  var sd=$("setexamdatebtn");
- if(sd)sd.onclick=function(){var ex=$("paceexpand"),pc=$("pacecollapse");
-  if(ex&&ex.hidden){ex.hidden=false;if(pc){pc.setAttribute("aria-expanded","true");pc.textContent="▾ 配速";}}
-  window.scrollTo({top:0});var ed=$("examdate");if(ed){ed.focus();try{ed.showPicker&&ed.showPicker();}catch(e){}}};
+ if(sd)sd.onclick=function(){goSettings("exam");};
  Array.prototype.forEach.call(document.querySelectorAll("[data-daily]"),function(cb){
   cb.onchange=function(){var d=new Date().toISOString().slice(0,10);
    if(!S.dailyDone[d])S.dailyDone[d]={};S.dailyDone[d][cb.getAttribute("data-daily")]=cb.checked;
@@ -1782,14 +1775,7 @@ function renderAI(){
  Object.keys(AI_ROLES).map(function(r){return '<div class="mini"><b>'+AI_ROLES[r].name+"</b>"+
   {tutor:"繁體中文講解＋英文術語拆解，喺每題詳解旁邊",diagnose:"結合錯因分類，喺錯題/錯因頁",lab:"睇 show 輸出同指令畀修正，喺驗證器/排錯場",quizmaker:"按弱點生成原創練習（標明 AI 生成要核對），喺組卷/題庫頁",feynman:"評口頭講解漏點，喺費曼頁",planner:"按倒數同進度調整每日任務，喺作戰/週報頁"}[r]+"</div>"}).join("")+"</div>"+
  '<p class="small mut">一個槽位可同時覆蓋多個角色（下面槽位勾選）；唔勾就用第一個槽位做晒。無 Key 時全部入口自動降級本機規則分析。AI 回答僅供參考、唔保證正確、唔用 exam dumps。</p>'+
- '<h3>🧭 申請引導精靈：本地私隱優先 → 免費雲端（香港可用）→ 付費可選</h3><div class="grid">'+
- PROVIDERS.map(function(p,i){return '<div class="mini"><b>'+esc(p.name)+'</b><span class="tag">'+esc(p.free)+"</span><br>"+esc(p.note)+
-  '<br><button class="btn ghost" data-provider="'+i+'">用呢個填入槽位</button></div>'}).join("")+"</div>"+
- '<h3>申請步驟（免費優先）</h3><ol><li>先揀本地（Ollama/LM Studio，完全唔上傳）或免費雲端（Groq/OpenRouter free，唔綁卡優先）</li>'+
- '<li>去供應商官網註冊，喺 API Keys 頁建立 Key</li><li>貼入下面槽位，系統自動估計供應商</li><li>按「測試連線」確認</li>'+
- '<li>⚠️ 安全：Key 只存你部裝置、絕不上傳後端、匯出 JSON 自動剔除；唔好貼 Key 俾任何人；費用自付（付費供應商）</li></ol>'+
- '<h3>Agent 槽位（'+slots.length+' / 5）</h3><div id="aislots"></div>'+
- '<button class="btn" id="aiadd" '+(slots.length>=5?"disabled":"")+">＋ 新增槽位</button>"+
+ '<p><button class="btn" onclick="goSettings(\'ai\')">⚙️ 去設定頁管理 AI Key 槽位（最多 5 個）</button></p>'+
  '<h3>用 AI 做咩</h3><p>'+
  '<button class="btn" data-aitask="plan">🗓️ 生成個人化溫習計劃</button>'+
  '<button class="btn" data-aitask="wrong">📕 講解錯題弱點</button>'+
@@ -1798,43 +1784,6 @@ function renderAI(){
  '<textarea id="aiinput" placeholder="Lab 指令檢查：貼你嘅 IOS 配置喺呢度；其他任務可留空或補充要求"></textarea>'+
  '<div id="airesult" class="explain" hidden></div></div>';
  $("main").innerHTML=h;
- function drawSlots(){
-  slots=aiSlots();
-  $("aislots").innerHTML=slots.map(function(s,i){
-   return '<div class="mini" style="margin:8px 0"><b>槽位 '+(i+1)+'</b> '+
-   '<input type="text" data-aif="name" data-i="'+i+'" value="'+esc(s.name||"")+'" placeholder="名稱" style="width:150px"> '+
-   '<input type="text" data-aif="url" data-i="'+i+'" value="'+esc(s.url||"")+'" placeholder="Base URL" style="width:min(300px,90%)"> '+
-   '<input type="text" data-aif="model" data-i="'+i+'" value="'+esc(s.model||"")+'" placeholder="模型" style="width:180px"> '+
-   '<input type="password" data-aif="key" data-i="'+i+'" value="'+esc(s.key||"")+'" placeholder="API Key（本地可留空）" style="width:200px" autocomplete="off"> '+
-   '<br><span class="small">覆蓋角色：'+Object.keys(AI_ROLES).map(function(r){
-     return '<label class="checkline" style="display:inline-flex;margin-right:8px"><input type="checkbox" data-airoles="'+r+'" data-i="'+i+'" '+((s.roles&&s.roles.indexOf(r)>=0)?"checked":"")+"> "+AI_ROLES[r].name+"</label>"}).join("")+"</span>"+
-   '<button class="btn ghost" data-aitest="'+i+'">測試連線</button>'+
-   '<button class="btn ghost" data-aidel="'+i+'">刪除</button> <span data-aistatus="'+i+'" class="small"></span></div>'}).join("")||'<p class="mut">未有槽位——按「新增槽位」或上面推薦填入。</p>';
-  Array.prototype.forEach.call(document.querySelectorAll("[data-aif]"),function(inp){
-   inp.onchange=function(){var i=+inp.getAttribute("data-i"),f=inp.getAttribute("data-aif");
-    slots=aiSlots();slots[i][f]=inp.value;
-    if(f==="key"){var d=detectProvider(inp.value);
-     if(d>=0){slots[i].url=PROVIDERS[d].url;slots[i].model=PROVIDERS[d].model;slots[i].name=PROVIDERS[d].name;
-      toast("已估計供應商："+PROVIDERS[d].name);}}
-    saveAiSlots(slots);drawSlots();};});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-airoles]"),function(cb){
-   cb.onchange=function(){var i=+cb.getAttribute("data-i");slots=aiSlots();
-    if(!slots[i].roles)slots[i].roles=[];
-    var r=cb.getAttribute("data-airoles");
-    if(cb.checked&&slots[i].roles.indexOf(r)<0)slots[i].roles.push(r);
-    if(!cb.checked)slots[i].roles=slots[i].roles.filter(function(x){return x!==r});
-    saveAiSlots(slots);};});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-aidel]"),function(b){
-   b.onclick=function(){slots=aiSlots();slots.splice(+b.getAttribute("data-aidel"),1);saveAiSlots(slots);renderAI();};});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-aitest]"),function(b){
-   b.onclick=function(){testAI(+b.getAttribute("data-aitest"));};});
- }
- drawSlots();
- Array.prototype.forEach.call(document.querySelectorAll("[data-provider]"),function(b){
-  b.onclick=function(){slots=aiSlots();if(slots.length>=5){toast("最多 5 個槽位");return;}
-   var p=PROVIDERS[+b.getAttribute("data-provider")];
-   slots.push({name:p.name,url:p.url,model:p.model,key:""});saveAiSlots(slots);renderAI();};});
- $("aiadd").onclick=function(){slots=aiSlots();slots.push({name:"",url:"",model:"",key:""});saveAiSlots(slots);renderAI();};
  Array.prototype.forEach.call(document.querySelectorAll("[data-aitask]"),function(b){
   b.onclick=function(){runAI(b.getAttribute("data-aitask"));};});
 }
@@ -3180,7 +3129,7 @@ function battle14HTML(){
   ["考試日","提早到場，卡題 60 秒即估即走，唔回頭唔糾纏"]];
  var h='<div class="card"'+(active?' style="border:2px solid var(--bad)"':"")+'><h2>⚔️ 最後 14 日作戰模式'+(active?"（已自動啟動，仲有 "+d+" 日）":"")+"</h2>"+
  '<p>'+(active?"考試進入最後兩星期，自動切換作戰節奏：專攻錯題清零、模擬考同時間策略，唔再開新範圍。":
-  "設定考試日期後，進入最後 14 日會自動啟動。"+(d!==null?"距離考試仲有 "+d+" 日，未到作戰期。":"未設定考試日期——喺頂部「▸ 配速」設定返目標考試日期。"))+"</p>"+
+  "設定考試日期後，進入最後 14 日會自動啟動。"+(d!==null?"距離考試仲有 "+d+" 日，未到作戰期。":"未設定考試日期——去 ⚙️ 設定頁設定返目標考試日期。"))+"</p>"+
  '<div class="tblwrap"><table><tr><th>階段</th><th>作戰任務</th></tr>'+
  plan.map(function(p){return "<tr><td><b>"+p[0]+"</b></td><td>"+p[1]+"</td></tr>"}).join("")+"</table></div>"+
  '<p>今日戰況：錯題本 <b>'+S.wrong.length+'</b> 題｜到期重溫 <b>'+dueList().length+'</b> 項｜延遲重測到期 <b>'+
@@ -3436,7 +3385,7 @@ var NOTICES=[
  {id:"n20261219h",date:"2026-12-19",cat:"平台更新",t:"v1.5.2：v2.0 主線 + Case/Lab/記憶/語音",
   body:"預設 200-301 v2.0 主線（五領域 25/25/20/20/10），未手動揀 v1.1 自動遷移；新增 Case 庫 20、Lab 庫 22、對照表 20、圖解 12、配對 10 組、零基礎起步、語音溫習、引導答題同即時評分。模擬考每套含 case/Lab/show/拖放。"},
  {id:"n20261219g",date:"2026-12-19",cat:"平台更新",t:"CCNA 即時啟用，今日任務已開始",
-  body:"每日任務與配速已經啟用，唔使再撳任何啟動掣。未設定考試日期都照常有今日任務；喺頂部「▸ 配速」設定返目標考試日期，系統會按剩餘日數倒數配速，唔會假設日期。"},
+  body:"每日任務與配速已經啟用，唔使再撳任何啟動掣。未設定考試日期都照常有今日任務；去 ⚙️ 設定頁設定返目標考試日期，系統會按剩餘日數倒數配速，唔會假設日期。"},
  {id:"n20261219f",date:"2026-12-19",cat:"平台更新",t:"第三批十項 + v2.0 雙軌 + 影片庫 + 預備日數上線",
   body:"考綱審計、Lab 訓練場、show 判讀、依賴地圖、微學習、全平台搜尋、信心預測、新鮮度、徽章、遷移精靈；v1.1/v2.0 版本切換同對照表、v2.0 新增考點專章原創題、模擬考按版本權重組卷；影片庫逐條清單連觀看進度；預備日數三檔計劃倒推。"},
  {id:"n20261219a",date:"2026-12-19",cat:"平台更新",t:"第二批十項＋AI 教練整合上線",
@@ -4268,7 +4217,7 @@ function renderMigrate(){
   b.onclick=function(){migrateStep=+b.getAttribute("data-migstep");renderMigrate();};});
  if($("migprev"))$("migprev").onclick=function(){migrateStep--;renderMigrate();};
  if($("mignext"))$("mignext").onclick=function(){migrateStep++;renderMigrate();};
- if($("migexport"))$("migexport").onclick=function(){$("exportbtn").click();};
+ if($("migexport"))$("migexport").onclick=function(){doExportBackup();};
  if($("migimport"))$("migimport").onclick=function(){$("migfile").click();};
  if($("migfile"))$("migfile").addEventListener("change",function(){
   var f=this.files[0];if(!f)return;
@@ -4496,7 +4445,7 @@ function renderPlanner(){
  '<div class="explain">⏱️ <b>預設配速：每日 1.5 小時（90 分鐘）</b>——重溫 15／新內容 35／Lab・Case 25／小測 10／總結 5。總工作量約 110–130 小時，約 73–87 日完成主要內容；加休息緩衝，<b>目標考試範圍建議 2027 年 3 月下旬至 4 月初</b>。只係建議，唔自動定考試日期。</div>'+
  '<h3>🎯 按你嘅考試日期倒推</h3>';
  if(!exam){
-  h+='<p>未設定考試日期。喺頂部「▸ 配速」設定返你嘅目標考試日期後，呢度會按剩餘日數倒推每日負荷、最遲開始日同建議計劃檔；未設定之前唔會假設日期，今日任務照常進行。</p>';
+  h+='<p>未設定考試日期。去 ⚙️ 設定頁設定返你嘅目標考試日期後，呢度會按剩餘日數倒推每日負荷、最遲開始日同建議計劃檔；未設定之前唔會假設日期，今日任務照常進行。</p>';
  }else{
   var needMins=dleft>0?Math.ceil(w.remainH*60/Math.max(dleft-7,1)):999;
   var startBy={};
@@ -4558,7 +4507,7 @@ function homeBatch3HTML(){
  '<button class="btn ghost" onclick="go(\'micro\')">⏱️ 5 分鐘微學習</button></div>';
 }
 
-/* ============ 個人化設定中心 + 雲端同步（Google Drive / OneDrive） ============ */
+/* ============ 設定 + 雲端同步（Google Drive / OneDrive） ============ */
 var HOME_CARD_NAMES={daily:"🌅 今日任務",weak:"📊 弱點分析",videos:"🎬 影片進度",badges:"🏅 里程碑徽章"};
 function homeCardHTML(key){
  if(key==="daily")return dailyCardHTML();
@@ -4582,88 +4531,174 @@ function prefSaved(msg){save();applyPrefs();var el=$("prefstatus");if(el)el.text
 function renderSettings(){
  initPrefs();var p=S.prefs;
  var voices=("speechSynthesis" in window)?speechSynthesis.getVoices():[];
- var contrast=contrastVsWhite(p.theme==="custom"?p.customColor:(THEMES[p.theme]||THEMES.ocean).blue2);
- var h='<div class="card"><h2>⚙️ 個人化設定中心</h2>'+
- '<p>全部設定<b>即時生效</b>、存喺呢部裝置；開咗雲端自動同步會跟進度一齊同步去你個人 Google Drive／OneDrive。<b>AI Key、密碼、Client ID 永遠唔入同步包。</b></p>'+
+ var zhV=voices.filter(function(v){return /zh|yue/i.test(v.lang||"")});
+ var enV=voices.filter(function(v){return (v.lang||"").indexOf("en")===0});
+ function opts(list,cur){return '<option value="">自動揀最好</option>'+list.map(function(v){return '<option value="'+esc(v.voiceURI)+'"'+(v.voiceURI===cur?" selected":"")+'>'+esc(v.name)+'（'+esc(v.lang)+'）</option>'}).join("");}
+ function ab(ranked,lang,key,label){
+  if(!ranked.length)return '<p class="small mut">'+label+'：裝置未提供（唔假裝有）。iPad 設定→輔助使用→語音內容→聲音可下載。</p>';
+  var cur=p[key]||"";
+  return '<p><b>'+label+' A/B</b></p>'+ranked.slice(0,2).map(function(v,i){
+   var L=i===0?"A":"B",on=cur===v.voiceURI;
+   return '<button type="button" class="btn'+(on?" good":" ghost")+'" data-voiceab="'+key+'" data-lang="'+lang+'" data-uri="'+esc(v.voiceURI)+'" data-label="'+L+'">'+(on?"✅ 用緊 ":"▶️ 試聽並揀 ")+label+' '+L+'：'+esc(v.name)+'</button>';}).join("")+
+  (ranked.length<2?'<p class="small mut">暫時只有 1 把，所以只有聲 A；下載多一把先有 B。</p>':"");}
+ var slots=(typeof aiSlots==="function")?aiSlots():[];
+ var cfg=(typeof cloudCfg==="function")?cloudCfg():{};
+ var unread=(typeof NOTICES!=="undefined")?NOTICES.filter(function(n){return !(S.noticeRead&&S.noticeRead[n.id])}).length:0;
+ var groups=[["exam","📅 考試"],["display","🎨 顯示"],["ipad","📱 iPad 版面"],["voice","🔊 語音"],["ai","🤖 AI Key"],["cloud","☁️ 雲端同步"],["data","💾 資料備份"],["notice","🔔 通知更新"],["about","ℹ️ 關於"]];
+ var h='<div class="card"><h2>⚙️ 設定</h2><p>全部設定收喺呢一頁，分組摺疊、即時生效、存呢部裝置。舊設定自動保留唔遺失。<b>AI Key、密碼、Client ID 只存裝置，永遠唔入同步包。</b></p>'+
  '<p class="small mut" id="prefstatus" role="status"></p>'+
- '<div class="setgrid">'+
- '<div class="mini"><h3>👤 你嘅稱呼</h3><label>顯示名（首頁問候＋頂部）</label>'+
- '<input type="text" id="setname" maxlength="20" placeholder="例如：Kenny" value="'+esc(p.displayName)+'">'+
- '<label>頭像字／圖示（最多 2 字）</label><input type="text" id="setavatar" maxlength="2" value="'+esc(p.avatar)+'">'+
- '<div class="avatarpick" style="margin-top:8px">'+["🎓","🦁","🐢","🚀","🌱","💡","🏆","📡"].map(function(a){
-   return '<button type="button" data-avatar="'+a+'" aria-label="頭像 '+a+'">'+a+'</button>'}).join("")+'</div></div>'+
- '<div class="mini"><h3>🎨 主題用色</h3><div class="swatches">'+
- Object.keys(THEMES).map(function(k){return '<button type="button" class="swatch'+(p.theme===k?" on":"")+'" data-theme="'+k+'" style="background:'+THEMES[k].blue2+'" aria-label="主題 '+THEMES[k].name+'">'+THEMES[k].name+'</button>'}).join("")+
- '</div><label>自訂主色</label><input type="color" id="setcustomcolor" value="'+esc(p.customColor)+'"> '+
- '<span class="small" id="contrastnote">主色對白字對比 '+contrast.toFixed(1)+'：1 '+(contrast>=4.5?"✅ 達 WCAG AA（4.5:1）":"⚠️ 低過 4.5:1，白字可能難讀，建議揀深啲")+'</span>'+
- '<label>深淺色</label><select id="setcolormode"><option value="auto">跟系統</option><option value="light">淺色</option><option value="dark">深色</option></select>'+
- '<label>字體大小</label><select id="setfontsize"><option value="normal">標準</option><option value="large">大字</option><option value="xlarge">特大字</option></select>'+
- '<label class="checkline"><input type="checkbox" id="setcontrast"> 高對比</label>'+
- '<label class="checkline"><input type="checkbox" id="setreduced"> 減少動畫</label>'+
- '<label class="checkline"><input type="checkbox" id="setfocus"> 🎯 專注模式（低刺激：停動畫、柔和首頁）</label></div>'+
- '<div class="mini"><h3>🎯 學習目標</h3><label>每日目標分鐘</label>'+
- '<input type="number" id="setgoal" min="10" max="480" step="5" value="'+(p.dailyGoal||90)+'">'+
- '<label class="checkline"><input type="checkbox" id="setremind"> 每日提醒（網頁開住時）</label>'+
- '<label>提醒時間</label><input type="time" id="setremindtime" value="'+esc(p.reminderTime||"20:00")+'">'+
- '<p class="small mut">誠實講：純網頁無背景推送，提醒只會喺平台開住嗰陣彈出；要定時提自己可用手機鬧鐘／日曆。</p>'+
- '<label>考試版本偏好</label><select id="setver"><option value="auto">自動（預設 v2.0 主線）</option><option value="v1.1">v1.1</option><option value="v2.0">v2.0</option></select>'+
- '<label>語言 / Language</label><select id="setlang"><option value="zhHant">繁體中文（香港）</option><option value="zhHans">简体中文</option><option value="en">English</option></select>'+
- '<p class="small mut">導航同設定即時切換；課程講解以繁體中文＋英文題幹為主（應付全英文考試）。</p>'+
- '<label>模式</label><select id="setmode"><option value="normal">一般模式（大字大掣、少步驟）</option><option value="advanced">進階模式（全部工具）</option></select></div>'+
- '<div class="mini"><h3>🔊 朗讀</h3><label>語速 <span id="raterate">'+Number(p.speechRate||0.95).toFixed(2)+'</span>×</label>'+
- '<input type="range" id="setspeechrate" min="0.6" max="1.4" step="0.05" value="'+(p.speechRate||0.95)+'">'+
- '<label>聲音（裝置提供）</label><select id="setspeechvoice"><option value="">自動（按語言揀）</option>'+
- voices.map(function(v){return '<option value="'+esc(v.voiceURI)+'">'+esc(v.name)+'（'+esc(v.lang)+'）</option>'}).join("")+'</select>'+
- '<button class="btn ghost" id="testspeech">🔊 試聽</button>'+
- '<p class="small mut">廣東話質素視裝置語音而定；iPhone／iPad 可喺系統設定下載廣東話語音。</p></div>'+
- '</div>'+
- '<h3>🏠 首頁卡片（開關＋排序）</h3><div id="homecardlist">'+
- p.homeOrder.map(function(k,i){return '<div class="homecardrow"><label class="checkline grow"><input type="checkbox" data-homeshow="'+k+'" '+(p.homeShow[k]?"checked":"")+'> '+HOME_CARD_NAMES[k]+'</label>'+
-  '<button class="btn ghost" data-homeup="'+k+'" '+(i===0?"disabled":"")+'>⬆ 上移</button>'+
-  '<button class="btn ghost" data-homedown="'+k+'" '+(i===p.homeOrder.length-1?"disabled":"")+'>⬇ 下移</button></div>'}).join("")+'</div>'+
- '<h3>👍 底部熱區（手機／iPad 直向，5 格自訂）</h3><div class="setgrid">'+
- p.thumb.map(function(k,i){return '<div class="mini"><label>第 '+(i+1)+' 格</label><select data-thumbpos="'+i+'">'+
-   Object.keys(THUMB_OPTS).map(function(o){return '<option value="'+o+'"'+(o===k?" selected":"")+'>'+THUMB_OPTS[o][0]+' '+THUMB_OPTS[o][1]+'</option>'}).join("")+
-   '</select></div>'}).join("")+'</div>'+
- '<p style="margin-top:16px"><button class="btn" onclick="go(\'cloud\')">☁️ 去雲端同步設定</button>'+
- '<button class="btn ghost" onclick="go(\'home\')">🏠 返首頁睇效果</button></p></div>';
+ '<input type="search" id="setsearch" placeholder="🔍 搜尋設定（例如：考試日期、語音、字體、備份）" aria-label="搜尋設定">'+
+ '<div class="setchips">'+groups.map(function(g){return '<button type="button" data-setjump="'+g[0]+'">'+g[1]+'</button>'}).join("")+'</div>';
+ function sec(id,title,keywords,body,open){
+  return '<details class="setsec" id="set-'+id+'" data-setsec="'+title+" "+keywords+'"'+(open||view.setGroup===id?" open":"")+'><summary>'+title+'</summary>'+body+'</details>';}
+ h+=sec("exam","📅 考試設定","考試日期 版本 v2 v1 每日目標 90分鐘 目標",
+  '<label>目標考試日期</label><input type="date" id="setexamdate" value="'+esc(S.examDate||"")+'">'+
+  '<p class="small mut">未設定唔會假設日期。建議範圍 2027 年 3 月下旬至 4 月初（每日 1.5 小時），最終由你決定。</p>'+
+  '<label>考試版本</label><select id="setver"><option value="auto">自動（預設 v2.0 主線）</option><option value="v1.1">v1.1（最後考日 2027-02-02）</option><option value="v2.0">v2.0（首考 2027-02-03）</option></select>'+
+  '<label>每日目標分鐘（預設 90）</label><input type="number" id="setgoal" min="10" max="480" step="5" value="'+(p.dailyGoal||90)+'">',true);
+ h+=sec("display","🎨 顯示設定","一般進階模式 三語 語言 深色淺色 字體 高對比 減少動畫 主題 頭像 首頁卡片 專注",
+  '<label>模式</label><select id="setmode"><option value="normal">一般模式（簡潔、大字大掣）</option><option value="advanced">進階模式（工具全開）</option></select>'+
+  '<label>語言 / Language</label><select id="setlang"><option value="zhHant">繁體中文（香港）</option><option value="zhHans">简体中文</option><option value="en">English</option></select>'+
+  '<label>深淺色</label><select id="setcolormode"><option value="auto">跟系統</option><option value="light">淺色</option><option value="dark">深色</option></select>'+
+  '<label>字體大小</label><select id="setfontsize"><option value="normal">標準</option><option value="large">大字</option><option value="xlarge">特大字</option></select>'+
+  '<label class="checkline"><input type="checkbox" id="setcontrast"> 高對比</label>'+
+  '<label class="checkline"><input type="checkbox" id="setreduced"> 減少動畫</label>'+
+  '<label class="checkline"><input type="checkbox" id="setfocus"> 🎯 專注模式（低刺激）</label>'+
+  '<label>顯示名</label><input type="text" id="setname" maxlength="20" value="'+esc(p.displayName||"")+'">'+
+  '<label>頭像</label><input type="text" id="setavatar" maxlength="2" value="'+esc(p.avatar||"🎓")+'">'+
+  '<label>主題用色</label><div class="swatches">'+Object.keys(THEMES).map(function(k){return '<button type="button" class="swatch'+(p.theme===k?" on":"")+'" data-theme="'+k+'" style="background:'+THEMES[k].blue2+'">'+THEMES[k].name+'</button>'}).join("")+'</div>'+
+  '<label>自訂主色</label><input type="color" id="setcustomcolor" value="'+esc(p.customColor||"#1167a8")+'">'+
+  '<h3>🏠 首頁卡片（開關＋排序）</h3>'+p.homeOrder.map(function(k,i){return '<div class="homecardrow"><label class="checkline grow"><input type="checkbox" data-homeshow="'+k+'" '+(p.homeShow[k]?"checked":"")+'> '+HOME_CARD_NAMES[k]+'</label><button class="btn ghost" data-homeup="'+k+'" '+(i===0?"disabled":"")+'>⬆</button><button class="btn ghost" data-homedown="'+k+'" '+(i===p.homeOrder.length-1?"disabled":"")+'>⬇</button></div>'}).join(""));
+ h+=sec("ipad","📱 iPad 版面設定","iPad 拇指欄 左右手 底部 加入主畫面 橫向直向",
+  '<p>底部 5 大掣固定：今日／課程／練習／筆記／設定。iPad 橫向雙欄、直向單欄自動切換。</p>'+
+  '<label>拇指欄位置</label><div>'+[["left","👈 靠左"],["center","↔️ 置中"],["right","靠右 👉"]].map(function(x){return '<button type="button" class="btn'+(((p.thumbSide||"center")===x[0])?" good":" ghost")+'" data-thumbside="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'+
+  '<p><button class="btn ghost" id="setinstall">📲 加入主畫面引導</button> <button class="btn ghost" onclick="go(\'ipad\')">📱 iPad 專區（裝置狀態／快捷鍵）</button></p>');
+ h+=sec("voice","🔊 語音設定","語音 雙聲 A B 廣東話 英文 語速 音調 麥克風 朗讀",
+  '<p><button class="btn warn" id="setvoiceunlock">🔓 解鎖 Safari 語音</button> <button class="btn ghost" id="setvoicetest">🎧 試聲</button></p>'+
+  ab(rankVoices("zh-HK"),"zh-HK","voiceZH","廣東話講解聲")+
+  ab(rankVoices("en-US"),"en-US","voiceEN","英文題幹聲")+
+  '<label>廣東話/中文聲音（全部）</label><select id="setvoicezh">'+opts(zhV,p.voiceZH||"")+'</select>'+
+  '<label>英文聲音（全部）</label><select id="setvoiceen">'+opts(enV,p.voiceEN||"")+'</select>'+
+  '<label>語速 <span id="setrateval">'+Number(p.speechRate||0.95).toFixed(2)+'</span>×</label><input type="range" id="setspeechrate" min="0.6" max="1.4" step="0.05" value="'+(p.speechRate||0.95)+'">'+
+  '<label>音調 <span id="setpitchval">'+Number(p.speechPitch||1).toFixed(2)+'</span></label><input type="range" id="setspeechpitch" min="0.8" max="1.2" step="0.05" value="'+(p.speechPitch||1)+'">'+
+  '<label>麥克風辨識語言</label><select id="setreclang"><option value="yue-Hant-HK">廣東話</option><option value="zh-HK">中文（香港）</option><option value="en-US">English</option></select>'+
+  '<p class="small mut">麥克風權限喺語音頁撳大掣時由 Safari 彈出；拒絕咗去 iPad 設定→Safari→麥克風改。真機音質未驗。</p>'+
+  '<p><button class="btn ghost" onclick="go(\'voice\')">🔊 去語音溫習使用</button></p>');
+ h+=sec("ai","🤖 AI Key 設定（最多 5 槽）","AI Key 槽位 Ollama LM Studio Groq 免費 本地",
+  '<p>本地私隱優先（Ollama／LM Studio 等，完全唔上傳）→ 免費雲端（唔綁卡優先）→ 付費可選明示。Key 只存呢部裝置、匯出剔除、費用自付；無 Key 本機功能照用，額度用完降級本機唔彈付費。</p>'+
+  '<div class="grid">'+PROVIDERS.map(function(pr,i){return '<div class="mini"><b>'+esc(pr.name)+'</b><span class="tag">'+esc(pr.free)+'</span><br>'+esc(pr.note)+'<br><button class="btn ghost" data-provider="'+i+'">填入槽位</button></div>'}).join("")+'</div>'+
+  '<h3>槽位（'+slots.length+' / 5）</h3><div id="setaislots"></div>'+
+  '<button class="btn" id="setaiadd" '+(slots.length>=5?"disabled":"")+'>＋ 新增槽位</button> '+
+  '<button class="btn ghost" onclick="go(\'ai\')">🤖 去 AI 分析使用</button>');
+ h+=sec("cloud","☁️ 雲端同步設定","雲端 Google Drive OneDrive Client ID 同步",
+  '<p>Google Drive：'+(cfg.googleClientId?"已設定 Client ID":"未設定")+'｜OneDrive：'+(cfg.msClientId?"已設定 Client ID":"未設定")+'。自帶 Client ID 引導、連接、自動同步、衝突處理喺雲端頁完成，Client ID 只存裝置唔入同步包；未連接唔假裝同步。</p>'+
+  '<button class="btn" onclick="go(\'cloud\')">☁️ 開雲端同步設定</button>');
+ h+=sec("data","💾 資料與備份設定","備份 匯出 匯入 加密 清除 重設 刪除",
+  '<p><button class="btn" id="setexport">⬇ 匯出備份 JSON（唔含 AI Key）</button> <button class="btn ghost" id="setimport">⬆ 匯入備份</button></p>'+
+  '<p><button class="btn ghost" onclick="go(\'encbackup\')">🔐 加密備份／還原</button> <button class="btn ghost" onclick="go(\'migrate\')">🧳 備份遷移精靈</button></p>'+
+  '<h3>⚠️ 清除（要確認）</h3><p><button class="btn ghost" id="setresetprefs">重設所有設定（保留學習進度）</button> '+
+  '<button class="btn bad" id="setclearall">清除全部本機進度同設定</button></p>'+
+  '<p class="small mut">清除前建議先匯出備份。筆記圖片存 IndexedDB，清除進度唔會自動刪圖片，可喺筆記中心逐則刪。</p>');
+ h+=sec("notice","🔔 通知與更新設定","通知 提醒 更新 未讀",
+  '<label class="checkline"><input type="checkbox" id="setremind"> 每日提醒（只喺平台開住時，唔加外部提醒）</label>'+
+  '<label>提醒時間</label><input type="time" id="setremindtime" value="'+esc(p.reminderTime||"20:00")+'">'+
+  '<p>更新通知未讀：<b>'+unread+'</b> 則。新版本溫和提示、去重、離線靜默。</p>'+
+  '<button class="btn ghost" onclick="go(\'notices\')">🔔 開更新通知中心</button>');
+ h+=sec("about","ℹ️ 關於","關於 版本 更新 無廣告 開源",
+  '<p><b>Cisco CCNA 200-301 v2.0 主線互動教學平台（零基礎）</b><br>版本 v'+(typeof APP_VERSION!=="undefined"?APP_VERSION:"1.6.2")+'｜無廣告｜原創題目，嚴禁 dumps｜進度只存裝置（除非你自己開雲端同步）。</p>'+
+  '<p><button class="btn ghost" id="setcheckupdate">↻ 重新整理檢查新版</button> <button class="btn ghost" onclick="go(\'home\')">🏠 返今日任務</button></p>');
+ h+='</div>';
  $("main").innerHTML=h;
+ $("setver").value=S.examVersionPref||"auto";$("setmode").value=p.mode;$("setlang").value=p.lang;
  $("setcolormode").value=p.colorMode;$("setfontsize").value=p.fontSize;
  $("setcontrast").checked=!!p.contrast;$("setreduced").checked=!!p.reduced;$("setfocus").checked=!!p.focusMode;
- $("setremind").checked=!!p.reminderOn;$("setver").value=S.examVersionPref||"auto";
- $("setlang").value=p.lang;$("setmode").value=p.mode;$("setspeechvoice").value=p.speechVoice||"";
- $("setname").oninput=function(){p.displayName=this.value.trim();prefSaved("顯示名已更新")};
- $("setavatar").oninput=function(){p.avatar=this.value||"🎓";prefSaved("頭像已更新")};
- Array.prototype.forEach.call(document.querySelectorAll("[data-avatar]"),function(b){
-  b.onclick=function(){p.avatar=b.getAttribute("data-avatar");$("setavatar").value=p.avatar;prefSaved("頭像已更新")};});
+ $("setremind").checked=!!p.reminderOn;$("setreclang").value=p.recLang||"yue-Hant-HK";
+ $("setsearch").oninput=function(){var q=this.value.trim().toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-setsec]"),function(el){
+   var hit=!q||el.getAttribute("data-setsec").toLowerCase().indexOf(q)>=0;
+   el.style.display=hit?"":"none";if(q&&hit)el.open=true;});};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-setjump]"),function(b){
+  b.onclick=function(){goSettings(b.getAttribute("data-setjump"));};});
+ $("setexamdate").onchange=function(){S.examDate=this.value;save();updatePace();renderNav();
+  prefSaved(this.value?"考試日期已設定":"已清除考試日期");};
+ $("setver").onchange=function(){S.examVersionPref=this.value;S.examVersionManual=this.value!=="auto";save();renderNav();updatePace();prefSaved("考試版本已更新");};
+ $("setgoal").onchange=function(){var v=Math.max(10,Math.min(480,+this.value||90));p.dailyGoal=v;if(!S.plan)S.plan={};S.plan.minutes=v;this.value=v;prefSaved("每日目標 "+v+" 分鐘");};
+ $("setmode").onchange=function(){p.mode=this.value;prefSaved();renderNav();};
+ $("setlang").onchange=function(){p.lang=this.value;prefSaved("語言已切換");renderNav();};
+ $("setcolormode").onchange=function(){p.colorMode=this.value;prefSaved("深淺色已切換");};
+ $("setfontsize").onchange=function(){p.fontSize=this.value;p.big=this.value!=="normal";prefSaved("字體已更新");};
+ $("setcontrast").onchange=function(){p.contrast=this.checked;prefSaved();};
+ $("setreduced").onchange=function(){p.reduced=this.checked;prefSaved();};
+ $("setfocus").onchange=function(){p.focusMode=this.checked;prefSaved();};
+ $("setname").oninput=function(){p.displayName=this.value.trim();prefSaved("顯示名已更新");};
+ $("setavatar").oninput=function(){p.avatar=this.value||"🎓";prefSaved("頭像已更新");};
  Array.prototype.forEach.call(document.querySelectorAll("[data-theme]"),function(b){
   b.onclick=function(){p.theme=b.getAttribute("data-theme");prefSaved("主題已切換");renderSettings();};});
- $("setcustomcolor").oninput=function(){p.customColor=this.value;p.theme="custom";prefSaved("自訂主色已套用");
-  var c=contrastVsWhite(this.value);$("contrastnote").textContent="主色對白字對比 "+c.toFixed(1)+"：1 "+(c>=4.5?"✅ 達 WCAG AA（4.5:1）":"⚠️ 低過 4.5:1，白字可能難讀，建議揀深啲");};
- $("setcolormode").onchange=function(){p.colorMode=this.value;prefSaved("深淺色已切換")};
- $("setfontsize").onchange=function(){p.fontSize=this.value;p.big=this.value!=="normal";prefSaved("字體大小已更新")};
- $("setcontrast").onchange=function(){p.contrast=this.checked;prefSaved()};
- $("setreduced").onchange=function(){p.reduced=this.checked;prefSaved()};
- $("setfocus").onchange=function(){p.focusMode=this.checked;prefSaved(this.checked?"專注模式已開":"專注模式已關")};
- $("setgoal").onchange=function(){var v=Math.max(10,Math.min(480,+this.value||90));p.dailyGoal=v;S.plan.minutes=v;this.value=v;prefSaved("每日目標 "+v+" 分鐘")};
- $("setremind").onchange=function(){p.reminderOn=this.checked;prefSaved(this.checked?"提醒已開（平台開住時）":"提醒已關");
-  if(this.checked&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission();};
- $("setremindtime").onchange=function(){p.reminderTime=this.value;prefSaved("提醒時間 "+this.value)};
- $("setver").onchange=function(){S.examVersionPref=this.value;S.examVersionManual=this.value!=="auto";prefSaved("考試版本偏好已更新");renderNav();updatePace();};
- $("setlang").onchange=function(){p.lang=this.value;prefSaved("語言已切換");renderNav();};
- $("setmode").onchange=function(){p.mode=this.value;prefSaved();renderNav();};
- $("setspeechrate").oninput=function(){p.speechRate=+this.value;$("raterate").textContent=(+this.value).toFixed(2);prefSaved("語速已更新")};
- $("setspeechvoice").onchange=function(){p.speechVoice=this.value;prefSaved("朗讀聲音已更新")};
- $("testspeech").onclick=function(){speakEN("OSPF neighbors must match area, timers, and subnet mask.");};
+ $("setcustomcolor").oninput=function(){p.customColor=this.value;p.theme="custom";prefSaved("自訂主色已套用");};
  Array.prototype.forEach.call(document.querySelectorAll("[data-homeshow]"),function(cb){
-  cb.onchange=function(){p.homeShow[cb.getAttribute("data-homeshow")]=cb.checked;prefSaved("首頁卡片已更新")};});
+  cb.onchange=function(){p.homeShow[cb.getAttribute("data-homeshow")]=cb.checked;prefSaved("首頁卡片已更新");};});
  function moveCard(k,dir){var i=p.homeOrder.indexOf(k),j=i+dir;if(j<0||j>=p.homeOrder.length)return;
   p.homeOrder.splice(i,1);p.homeOrder.splice(j,0,k);prefSaved("首頁次序已更新");renderSettings();}
- Array.prototype.forEach.call(document.querySelectorAll("[data-homeup]"),function(b){b.onclick=function(){moveCard(b.getAttribute("data-homeup"),-1)};});
- Array.prototype.forEach.call(document.querySelectorAll("[data-homedown]"),function(b){b.onclick=function(){moveCard(b.getAttribute("data-homedown"),1)};});
- Array.prototype.forEach.call(document.querySelectorAll("[data-thumbpos]"),function(sel){
-  sel.onchange=function(){p.thumb[+sel.getAttribute("data-thumbpos")]=this.value;prefSaved("底部熱區已更新（手機寬度即見）")};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-homeup]"),function(b){b.onclick=function(){moveCard(b.getAttribute("data-homeup"),-1);};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-homedown]"),function(b){b.onclick=function(){moveCard(b.getAttribute("data-homedown"),1);};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-thumbside]"),function(b){
+  b.onclick=function(){p.thumbSide=b.getAttribute("data-thumbside");save();applyThumbSide();renderSettings();toast("👍 拇指欄位置已記住");};});
+ $("setinstall").onclick=installGuide;
+ $("setvoiceunlock").onclick=unlockVoice;
+ $("setvoicetest").onclick=function(){speakText("試聲：廣東話朗讀。","zh-HK",function(){speakText("Voice test: English reading.","en-US");});};
+ Array.prototype.forEach.call(document.querySelectorAll("[data-voiceab]"),function(b){
+  b.onclick=function(){p[b.getAttribute("data-voiceab")]=b.getAttribute("data-uri");save();
+   previewVoice(b.getAttribute("data-lang"),b.getAttribute("data-uri"),b.getAttribute("data-label"));
+   toast("🎭 已揀定並記住呢把聲");setTimeout(renderSettings,400);};});
+ $("setvoicezh").onchange=function(){p.voiceZH=this.value;save();speakText("已揀呢把廣東話聲音。","zh-HK");};
+ $("setvoiceen").onchange=function(){p.voiceEN=this.value;save();speakText("English voice selected.","en-US");};
+ $("setspeechrate").oninput=function(){p.speechRate=+this.value;$("setrateval").textContent=(+this.value).toFixed(2);prefSaved("語速已更新");};
+ $("setspeechpitch").oninput=function(){p.speechPitch=+this.value;$("setpitchval").textContent=(+this.value).toFixed(2);prefSaved("音調已更新");};
+ $("setreclang").onchange=function(){p.recLang=this.value;prefSaved("麥克風辨識語言已更新");};
+ function drawSlots(){
+  slots=aiSlots();
+  $("setaislots").innerHTML=slots.map(function(sl,i){
+   return '<div class="mini" style="margin:8px 0"><b>槽位 '+(i+1)+'</b>'+
+   '<label>名稱</label><input type="text" data-aif="name" data-i="'+i+'" value="'+esc(sl.name||"")+'">'+
+   '<label>Base URL</label><input type="text" data-aif="url" data-i="'+i+'" value="'+esc(sl.url||"")+'">'+
+   '<label>模型</label><input type="text" data-aif="model" data-i="'+i+'" value="'+esc(sl.model||"")+'">'+
+   '<label>API Key（本地可留空，只存裝置）</label><input type="password" data-aif="key" data-i="'+i+'" value="'+esc(sl.key||"")+'" autocomplete="off">'+
+   '<p><button class="btn ghost" data-aitest="'+i+'">測試連線</button> <button class="btn ghost" data-aidel="'+i+'">刪除槽位</button> <span data-aistatus="'+i+'" class="small"></span></p></div>';}).join("")||'<p class="mut">未有槽位——上面揀本地/免費填入，或新增槽位。無 Key 本機照用。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-aif]"),function(inp){
+   inp.onchange=function(){var i=+inp.getAttribute("data-i"),f=inp.getAttribute("data-aif");
+    slots=aiSlots();slots[i][f]=inp.value;
+    if(f==="key"){var d=detectProvider(inp.value);
+     if(d>=0){slots[i].url=PROVIDERS[d].url;slots[i].model=PROVIDERS[d].model;slots[i].name=PROVIDERS[d].name;toast("已估計供應商："+PROVIDERS[d].name);}}
+    saveAiSlots(slots);drawSlots();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-aidel]"),function(b){
+   b.onclick=function(){if(!confirm("刪除呢個 AI 槽位？"))return;slots=aiSlots();slots.splice(+b.getAttribute("data-aidel"),1);saveAiSlots(slots);renderSettings();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-aitest]"),function(b){
+   b.onclick=function(){testAI(+b.getAttribute("data-aitest"));};});
+ }
+ drawSlots();
+ Array.prototype.forEach.call(document.querySelectorAll("[data-provider]"),function(b){
+  b.onclick=function(){slots=aiSlots();if(slots.length>=5){toast("最多 5 個槽位");return;}
+   var pr=PROVIDERS[+b.getAttribute("data-provider")];
+   slots.push({name:pr.name,url:pr.url,model:pr.model,key:""});saveAiSlots(slots);renderSettings();};});
+ $("setaiadd").onclick=function(){slots=aiSlots();if(slots.length>=5)return;slots.push({name:"",url:"",model:"",key:""});saveAiSlots(slots);renderSettings();};
+ $("setexport").onclick=function(){doExportBackup();};
+ $("setimport").onclick=function(){$("importfile").click();};
+ $("setresetprefs").onclick=function(){
+  if(!confirm("重設所有設定？學習進度同筆記會保留。"))return;
+  S.prefs={};S.examDate="";S.examVersionPref="auto";S.examVersionManual=false;
+  initPrefs();save();applyPrefs();applyThumbSide();renderNav();updatePace();renderSettings();toast("✅ 設定已重設，進度保留");};
+ $("setclearall").onclick=function(){
+  if(!confirm("清除全部本機進度同設定？建議先匯出備份。"))return;
+  if(!confirm("再確認一次：真係清除？呢個動作唔可以還原。"))return;
+  try{localStorage.removeItem(LSKEY);localStorage.removeItem(AIKEY_LS);}catch(e){}
+  location.reload();};
+ $("setremind").onchange=function(){p.reminderOn=this.checked;prefSaved(this.checked?"提醒已開（平台開住時）":"提醒已關");
+  if(this.checked&&"Notification" in window&&Notification.permission==="default")Notification.requestPermission();};
+ $("setremindtime").onchange=function(){p.reminderTime=this.value;prefSaved("提醒時間 "+this.value);};
+ $("setcheckupdate").onclick=function(){location.reload();};
  if("speechSynthesis" in window&&!voices.length)speechSynthesis.onvoiceschanged=function(){if(view.name==="settings")renderSettings();};
+ if(view.setGroup){var el=document.getElementById("set-"+view.setGroup);
+  if(el){el.open=true;setTimeout(function(){el.scrollIntoView({block:"start"});},30);}view.setGroup="";}
 }
 var reminderTimer=null;
 function checkReminder(){
@@ -5069,7 +5104,7 @@ function renderCloud(){
  '<li>API permissions → Add a permission → Microsoft Graph → Delegated permissions，只加 <b>Files.ReadWrite.AppFolder</b>。</li>'+
  '<li>Overview 複製 Application (client) ID 貼返上面儲存，再撳「連接」。唔需要 client secret。</li></ol></details>'+
  '<p class="small mut">真連線需要你真帳戶同 Client ID，平台無法代你驗證；連接後先做一次手動上載，再喺另一部裝置下載還原核對。無雲端時：頂部「匯出／匯入備份」同 QR 傳送照常。</p>'+
- '<button class="btn ghost" onclick="go(\'settings\')">⚙️ 個人化設定中心</button>'+
+ '<button class="btn ghost" onclick="go(\'settings\')">⚙️ 設定</button>'+
  '<button class="btn ghost" onclick="go(\'qr\')">📷 QR 傳送進度</button></div>';
  $("main").innerHTML=h;
  if(cloudPending)showConflict(cloudPending.provider,cloudPending.remote,"pending");
@@ -6293,15 +6328,7 @@ function renderVoice(){
  '<p style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn warn" id="voiceunlock" style="min-height:60px;flex:1">🔓 第一步：撳呢度解鎖 Safari 語音</button>'+
  '<button type="button" class="btn ghost" id="voicetest" style="min-height:60px">🎧 試聲（廣東話＋英文）</button></p>'+
  '<p class="small mut">🎧 耳機/喇叭提示：聽唔到先檢查 iPad 靜音/音量掣同控制中心音量；用耳機聽英文題幹最清楚，喇叭播俾自己聽都得。Safari 規定要用戶撳一次掣先出聲，所以第一次入嚟先撳「解鎖」。</p>'+
- '<div class="mini" style="margin:12px 0"><b>🎭 雙聲選擇：講解一把、題幹一把（分開設定、記住選擇）</b>'+
- '<p class="small mut">廣東話聲負責講解/答案，英文聲負責題幹/術語跟讀，兩把分開揀，唔會撈亂。撳 A/B 即試聽並揀定，選擇存呢部裝置。</p>'+
- '<p style="margin:6px 0"><b>廣東話講解聲</b>（裝置實際提供 '+zhRanked.length+' 把）</p>'+abButtons(zhRanked,"zh-HK","voiceZH")+
- '<p style="margin:6px 0"><b>英文題幹聲</b>（裝置實際提供 '+enRanked.length+' 把）</p>'+abButtons(enRanked,"en-US","voiceEN")+'</div>'+
- '<div class="voicectl">'+
- '<label>廣東話/中文聲音（全部清單）<select id="voicezh">'+voiceOpts(zhVoices,(S.prefs&&S.prefs.voiceZH)||"")+'</select></label>'+
- '<label>英文聲音（全部清單）<select id="voiceen">'+voiceOpts(enVoices,(S.prefs&&S.prefs.voiceEN)||"")+'</select></label>'+
- '<label>音調 <span id="voicepitchval">'+Number((S.prefs&&S.prefs.speechPitch)||1).toFixed(2)+'</span><input type="range" id="voicepitch" min="0.8" max="1.2" step="0.05" value="'+((S.prefs&&S.prefs.speechPitch)||1)+'"></label>'+
- '</div>'+
+ '<p><button class="btn" onclick="goSettings(\'voice\')">⚙️ 去設定頁揀雙聲 A/B／語速／音調</button></p>'+
  '<details class="guide"><summary>🎙️ 麥克風權限引導（語音答題用）</summary><ol>'+
  '<li>撳下面「講答案」大掣，Safari 彈權限時揀「允許」</li>'+
  '<li>之前拒絕咗：iPad「設定 → Safari → 麥克風」揀允許，或者撳網址列左邊圖示改網站設定</li>'+
@@ -6309,7 +6336,7 @@ function renderVoice(){
  '<li>唔支援或唔想開麥克風：用下面打字後備，一樣核對，唔扣分</li></ol></details>'+
  '<p><label>模式：<select id="voicemode"><option value="flash">翻卡問答（不熟優先）</option><option value="case">Case 情境播報</option>'+
  '<option value="mnemonic">口訣重複</option><option value="wrong">錯題語音復盤</option><option value="terms">術語跟讀</option><option value="micro">5 分鐘微學習</option></select></label> '+
- '<label>語速 <span id="voicerateval">'+Number((S.prefs&&S.prefs.speechRate)||0.95).toFixed(2)+'×</span> <input type="range" id="voicerate" min="0.6" max="1.4" step="0.05" value="'+((S.prefs&&S.prefs.speechRate)||0.95)+'"></label> '+
+
  '<label class="checkline"><input type="checkbox" id="voiceauto" checked> 自動連播</label></p>'+
  '<p class="voicebar" style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="voiceplay" style="flex:2">▶️ 播放</button>'+
  '<button class="btn ghost" id="voicepause" style="flex:1">⏸️ 暫停</button>'+
@@ -6319,7 +6346,7 @@ function renderVoice(){
  '<button class="btn bad" id="voicestop">⏹️ 停止</button></p>'+
  '<div id="voicebody" aria-live="polite"><p class="mut">揀模式撳播放。翻卡模式會先播問題，停頓 '+voiceState.pauseSec+' 秒俾你諗，再播答案。</p></div>'+
  '<h3>🎙️ 可選語音答題（唔支援就打字）</h3>'+
- '<p><label>辨識語言 <select id="voicereclang" style="min-height:52px"><option value="yue-Hant-HK">廣東話（yue-Hant-HK）</option><option value="zh-HK">中文（zh-HK）</option><option value="en-US">English (en-US)</option></select></label></p>'+
+ '<p><button class="btn ghost" onclick="goSettings(\'voice\')">⚙️ 辨識語言去設定頁</button> <label hidden>辨識語言 <select id="voicereclang" style="min-height:52px"><option value="yue-Hant-HK">廣東話（yue-Hant-HK）</option><option value="zh-HK">中文（zh-HK）</option><option value="en-US">English (en-US)</option></select></label></p>'+
  '<p><button class="btn bad bigrec" id="voicerec">🎙️ 撳住講答案／指令（大掣）</button></p>'+
  '<p><span id="voicerecmsg" class="small mut" aria-live="polite"></span></p>'+
  '<p><input type="text" id="voiceanswer" placeholder="打字後備：打你嘅答案/指令（Pencil 手寫都得）" style="width:min(520px,100%);min-height:56px;padding:12px;font-size:16px"> '+
@@ -6360,22 +6387,9 @@ function renderVoice(){
   },function(i){highlightSent("vsent-",i);}))return;
  }
  $("voiceunlock").onclick=unlockVoice;
- Array.prototype.forEach.call(document.querySelectorAll("[data-voiceab]"),function(b){
-  b.onclick=function(){
-   if(!S.prefs)S.prefs={};
-   S.prefs[b.getAttribute("data-voiceab")]=b.getAttribute("data-uri");save();
-   previewVoice(b.getAttribute("data-lang"),b.getAttribute("data-uri"),b.getAttribute("data-label"));
-   setTimeout(renderVoice,400);
-   toast("🎭 已揀定並記住呢把聲");};});
  $("voicetest").onclick=function(){
   speakText("試聲：廣東話朗讀。","zh-HK",function(){
    speakText("Voice test: English reading.","en-US");});};
- $("voicezh").onchange=function(){if(!S.prefs)S.prefs={};S.prefs.voiceZH=this.value;save();
-  speakText("已揀呢把廣東話聲音。","zh-HK");};
- $("voiceen").onchange=function(){if(!S.prefs)S.prefs={};S.prefs.voiceEN=this.value;save();
-  speakText("English voice selected.","en-US");};
- $("voicepitch").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechPitch=+this.value;save();
-  $("voicepitchval").textContent=(+this.value).toFixed(2);};
  $("voiceplay").onclick=function(){voiceState.queue=voiceQueueBuild($("voicemode").value);voiceState.i=0;
   $("voicepause").textContent="⏸️ 暫停";playItem();};
  $("voicepause").onclick=function(){if(!("speechSynthesis" in window))return;
@@ -6387,13 +6401,11 @@ function renderVoice(){
  $("voicestop").onclick=function(){clearTimeout(voiceState.timer);voiceState.userPaused=false;
   releaseWakeLock();if("speechSynthesis" in window)speechSynthesis.cancel();
   $("voicepause").textContent="⏸️ 暫停";toast("⏹️ 已停止朗讀");};
- $("voicerate").oninput=function(){if(!S.prefs)S.prefs={};S.prefs.speechRate=+this.value;save();
-  $("voicerateval").textContent=(+this.value).toFixed(2)+"×";};
  $("voiceauto").onchange=function(){voiceState.auto=this.checked;};
  $("voicerec").onclick=function(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){$("voicerecmsg").textContent="此裝置/瀏覽器唔支援語音辨識，降級打字一樣得（唔假裝準確）。";return;}
-  var rec=new SR();rec.lang="yue-Hant-HK";rec.interimResults=false;
+  var rec=new SR();rec.lang=(S.prefs&&S.prefs.recLang)||"yue-Hant-HK";rec.interimResults=false;
   $("voicerecmsg").textContent="聆聽中…（廣東話辨識未驗，結果要自己核對）";
   rec.onresult=function(e){var txt=e.results[0][0].transcript;$("voiceanswer").value=txt;
    $("voicerecmsg").textContent="聽到："+txt+"（請核對，辨識可能有誤）";};
@@ -7241,6 +7253,7 @@ function renderLesson(){
  '<p><label>今堂模塊：<select id="lessonmod">'+MODS.map(function(x){
    return '<option value="'+x.id+'"'+(x.id===m.id?" selected":"")+'>Mod '+x.id+' '+esc(x.t)+(S.done[x.id]?" ✅":"")+'</option>'}).join("")+'</select></label> '+
  '<label class="checkline"><input type="checkbox" id="lessonshort" '+(S.lesson.short?"checked":"")+'> 😴 疲倦縮短版（重溫/重點精簡）</label></p>'+
+ '<div class="lessonsteps"><span class="'+(step===0?"on":"")+'">1 重溫上堂</span><span class="'+(step===1?"on":"")+'">2 今堂重點</span><span class="'+(step>1&&step<total-1?"on":"")+'">3 一步步學</span><span class="'+(step>=total-1?"on":"")+'">4 總結</span></div>'+
  '<div style="background:var(--soft);border-radius:99px;height:14px;overflow:hidden"><div style="background:var(--blue2);height:100%;width:'+pct+'%"></div></div>'+
  '<p class="small">進度 第 '+(step+1)+' / '+total+' 步（'+pct+'%）｜Mod '+m.id+' '+esc(m.t)+'</p><div id="lessonbody">';
  if(step===0){
@@ -8083,7 +8096,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.6.1";
+var APP_VERSION="1.6.2";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -8098,7 +8111,7 @@ return '<div class="card" role="status" style="border:2px solid #f2b705"><h2>�
 '<button type="button" class="btn ghost" id="backupsnooze">7 日後再提</button></div>';
 }
 function bindBackupNudge(){
-var b=$("homebackup");if(b)b.onclick=function(){$("exportbtn").click();setTimeout(render,600);};
+var b=$("homebackup");if(b)b.onclick=function(){doExportBackup();setTimeout(render,600);};
 var s=$("backupsnooze");if(s)s.onclick=function(){S.backupSnoozeUntil=Date.now()+7*86400000;saveRaw();render();toast("好，7 日後先再提備份");};
 }
 function contentAudit(){
@@ -8190,7 +8203,7 @@ $("auditresult").innerHTML=
 :"<p>✅ 無完全重複題目。</p>")+
 '<p class="small mut">審計即時喺你裝置計，結果唔上傳；發現缺失會排入下一批修復，唔會即場改你進度。</p>';
 };
-$("optbackup").onclick=function(){$("exportbtn").click();setTimeout(renderOptimize,600);};
+$("optbackup").onclick=function(){doExportBackup();setTimeout(renderOptimize,600);};
 $("bugcopy").onclick=function(){
 var desc=($("bugdesc").value||"").trim()||"（未填描述）";
 var txt="\n版本：v"+APP_VERSION+"\n頁面："+view.name+
@@ -8249,10 +8262,7 @@ function renderIPad(){
  '<div class="ipadstat"><b>開啟方式</b>'+(info.standalone?"✅ 已由主畫面全屏開啟（無 Safari 工具列）":"🌐 瀏覽器分頁：加入主畫面可全屏，見下面步驟")+'</div>'+
  '<div class="ipadstat"><b>外觀</b>'+(info.dark?"🌙 系統深色：平台自動深色":"☀️ 系統淺色（個人化可改深色）")+'</div>'+
  '</div><button type="button" class="btn ghost" id="ipadrefresh">↻ 轉咗方向後重新量度</button></div>';
- h+='<div class="card"><h2>👍 左右手拇指欄</h2><p>底部浮動欄（今日任務／翻卡／錯題／模擬考／搜尋）可以置中、靠左或靠右，揀啱你拎 iPad 嘅手。設定存呢部裝置，橫直向都記住。</p>'+
- '<button type="button" class="btn'+(side==="left"?" good":" ghost")+'" data-thumbside="left">👈 靠左（左手拎）</button>'+
- '<button type="button" class="btn'+(side==="center"?" good":" ghost")+'" data-thumbside="center">↔️ 置中</button>'+
- '<button type="button" class="btn'+(side==="right"?" good":" ghost")+'" data-thumbside="right">靠右（右手拎）👉</button></div>';
+ h+='<div class="card"><h2>👍 左右手拇指欄</h2><p>底部 5 大掣：今日／課程／練習／筆記／設定。位置去設定頁改。</p><button class="btn" onclick="goSettings(\'ipad\')">⚙️ 去設定頁改拇指欄位置</button></div>';
  h+='<div class="card"><h2>📲 加入主畫面（全屏溫習）</h2><ol>'+
  '<li>用 <b>Safari</b> 開呢個平台（唔好用其他瀏覽器內置視窗）</li>'+
  '<li>撳頂部<b>分享掣</b>（方框向上箭咀）</li>'+
@@ -8283,9 +8293,7 @@ function renderIPad(){
  $("ipadrefresh").onclick=renderIPad;
  $("ipadinstall").onclick=installGuide;
  var vu=$("ipadvoiceunlock");if(vu)vu.onclick=unlockVoice;
- Array.prototype.forEach.call(document.querySelectorAll("[data-thumbside]"),function(b){
-  b.onclick=function(){S.prefs.thumbSide=b.getAttribute("data-thumbside");save();applyThumbSide();renderIPad();
-   toast("👍 拇指欄已"+(S.prefs.thumbSide==="left"?"靠左":S.prefs.thumbSide==="right"?"靠右":"置中")+"，記住咗");};});
+
 }
 /* 橫直切換/分屏/Safari工具列：存進度、記捲動位、更新可視高度 */
 (function(){
@@ -8387,7 +8395,7 @@ function render(){
  if(typeof ensureQuickNote==="function")ensureQuickNote();
  updatePace();
 }
-$("examdate").addEventListener("change",function(){
+var _edEl=$("examdate");if(_edEl)_edEl.addEventListener("change",function(){
  S.examDate=this.value;save();updatePace();renderNav();render();
  toast(this.value?"📅 考試日期已設定，倒數配速已更新":"已清除考試日期，今日任務照常可用");
 });
@@ -8404,15 +8412,13 @@ function bindChrome(){
    if(n==="mock")view.mock=1;
    go(n);
    Array.prototype.forEach.call(document.querySelectorAll("[data-thumb]"),function(x){x.classList.toggle("on",x===b)});};});
- function setVer(v){S.examVersionPref=v;S.examVersionManual=true;save();renderNav();render();updatePace();
-  toast("考試版本現用："+v+"（內容兩版保留）");}
- $("cloudbtn").onclick=function(){go("cloud")};
- $("settingsbtn").onclick=function(){go("settings")};
- $("ver11").onclick=function(){setVer("v1.1")};
- $("ver20").onclick=function(){setVer("v2.0")};
+ $("gearbtn").onclick=function(){go("settings")};
+ $("searchtopbtn").onclick=function(){go("search")};
+ $("ver11").onclick=function(){goSettings("exam")};
+ $("ver20").onclick=function(){goSettings("exam")};
 }
 bindChrome();
-$("exportbtn").onclick=function(){
+function doExportBackup(){
  var data=JSON.parse(JSON.stringify(S));
  /* AI Key 存喺獨立 localStorage，唔入 S，匯出天然剔除 */
  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -8422,7 +8428,7 @@ $("exportbtn").onclick=function(){
  S.lastBackupAt=Date.now();S.backupSnoozeUntil=0;saveRaw();
  toast("⬇ 已匯出進度備份（不含 AI Key）");
 };
-$("importbtn").onclick=function(){$("importfile").click()};
+
 $("importfile").addEventListener("change",function(){
  var f=this.files[0];if(!f)return;
  var r=new FileReader();
@@ -8505,7 +8511,7 @@ function ensureQuickNote(){var b=$("quicknote");if(!b){b=document.createElement(
 function renderMyNotes(){var notes=ncNotes();
  var tags={};notes.forEach(function(n){(n.tags||"").split(/[,，\s]+/).forEach(function(t){if(t)tags[t]=1})});
  var editing=notes.filter(function(n){return n.id===ncState.editId})[0]||null;
- var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.6.1 筆記改善十項）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。十項：快速記浮動掣、多頁手寫／螢光筆／方格紙／相上標註、本機 OCR、語音加強、AI／本機整理、1/3/7/14 日重溫、搜尋顏色分類、小冊／逐課／Anki 匯出、同步衝突提示、考前最弱 20 精華包。</p></div>';
+ var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.6.2 筆記改善十項）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。十項：快速記浮動掣、多頁手寫／螢光筆／方格紙／相上標註、本機 OCR、語音加強、AI／本機整理、1/3/7/14 日重溫、搜尋顏色分類、小冊／逐課／Anki 匯出、同步衝突提示、考前最弱 20 精華包。</p></div>';
  h+='<div class="card"><h3>'+(editing?"✏️ 編輯筆記":"➕ 新增筆記")+'</h3>'+
  '<label>標題<input class="nc-input" id="nc-title" placeholder="例如：OSPF 鄰居卡住點查" value="'+esc(editing?editing.title:"")+'"></label>'+
  '<label>內容（打字，或者用 Pencil Scribble 手寫轉文字）<textarea id="nc-body" style="min-height:130px;font-size:16px" placeholder="用自己說話寫低…">'+esc(editing?editing.body:"")+'</textarea></label>'+
@@ -8786,7 +8792,7 @@ function ncOCR(){var x=ncState.pending[0];
  toast("呢部裝置瀏覽器唔支援本機 OCR（無 TextDetector/Tesseract），唔會上傳相片去雲端辨識。請手動打字、語音轉文字，或用 iPad 相簿 Live Text 複製貼上。")}
 
 window.renderMyNotes=renderMyNotes;window.ensureQuickNote=ensureQuickNote;
-var CUR="1.6.1",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.6.2",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
