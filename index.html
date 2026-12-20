@@ -1017,7 +1017,7 @@ function renderHome(){
  '<details class="group" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)"><summary style="color:#fff">📂 其他入口（收起，首屏唔逼）</summary>'+
  (today?'<button class="btn" onclick="go(\'mod\','+today.id+',1)">🎯 今日模塊 Mod '+String(today.id).padStart(2,"0")+"："+esc(today.t)+"</button>":"")+
  '<button class="btn" onclick="go(\'zero\')">🌱 零基礎起步</button>'+
- '<button class="btn" onclick="openCase(nextCase().id)">🧩 今日 Case</button>'+
+ '<button class="btn" onclick="openCase(todayCase().id)">🧩 今日 Case</button>'+
  '<button class="btn ghost" onclick="go(\'tool1\')">🛡️ 三刀流答題心法</button>'+
  '<button class="btn ghost" onclick="go(\'optimize\')">🛠️ 優化中心</button></details></div>';
  h+=backupNudgeHTML();
@@ -1353,6 +1353,7 @@ function renderMod(){
  '<p class="small mut">掌握門檻：完成模塊＋題庫最佳 ≥80%（現時 '+(S.quizBest[m.id]||0)+'%）＋Lab 盲打 ≥80%（現時 '+(S.labBlind[m.id]||0)+'%）先標「已掌握」。未達標唔緊要，補返邊項就得，成就只升不跌。</p>'+
  '<div class="tabs">'+["📖 Tab 1 理論與圖解","🎬 Tab 2 影片導航","🧪 Tab 3 零跳步 Lab","🇭🇰 Tab 4 香港案例","✍️ Tab 5 實戰題庫"].map(function(x,i){
   return '<button data-tab="'+(i+1)+'" class="'+(tab===i+1?"on":"")+'">'+x+"</button>"}).join("")+"</div><div id='tabbody'></div></div>";
+ h+=moduleCasesHTML(m.id);
  h+='<div class="card"><h3>📝 個人筆記（自動儲存）</h3><textarea id="modnote" placeholder="寫低呢個模塊最易錯嘅位、用自己說話解釋一次概念…">'+esc(S.notes[m.id]||"")+"</textarea></div>";
  $("main").innerHTML=h;
  $("donecheck").onchange=function(){S.done[m.id]=this.checked;save();markStudy();updatePace();renderNav();
@@ -1445,7 +1446,7 @@ function tabCase(m){
  '<div class="mini"><b>🔍 根因</b>'+esc(c.root)+'</div><div class="mini"><b>🛠️ IOS 方案</b>'+esc(c.sol)+"</div></div>"+
  '<h3>職場需求 ➔ 英文題幹關鍵字 ➔ 唯一正確指令</h3><div class="tblwrap"><table><tr><th>管理需求</th><th>英文題眼</th><th>正確做法</th></tr>'+
  c.trans.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td><b>"+esc(r[1])+"</b></td><td><code>"+esc(r[2])+"</code></td></tr>"}).join("")+"</table></div>"+
- '<p class="mut">考場見到右邊英文關鍵字，即刻諗返呢個香港場景——真實畫面記得耐過死背定義。</p>';
+ '<p class="mut">考場見到右邊英文關鍵字，即刻諗返呢個香港場景——真實畫面記得耐過死背定義。</p>'+moduleCasesHTML(m.id);
 }
 /* ============ 題庫引擎（模塊/模擬共用） ============ */
 function questionHTML(q,idx,prefix,closed){
@@ -1679,8 +1680,8 @@ function dailyTasks(){
  if(due)tasks.push({id:"due",txt:"🔁 到期重溫 "+Math.min(due,8)+" 項（1/3/7/14/30 日，不熟優先，唔好一次塞晒）",go:"go('practice')"});
  if(today&&today.id>1&&!light)tasks.push({id:"review",txt:"先重溫上一模塊 Mod "+String(today.id-1).padStart(2,"0")+" 重點＋5 題快測（由零一步步，唔跳級）",go:"go('mod',"+(today.id-1)+",5)"});
  if(today)tasks.push({id:"main",txt:"今日主攻 Mod "+String(today.id).padStart(2,"0")+"「"+today.t+"」：理論 → Lab 跟打 → 題庫（掌握門檻未達唔跳級）",go:"go('mod',"+today.id+",1)"});
- if(typeof nextCase==="function"){var nc=nextCase();
-  tasks.push({id:"case",txt:"🧩 Case 處理訓練："+nc.t+"（"+nc.dom+".0 領域，先引導版）",go:"openCase('"+nc.id+"','guided',false)"});}
+ if(typeof todayCase==="function"){var nc=todayCase();
+  tasks.push({id:"case",txt:"🧩 今日 Case（行業輪換："+nc.industry+"｜Mod "+nc.mod+"）："+nc.t+"（先引導版逐步即時評分）",go:"openCase('"+nc.id+"','guided',false)"});}
  if(examVersion()==="v2.0"&&typeof V2_TOPICS!=="undefined"){
   var vt=V2_TOPICS.filter(function(v){return v.id!=="removed"});
   var pick=vt[Math.floor(Date.now()/86400000)%vt.length];
@@ -4012,7 +4013,7 @@ function searchIndex(){
  try{(S.wrong||[]).forEach(function(w){var mm=modById(w.mod),q=mm&&mm.quiz?w&&mm.quiz[w.q]:null;
   if(q)push("錯題",q[0],"Mod "+w.mod+" "+(q[4]||""),["wrong"]);});}catch(e){}
  try{V2_TOPICS.forEach(function(v){push("v2.0考點",v.t,(v.body||"")+" "+(v.cmd||""),["v2"]);});}catch(e){}
- try{CASES.forEach(function(c){push("Case",c.t,c.org+" "+c.points+" "+c.type,["cases"]);});}catch(e){}
+ try{CASES.forEach(function(c){push("Case",c.t,c.org+" "+c.points+" "+c.type+" "+(c.industry||"")+" Mod "+(c.mod||""),["cases"]);});}catch(e){}
  try{LABS.forEach(function(l){push("Lab",l.t,l.goal,["labs"]);});}catch(e){}
  try{TABLES.forEach(function(t){push("對照表",t.t,t.m+" "+t.trap,["tables"]);});}catch(e){}
  try{RESOURCES.forEach(function(r){push("資源",r[0],(r[4]||"")+" "+(r[5]||""),["tool3"]);});}catch(e){}
@@ -5442,7 +5443,249 @@ var CASES=[
  fix:["打一句用 SCP 備份配置作驗收",["copy","scp"],"copy running-config scp:"],
  trap:"「而家通」唔等於營運就緒；監察、備份、文件缺一不可。",
  points:"5.3 管理方式、2.4 packet capture、4.2 SCP",variant:"變體：開幕前一晚 syslog 爆量，點分流先唔慌？",
- terms:"packet capture 擷取封包睇內容；驗收 開幕前逐項確認；備份 配置副本"}];
+ terms:"packet capture 擷取封包睇內容；驗收 開幕前逐項確認；備份 配置副本"},
+{id:"c21",dom:1,mod:1,industry:"診所",type:"故障診斷",lv:"基礎",t:"診所病歷系統 ping 通但開唔到（分層定位）",org:"社區診所",ref:"jeremy",
+ bg:"診所電腦 ping 到伺服器 IP，但電子病歷程式連唔上。護士以為成個網絡壞。",
+ topo:"PC 192.168.5.21 — SW1 — 病歷伺服器 192.168.5.10（TCP 443）",
+ complaint:"護士投訴：「有網絡但病歷開唔到，病人等緊。」",
+ show:"PC: ping 192.168.5.10 OK (1ms)\n瀏覽器開 https://192.168.5.10 -> 連線逾時\n伺服器服務埠應為 TCP 443",
+ steps:[["Ping 通代表邊啲層大致正常？","實體/二層/三層連通大致正常|應用程式一定正常|DNS 一定正常|乜都唔代表",0,"Ping 用 ICMP，行到 IP 層。","Ping 通證明線材、MAC、IP 路徑大致通，問題向上層查。"],
+ ["下一步最應該查咩？","換晒所有線|伺服器服務有無開、TCP 443 有無被擋|改子網|關 STP",1,"IP 通但程式唔通，查傳輸/應用層。","查服務狀態同 port（TCP 443），再查 ACL/防火牆。"],
+ ["TCP 同 UDP 最大分別係？","TCP 可靠有確認重傳，UDP 快但唔保證|TCP 用 MAC，UDP 用 IP|一樣|UDP 只用於光纖",0,"掛號信 vs 普通信。","病歷/網頁要可靠用 TCP；DNS/串流常用 UDP。"]],
+ fix:["打一句喺 Windows 測試 TCP 443 通唔通（Test-NetConnection）",["test-netconnection","443"],"Test-NetConnection 192.168.5.10 -Port 443"],
+ trap:"Ping 通唔等於程式通；唔好一嚟換線，先分層「症層證改驗」。",
+ points:"Mod 01 OSI/TCP-IP 分層、TCP vs UDP",variant:"變體：ping 名唔通 ping IP 通，轉去查 DNS。",
+ terms:"OSI 分層排錯地圖；TCP 可靠傳輸；port 程式門牌號"},
+{id:"c22",dom:1,mod:1,industry:"酒店",type:"故障診斷",lv:"進階",t:"酒店宴會廳 AP 線太長訊號跌速",org:"酒店宴會部",ref:"jeremy",
+ bg:"宴會廳新裝 AP 駁咗約 130 米 Cat5e 線去機房，連線成日跌去 100Mbps 甚至斷線。",
+ topo:"AP —(約130m Cat5e)— SW-Core Gi0/8",
+ complaint:"宴會經理投訴：「婚宴直播同 Wi-Fi 成日斷。」",
+ show:"SW-Core# show interfaces Gi0/8 status\nGi0/8 connected 1 a-full a-100\nCRC errors rising",
+ steps:[["銅纜 Ethernet 標準最長係？","55 米|100 米|185 米|500 米",1,"記死紅線數字。","Cat5e/Cat6 銅纜上限 100 米，超距訊號衰減同錯誤上升。"],
+ ["長距離去宴會廳較好方案係？","再駁長啲銅線|光纖去就近 switch 再短銅線駁 AP|用 hub 放大|改 VLAN",1,"長距用光纖。","光纖骨幹＋就近交換器，銅線只行最後一段。"],
+ ["改完點驗證？","show interfaces status 睇 a-1000 同 CRC 唔再升|睇 DNS|改密碼|重啟 AP 一次就算",0,"改一處再驗證。","速度協商返千兆、CRC 停止上升先算好。"]],
+ fix:["打一句睇 Gi0/8 介面狀態",["show interfaces","status"],"show interfaces Gi0/8 status"],
+ trap:"加 hub/駁線唔係延長 Ethernet 嘅正確方法；先量距離同線材規格。",
+ points:"Mod 01 線材/光纖、100 米紅線",variant:"變體：單模定多模光纖點揀？睇距離同現有模組。",
+ terms:"Cat6 銅線；fiber 光纖；CRC 幀損壞計數"},
+{id:"c23",dom:5,mod:2,industry:"教會",type:"配置",lv:"基礎",t:"教會直播電腦遠端管理改 SSH",org:"教會影音組",ref:"jeremy",
+ bg:"義工一直用 Telnet 遠端入 switch 改設定，密碼明文傳送。教會想改安全登入。",
+ topo:"義工 PC — SW1（VTY 遠端登入）",
+ complaint:"影音組長要求：「唔好再用明文密碼。」",
+ show:"SW1# show running-config | section line vty\nline vty 0 4\n transport input telnet\n login",
+ steps:[["Telnet 最大問題係？","太慢|密碼同資料明文傳送|唔支援 VLAN|只行光纖",1,"明文即係俾人截到。","Telnet 明文，SSH 加密（TCP 22）。"],
+ ["產生 RSA 金鑰前必須先有邊兩樣？","hostname + ip domain-name|banner + VLAN|DHCP + DNS|STP + trunk",0,"SSH 五步開頭。","先 hostname 同 domain-name，先 generate RSA key。"],
+ ["VTY 只准 SSH 用邊句？","transport input ssh|transport output ssh|login only|no telnet password",0,"Input 控制入站協定。","transport input ssh 封死 Telnet。"]],
+ fix:["打 VTY 限制只准 SSH 嘅指令",["transport input","ssh"],"line vty 0 4 → transport input ssh"],
+ trap:"改 SSH 前先開個人帳戶 login local，唔好鎖死自己入唔返。",
+ points:"Mod 02 IOS/SSH 五步、VTY",variant:"變體：SSH 入唔到但 console 入到，查 VTY ACL 同 transport。",
+ terms:"SSH 加密遠端登入（22）；Telnet 明文（23）；VTY 遠端線路"},
+{id:"c24",dom:4,mod:2,industry:"診所",type:"保安",lv:"基礎",t:"診所 switch 預設密碼審計",org:"私家診所",ref:"jeremy",
+ bg:"診所網絡審計發現 switch 用預設密碼、enable password 明文寫喺配置入面。",
+ topo:"SW1 console/VTY — 診所 LAN（病歷系統）",
+ complaint:"醫生要求：「病人資料網絡要跟保安要求。」",
+ show:"SW1# show running-config | include enable\n enable password clinic123\n(no enable secret)",
+ steps:[["邊個特權密碼方式較安全？","enable password 明文|enable secret 加密儲存|唔設密碼|寫喺牆上",1,"Secret 係加密版。","enable secret 用雜湊儲存，唔好用明文 enable password。"],
+ ["Console 線點解都要設密碼？","唔使|有人物理接觸就可入機改設定|只影響 Wi-Fi|加快速度",1,"實體接觸都係入口。","Console 無密碼等於機房門口無鎖。"],
+ ["改完密碼要做咩先重啟唔遺失？","copy running-config startup-config|reload 即刻|erase startup-config|改 hostname",0,"Running 喺 RAM。","保存去 startup-config（NVRAM）先持久。"]],
+ fix:["打設定 enable secret 嘅指令（密碼自訂，唔好寫真密碼入練習）",["enable secret"],"enable secret <strong-password>"],
+ trap:"練習/文件唔好寫真密碼；service password-encryption 只係弱加密，唔代替 secret。",
+ points:"Mod 02 密碼保安、running/startup",variant:"變體：唔記得 enable secret 點用 console 做 password recovery？",
+ terms:"enable secret 加密特權密碼；console 本地接線口；NVRAM 斷電保留"},
+{id:"c25",dom:5,mod:2,industry:"物業管理",type:"營運",lv:"進階",t:"屋苑 switch 重啟後設定唔見晒",org:"物業管理公司",ref:"jeremy",
+ bg:"屋苑大堂 switch 停電重啟後，VLAN 同 IP 設定全部消失，閉路電視斷線。",
+ topo:"SW-Lobby — CCTV/門禁系統",
+ complaint:"管理處投訴：「停一次電就成個大堂斷網。」",
+ show:"SW-Lobby# show startup-config\n(no VLAN 30, no IP address)\n上次改完只改 running-config",
+ steps:[["Running-config 存喺邊、重啟會點？","NVRAM 保留|RAM，重啟消失|Flash 保留|雲端",1,"RAM 斷電即失。","Running 喺 RAM；未 copy 去 startup 就重啟即失。"],
+ ["正確保存指令係？","copy startup-config running-config|copy running-config startup-config|write erase|reload",1,"方向唔好調轉。","copy running-config startup-config（wr）。"],
+ ["改設定前營運好習慣係？","直接改|先備份現有配置再改、改完驗證保存|刪舊檔|唔使記錄",1,"備份係保險。","先 SCP 備份，改一處驗證，再保存同更新文件。"]],
+ fix:["打保存配置去 startup 嘅指令",["copy running-config","startup-config"],"copy running-config startup-config"],
+ trap:"方向調轉會用舊設定覆蓋新設定；打之前讀清楚 source→destination。",
+ points:"Mod 02 IOS 保存/備份",variant:"變體：想還原出廠點做？erase startup-config + reload（要確認）。",
+ terms:"running-config 現行設定；startup-config 開機設定；backup 備份"},
+{id:"c26",dom:1,mod:3,industry:"餐飲連鎖",type:"擴充",lv:"進階",t:"餐廳分店 VLSM：POS、員工、客人 Wi-Fi",org:"餐飲連鎖分店",ref:"practical",
+ bg:"新分店要分三網：POS 收銀 10 部、員工 25 部、客人 Wi-Fi 約 60 部。用 192.168.30.0/24 切分，唔好浪費。",
+ topo:"R1 — SW1 — VLAN POS/員工/客人",
+ complaint:"店長要求：「客人 Wi-Fi 唔可以入到收銀系統。」",
+ show:"需求：客人 60 主機、員工 25、POS 10\n可用空間：192.168.30.0/24",
+ steps:[["VLSM 切分次序應該係？","由細到大|由大到細（先客人 60）|隨機|全部 /24",1,"大需求先切。","VLSM 由最大需求開始，避免碎片化撞地址。"],
+ ["客人 60 主機最細夠用前綴係？","/25（126）|/26（62）|/27（30）|/28（14）",1,"2^h-2>=60。","/26 有 62 可用，啱啱夠。"],
+ ["POS 同客人分開 VLAN 最大好處係？","速度快啲|保安隔離，客人入唔到收銀網|IP 變多|唔使 gateway",1,"隔離係重點。","分段加 ACL，客人網唔可以去 POS 網。"]],
+ fix:["寫出客人網段例子（192.168.30.0/26）",["192.168.30.","/26"],"客人 192.168.30.0/26；員工 .64/27；POS .96/28（例子）"],
+ trap:"切完要核對每段網絡/廣播地址唔重疊，gateway 用第一個可用地址。",
+ points:"Mod 03 VLSM、子網計算",variant:"變體：客人增至 100 部，前綴要改幾多？",
+ terms:"VLSM 可變長度切分；POS 收銀系統；prefix 前綴"},
+{id:"c27",dom:1,mod:3,industry:"製造廠",type:"配置",lv:"考試級",t:"工廠產線子網路由匯總",org:"電子製造廠",ref:"practical",
+ bg:"工廠四條產線網段 10.20.0.0/24 至 10.20.3.0/24 要向總部廣告一條匯總路由，減少路由表。",
+ topo:"廠房 R1 — 總部 R-HQ；產線 A/B/C/D 各 /24",
+ complaint:"IT 主管要求：「唔好逐條 /24 廣告去總部。」",
+ show:"產線網段：10.20.0.0/24, 10.20.1.0/24, 10.20.2.0/24, 10.20.3.0/24",
+ steps:[["四個連續 /24 匯總成咩？","10.20.0.0/22|10.20.0.0/24|10.20.0.0/16|10.20.4.0/22",0,"共同前綴 22 bits。","0–3 共同前 22 bits，匯總 /22 覆蓋四段。"],
+ ["匯總好處係？","路由表細、收斂快|地址變多|唔使 gateway|加密",0,"一條代替四條。","減少路由條目同更新影響範圍。"],
+ ["匯總風險係？","無風險|涵蓋埋唔存在子網可能黑洞路由|速度變慢|VLAN 消失",1,"匯總過大會吞流量。","只匯總自己真有嘅連續網段，唔好過度匯總。"]],
+ fix:["寫出匯總網段",["10.20.0.0","/22"],"10.20.0.0/22"],
+ trap:"匯總地址要係區塊起點；10.20.1.0/22 唔係正確網絡地址。",
+ points:"Mod 03 路由匯總、共同前綴",variant:"變體：8 個 /24（0–7）匯總成 /21。",
+ terms:"summarization 匯總；common prefix 共同前綴；black hole 黑洞路由"},
+{id:"c28",dom:1,mod:4,industry:"政府部門",type:"故障診斷",lv:"進階",t:"政府辦公室 IPv6 攞到地址但無 gateway",org:"政府部門辦公室",ref:"anthony",
+ bg:"辦公室電腦有 IPv6 global 地址，但去唔到其他網段。懷疑 RA（Router Advertisement）無派預設路由。",
+ topo:"PC — SW1 — R1（應發 RA）— 其他部門網絡",
+ complaint:"職員投訴：「IPv4 正常，IPv6 跨段唔通。」",
+ show:"PC IPv6: 2001:db8:10::25/64\nDefault gateway: (blank)\nR1 Gi0/0: ipv6 address 2001:db8:10::1/64 (RA suppressed?)",
+ steps:[["SLAAC 入面邊樣俾主機知預設 gateway？","DHCPv4|RA（Router Advertisement）|DNS|ARP",1,"RA 由路由器發。","RA 宣告前綴同預設路由，主機自動生成地址。"],
+ ["主機點生成介面 ID（EUI-64）？","由 MAC 地址推導|由 IPv4 推導|隨機密碼|由 hostname",0,"MAC 中間插入 FFFE。","EUI-64 用 48-bit MAC 變 64-bit interface ID。"],
+ ["先查 R1 邊樣？","RA 有無被 suppress、介面 IPv6 設定|VLAN 名|banner|NAT",0,"證據先行。","show ipv6 interface 查 RA 狀態同前綴。"]],
+ fix:["打一句睇 R1 IPv6 介面 RA 設定",["show ipv6 interface"],"show ipv6 interface Gi0/0"],
+ trap:"有 global 地址唔等於有預設路由；RA guard 擋錯合法 RA 都會咁。",
+ points:"Mod 04 IPv6 SLAAC/EUI-64/RA",variant:"變體：假 RA 派錯 gateway，用 RA guard 防。",
+ terms:"SLAAC 自動生成 IPv6；RA 路由器宣告；EUI-64 由 MAC 推導"},
+{id:"c29",dom:1,mod:4,industry:"酒店",type:"故障診斷",lv:"基礎",t:"酒店客房電視 IPv6 地址類型判讀",org:"酒店客房部",ref:"anthony",
+ bg:"客房智能電視顯示 fe80:: 地址，工程師唔知係咪正常，電視去唔到串流伺服器。",
+ topo:"TV — 房間 switch — R1 — 串流伺服器",
+ complaint:"住客投訴：「電視開到但播唔到片。」",
+ show:"TV IPv6: fe80::a1b2:c3d4（only）\nNo global unicast address",
+ steps:[["fe80::/10 係邊種地址？","Global unicast|Link-local（只限同一鏈路）|Multicast|Loopback",1,"fe80 開頭認樣。","Link-local 只喺同一網段用，唔可以跨路由器。"],
+ ["跨網段要邊種地址？","Link-local|Global unicast|Broadcast|MAC",1,"Global 先出到街。","要 global unicast（或 ULA 內部）先跨段。"],
+ ["電視只有 link-local 代表咩？","正常上網|未攞到 global 地址，查 SLAAC/DHCPv6/RA|DNS 壞|線太長",1,"地址未派齊。","查 RA/DHCPv6 有無派前綴俾客房 VLAN。"]],
+ fix:["寫出 link-local 前綴",["fe80"],"fe80::/10"],
+ trap:"Link-local 每部 IPv6 設備都有，唔代表已經上到網。",
+ points:"Mod 04 IPv6 地址類型",variant:"變體：ff02::1 係咩？所有節點 multicast。",
+ terms:"link-local 本地鏈路地址；global unicast 全球地址；multicast 群播"},
+{id:"c30",dom:2,mod:5,industry:"餐飲連鎖",type:"故障診斷",lv:"基礎",t:"餐廳 POS 插錯 VLAN 收唔到錢",org:"餐飲連鎖",ref:"keith",
+ bg:"裝修後 POS 機插返線但連唔到收銀伺服器，客人 Wi-Fi 正常。懷疑 port 入錯 VLAN。",
+ topo:"POS — SW1 Gi0/7（應 VLAN 30 POS）— 收銀伺服器 VLAN 30",
+ complaint:"收銀員投訴：「POS 話離線，排晒長龍。」",
+ show:"SW1# show vlan brief\n30 POS active Gi0/8, Gi0/9\n40 Guest active Gi0/7\nPOS IP: 192.168.40.15（客人網段）",
+ steps:[["證據顯示 Gi0/7 而家喺邊個 VLAN？","30 POS|40 Guest|1|Trunk",1,"睇 vlan brief 成員。","POS port 入咗客人 VLAN 40，所以攞錯網段。"],
+ ["Access port 特點係？","載多 VLAN 帶標籤|只屬一個 VLAN、唔帶標籤|做路由|派 IP",1,"Access 一房一組。","用戶設備 port 用 access mode 入單一 VLAN。"],
+ ["改完點驗證？","show vlan brief + POS ping 收銀伺服器|改 DNS|換 POS|重啟全店",0,"改一處再驗證。","確認 port 入 VLAN 30、POS 攞返啱 IP 同通伺服器。"]],
+ fix:["將 Gi0/7 放入 VLAN 30（打指令）",["access vlan 30"],"interface Gi0/7 → switchport mode access → switchport access vlan 30"],
+ trap:"插線有燈唔等於入啱 VLAN；MAC 表同 vlan brief 先係證據。",
+ points:"Mod 05 VLAN/access port",variant:"變體：Trunk allowed 漏 VLAN 30，跨 switch POS 唔通點分？",
+ terms:"VLAN 間房分組；access port 用戶埠；MAC table 地址表"},
+{id:"c31",dom:2,mod:6,industry:"診所",type:"配置",lv:"進階",t:"診所 SVI 分開醫療、行政、訪客網",org:"醫療中心",ref:"keith",
+ bg:"醫療中心三個 VLAN 要互通受控：醫療 VLAN10、行政 VLAN20、訪客 VLAN30。核心 switch 做 inter-VLAN。",
+ topo:"PCs — SW-Core（SVI Vlan10/20/30 做 gateway）",
+ complaint:"院長要求：「訪客 Wi-Fi 唔可以入醫療系統。」",
+ show:"SW-Core# show ip interface brief\nVlan10 10.10.10.1 up up\nVlan20 10.10.20.1 up up\nVlan30 unassigned down down",
+ steps:[["SVI 係咩？","實體 port|VLAN 虛擬介面，做該 VLAN gateway|無線頻道|路由協定",1,"SVI = VLAN 嘅三層門口。","每個 VLAN 一個 SVI IP 做預設 gateway。"],
+ ["Vlan30 down/down 可能原因係？","無任何 active port 屬於 VLAN30 或 SVI shutdown|DNS 壞|密碼錯|光纖太長",0,"SVI 要有成員先 up。","查 VLAN30 有無 active 成員、SVI 有無 no shutdown。"],
+ ["訪客隔離除分 VLAN 仲要咩？","ACL 擋訪客去醫療網|改 hostname|開 Telnet|關 STP",0,"分段加管制。","ACL 限制 VLAN30 只可出街，唔可去 VLAN10。"]],
+ fix:["打一句睇 SVI 狀態簡表",["show ip interface brief"],"show ip interface brief"],
+ trap:"SVI IP 要同該 VLAN 主機 gateway 設定一致，唔好三個 VLAN 共用一個 gateway IP。",
+ points:"Mod 06 Inter-VLAN/SVI",variant:"變體：Router-on-a-stick 子介面 encapsulation 寫錯 VLAN 號。",
+ terms:"SVI VLAN 虛擬介面；inter-VLAN 跨組路由；gateway 閘道"},
+{id:"c32",dom:2,mod:6,industry:"物流倉庫",type:"故障診斷",lv:"考試級",t:"倉庫 router-on-a-stick 子介面標籤錯",org:"物流倉庫",ref:"keith",
+ bg:"倉庫掃描槍 VLAN20 去唔到伺服器 VLAN10，路由器子介面設定疑似寫錯。",
+ topo:"SW1 —Trunk— R1 Gi0/0.10/.20（router-on-a-stick）",
+ complaint:"倉務員投訴：「掃描槍連唔到庫存系統。」",
+ show:"R1# show running-config interface Gi0/0.20\n encapsulation dot1Q 10\n ip address 10.10.20.1 255.255.255.0",
+ steps:[["Gi0/0.20 問題係？","IP 錯|encapsulation dot1Q 10 同 VLAN20 唔夾|無 shutdown|線太長",1,"子介面標籤要對 VLAN。",".20 子介面應 encapsulation dot1Q 20。"],
+ ["Router-on-a-stick 用咩分 VLAN 流量？","子介面 + 802.1Q 標籤|MAC 表|DNS|NAT",0,"一條 trunk 多子介面。","每個 VLAN 一個子介面處理標籤流量。"],
+ ["改完驗證方法係？","ping 跨 VLAN + show ip route 見直連網段|改密碼|換掃描槍|關 trunk",0,"證據驗證。","跨 VLAN ping 通、路由表有直連網段。"]],
+ fix:["寫正確 encapsulation 指令俾 VLAN20",["encapsulation dot1q 20"],"interface Gi0/0.20 → encapsulation dot1Q 20"],
+ trap:"子介面編號唔一定要等 VLAN 號，但 encapsulation 號碼必須啱。",
+ points:"Mod 06 Inter-VLAN/router-on-a-stick",variant:"變體：Native VLAN 子介面要加 native 關鍵字。",
+ terms:"subinterface 子介面；dot1Q 標籤格式；trunk 中繼線"},
+{id:"c33",dom:2,mod:7,industry:"製造廠",type:"故障診斷",lv:"進階",t:"工廠新 switch 搶做 STP root 拖慢產線",org:"製造廠產線",ref:"jeremy",
+ bg:"產線加咗一部舊 switch 後全廠網絡變慢，流量繞遠路。懷疑新 switch 成咗 root bridge。",
+ topo:"SW-Core（應 root）— SW-Line1 — SW-Old（新接入）",
+ complaint:"產線主管投訴：「加部機之後成廠慢晒。」",
+ show:"SW-Core# show spanning-tree\nRoot ID Priority 32769 Address 00aa.bbcc.ddee\nThis bridge is not the root",
+ steps:[["Root bridge 點揀？","Priority 細者勝（再比 MAC）|Priority 大者|IP 大者|開機最遲",0,"細 priority 做中心。","Bridge ID 細者做 root；預設 32768。"],
+ ["點解 root 位置重要？","唔重要|所有流量向 root 收斂，root 喺邊緣會繞遠路|只影響 Wi-Fi|影響 DNS",1,"中心要放核心。","Root 應放核心 switch，路徑最短最穩。"],
+ ["修正方法係？","核心 switch 調低 priority 做 root|關 STP|改 VLAN 名|換線",0,"指定核心做 root。","spanning-tree vlan 1 priority 4096（核心）。"]],
+ fix:["喺核心 switch 設定 VLAN1 priority 4096（打指令）",["spanning-tree","priority 4096"],"spanning-tree vlan 1 priority 4096"],
+ trap:"唔好亂關 STP 防迴圈；要規劃 root 位置同後備 root。",
+ points:"Mod 07 STP/RSTP root 選舉",variant:"變體：RSTP 點解收斂快過 STP？主動協商。",
+ terms:"root bridge 根橋中心；priority 優先級（細者勝）；convergence 收斂"},
+{id:"c34",dom:2,mod:7,industry:"教會",type:"保安",lv:"進階",t:"教會禮堂私駁 switch 觸發 BPDU Guard",org:"教會禮堂",ref:"jeremy",
+ bg:"活動當日有人私駁小型 switch 入禮堂牆身 port，port 即刻 err-disable，全排座位斷網。",
+ topo:"牆身 port Gi0/12（PortFast+BPDU Guard）— 私駁 switch",
+ complaint:"義工投訴：「插咗自己部 switch 之後成排無網。」",
+ show:"SW1# show interfaces status err-disabled\nGi0/12 err-disabled bpduguard",
+ steps:[["Err-disable bpduguard 代表咩？","線壞|用戶埠收到 BPDU，保護機制封埠|DNS 壞|速度太快",1,"Guard 觸發。","PortFast 用戶埠唔應收到 BPDU，收到即封防迴圈。"],
+ ["PortFast 應該開喺邊？","Switch 連 switch 埠|用戶設備埠|Trunk 埠|路由器埠",1,"用戶埠快轉發。","PortFast 只開用戶埠，唔好開互連埠。"],
+ ["恢復 port 正確次序係？","即刻 no shutdown 唔查|移除私駁設備、確認無迴圈、先 shutdown 再 no shutdown|改 VLAN|換核心",1,"先移除根因。","拔走私駁 switch，確認安全先恢復 port。"]],
+ fix:["打一句睇 err-disabled port",["err-disabled"],"show interfaces status err-disabled"],
+ trap:"未移除私駁設備就恢復 port，迴圈會再拖冧網絡。",
+ points:"Mod 07 PortFast/BPDU Guard",variant:"變體：Root Guard 同 BPDU Guard 分別係咩？",
+ terms:"BPDU STP 訊息；err-disable 保護封埠；PortFast 用戶埠快開"},
+{id:"c35",dom:3,mod:8,industry:"政府部門",type:"配置",lv:"基礎",t:"政府辦事處預設路由出街",org:"政府辦事處",ref:"jeremy",
+ bg:"辦事處內部網段互通，但去唔到互聯網同總部以外地址。路由器無預設路由。",
+ topo:"LAN 10.30.0.0/24 — R1 — ISP gateway 203.0.113.1",
+ complaint:"職員投訴：「內部系統入到，外面網站入唔到。」",
+ show:"R1# show ip route\nC 10.30.0.0/24 Gi0/0\nC 203.0.113.0/30 Gi0/1\n(no gateway of last resort)",
+ steps:[["No gateway of last resort 代表咩？","無預設路由，未知目的地無路行|DNS 壞|VLAN 錯|線斷",0,"預設路係兜底。","無 0.0.0.0/0，未知目的地封包被丟棄。"],
+ ["預設路由寫法係？","ip route 0.0.0.0 0.0.0.0 <下一跳>|ip route 255.255.255.255|default vlan 1|ip gateway dns",0,"全零代表所有未知。","ip route 0.0.0.0 0.0.0.0 203.0.113.1。"],
+ ["改完驗證係？","show ip route 見 S* 同 ping 外部 IP|改 banner|換 PC|睇 MAC 表",0,"S* 係預設路由標記。","路由表見 gateway of last resort 先算好。"]],
+ fix:["寫預設路由經 203.0.113.1",["ip route 0.0.0.0","203.0.113.1"],"ip route 0.0.0.0 0.0.0.0 203.0.113.1"],
+ trap:"下一跳要係直連網段可達地址，唔好寫自己 LAN gateway。",
+ points:"Mod 08 靜態/預設路由",variant:"變體：加後備預設路由 AD 10 做浮動路由。",
+ terms:"default route 預設出街路；next hop 下一跳；S* 預設路由標記"},
+{id:"c36",dom:3,mod:8,industry:"酒店",type:"故障診斷",lv:"考試級",t:"酒店路由表判讀：最長前綴同 AD",org:"酒店 IT 部",ref:"jeremy",
+ bg:"酒店去訂房系統 10.40.5.25 嘅流量行錯路，路由表有多條匹配路線。",
+ topo:"R1 路由表：10.0.0.0/8、10.40.0.0/16、10.40.5.0/24、預設路由",
+ complaint:"前台投訴：「訂房系統時通時唔通。」",
+ show:"R1# show ip route\nO 10.0.0.0/8 [110/20] via 10.0.0.2\nS 10.40.0.0/16 [1/0] via 10.0.0.3\nO 10.40.5.0/24 [110/10] via 10.0.0.4",
+ steps:[["去 10.40.5.25 用邊條？","/8|/16 靜態|/24（最長前綴）|預設",2,"最具體先。","最長前綴配對優先，/24 最具體。"],
+ ["AD 幾時先用嚟揀？","永遠第一|同一前綴長度有多來源時，AD 細者入表|速度慢時|DNS 時",1,"先長度後 AD。","路由表入選：先比前綴長度；同長度來源比 AD。"],
+ ["OSPF AD 係幾多？","1|90|110|120",2,"記數字表。","Connected 0、Static 1、OSPF 110。"]],
+ fix:["打一句睇路由表",["show ip route"],"show ip route"],
+ trap:"唔好見 AD 細就以為一定行嗰條；最長前綴先決定轉發。",
+ points:"Mod 08 路由表判讀/AD/最長前綴",variant:"變體：同一 /24 有靜態同 OSPF，邊條入表？",
+ terms:"longest prefix 最長前綴；AD 可信度；metric 路徑成本"},
+{id:"c37",dom:3,mod:9,industry:"物流倉庫",type:"故障診斷",lv:"進階",t:"倉庫 OSPF DR/BDR 選舉判讀",org:"物流倉庫",ref:"jeremy",
+ bg:"倉庫四部路由器同一網段行 OSPF，新工程師唔明點解有啲鄰居只到 2-WAY 唔係 FULL。",
+ topo:"R1/R2/R3/R4 同一 LAN 10.50.0.0/24，Area 0",
+ complaint:"工程師問：「2-WAY 係咪壞咗？」",
+ show:"R3# show ip ospf neighbor\n10.0.0.1 FULL/DR\n10.0.0.2 FULL/BDR\n10.0.0.4 2-WAY/DROTHER",
+ steps:[["Multiaccess 網段點解要 DR/BDR？","減少鄰居關係同更新流量|加密|派 IP|分 VLAN",0,"DR 做代表。","DR/BDR 減少全互連鄰居同 LSA 洪泛。"],
+ ["DROTHER 之間 2-WAY 正常嗎？","唔正常要修|正常，只同 DR/BDR 到 FULL|代表線斷|代表 MTU 錯",1,"2-WAY 喺 DROTHER 間正常。","DROTHER 只同 DR/BDR 建 FULL。"],
+ ["DR 點揀？","Priority 大者（再比 router-id）|Priority 細者|IP 細者|開機最遲",0,"大 priority 做 DR。","OSPF priority 大者做 DR，0 代表唔參選。"]],
+ fix:["打一句睇 OSPF 鄰居狀態",["show ip ospf neighbor"],"show ip ospf neighbor"],
+ trap:"見 2-WAY 唔好即刻當故障；先睇角色係咪 DROTHER。",
+ points:"Mod 09 OSPF DR/BDR",variant:"變體：點對點鏈路無 DR/BDR，鄰居直接 FULL。",
+ terms:"DR 指定路由器；BDR 後備；DROTHER 其他成員；FULL 同步完成"},
+{id:"c38",dom:4,mod:11,industry:"酒店",type:"保安",lv:"進階",t:"酒店訪客 Wi-Fi 同內部網隔離（WPA3）",org:"酒店",ref:"jeremy",
+ bg:"酒店想升級訪客 Wi-Fi 保安，住客 SSID 唔可以入到前台同訂房系統網絡。",
+ topo:"AP — WLC — VLAN Guest30 / Staff20 / PMS10",
+ complaint:"經理要求：「住客上網快，但唔好入到酒店系統。」",
+ show:"SSID: Hotel-Guest (WPA2, VLAN20 Staff) <- 錯誤映射\nSSID: Hotel-Staff (WPA3, VLAN20)",
+ steps:[["訪客 SSID 映射去員工 VLAN 有咩風險？","無風險|住客入到內部網段|速度變慢|IP 變 IPv6",1,"隔離失效。","SSID→VLAN 映射錯等於訪客入內網。"],
+ ["WPA3 比 WPA2 主要加強係？","SAE 握手更抗密碼猜測|唔使密碼|距離更遠|唔用加密",0,"WPA3 新保安。","WPA3 SAE 改善離線字典攻擊防護。"],
+ ["訪客隔離完整做法係？","獨立 SSID+VLAN+ACL 只准出街|共用員工密碼|關加密|同一 VLAN 改名",0,"分段加管制。","訪客 VLAN 加 ACL，唔可去 PMS/員工網。"]],
+ fix:["寫出訪客 SSID 應映射嘅 VLAN（Guest30）",["guest","30"],"Hotel-Guest → VLAN 30（Guest）"],
+ trap:"SSID 名改得靚唔等於隔離；要核對 VLAN 映射同 ACL。",
+ points:"Mod 11 無線/WPA/SSID VLAN",variant:"變體：802.1X 企業 Wi-Fi 用 RADIUS 認證點運作？",
+ terms:"SSID Wi-Fi 名；WPA3 無線加密；WLC 無線控制器"},
+{id:"c39",dom:5,mod:12,industry:"政府部門",type:"營運",lv:"進階",t:"政府部門網絡管理：帶外管理同配置備份",org:"政府部門 IT",ref:"cisco-u",
+ bg:"部門網絡故障時連管理介面都入唔到，IT 要建立帶外管理同定期安全備份，符合審計。",
+ topo:"Console server — 各設備 console 口；備份伺服器（SCP）",
+ complaint:"審計要求：「故障時要有後備管理路徑，配置要有備份紀錄。」",
+ show:"現況：只用 in-band SSH 管理，網絡斷即入唔到\n配置備份：人手偶爾 copy，無紀錄",
+ steps:[["帶外管理（out-of-band）係咩？","經生產網絡管理|經獨立 console/管理網絡，生產網斷都入到|用 Wi-Fi|唔使密碼",1,"獨立後備路。","Console server 提供帶外存取，唔依賴生產網絡。"],
+ ["配置備份應該用邊種傳輸？","Telnet/TFTP 明文|SCP/SFTP 加密|電郵明文|USB 隨意",1,"加密傳檔。","SCP/SFTP 經 SSH，配合版本同存取控制。"],
+ ["AI/自動化工具改配置前要咩？","直接全推|人審核、最小權限、備份、試點、留紀錄|俾最高權限|唔使驗證",1,"Human oversight。","自動化同 agentic AI 都要邊界同審核。"]],
+ fix:["打一句用 SCP 備份 running-config",["copy","scp"],"copy running-config scp:"],
+ trap:"只有 in-band 管理，網絡一斷就無路入去救；備份唔驗證還原等於無備份。",
+ points:"Mod 12 網絡管理/AI 營運/安全備份",variant:"變體：Ansible 批量改設定前先試一部點做？",
+ terms:"out-of-band 帶外管理；console server 主控台伺服器；SCP 加密傳檔"}];
+/* v1.6.0 每課至少 3 個不同行業 case：舊 20 個補模塊/行業，新 19 個 c21-c39，總 39 個 */
+var CASE_MOD_INDUSTRY={c01:[10,"香港學校/SEN"],c02:[1,"物流倉庫"],c03:[10,"NGO社福"],c04:[3,"香港學校/SEN"],c05:[5,"金融分行"],c06:[7,"中小企零售"],c07:[6,"香港學校/SEN"],c08:[5,"NGO社福"],c09:[9,"金融分行"],c10:[8,"中小企零售"],c11:[9,"中小企零售"],c12:[4,"香港學校/SEN"],c13:[11,"金融分行"],c14:[11,"香港學校/SEN"],c15:[10,"中小企零售"],c16:[10,"NGO社福"],c17:[12,"中小企零售"],c18:[12,"香港學校/SEN"],c19:[12,"金融分行"],c20:[12,"香港學校/SEN"]};
+CASES.forEach(function(c){var m=CASE_MOD_INDUSTRY[c.id];if(m){c.mod=m[0];c.industry=m[1];}});
+function casesForMod(mid){return CASES.filter(function(c){return c.mod===mid});}
+function caseIndustries(){var s={};CASES.forEach(function(c){s[c.industry]=1});return Object.keys(s).sort();}
+function todayCase(){var inds=caseIndustries();var day=Math.floor(Date.now()/86400000);var ind=inds[day%inds.length];
+ var pool=CASES.filter(function(c){return c.industry===ind});
+ var weak=pool.filter(function(c){return S.caseWeak&&S.caseWeak[c.id]});if(weak.length)return weak[0];
+ var un=pool.filter(function(c){return !S.caseBest||S.caseBest[c.id]===undefined});if(un.length)return un[day%un.length];
+ return pool.slice().sort(function(a,b){return (S.caseBest[a.id]||0)-(S.caseBest[b.id]||0)})[0];}
+function moduleCasesHTML(mid){var list=casesForMod(mid);
+ return '<div class="card"><h3>🧩 本課行業 Case Reference（'+list.length+' 個，'+list.map(function(c){return c.industry}).filter(function(v,i,a){return a.indexOf(v)===i}).length+' 個不同行業）</h3>'+
+ '<p class="small mut">每課至少 3 個不同行業 case：先引導版逐步即時評分，熟練轉考試版。口訣「症層證改驗」。</p>'+
+ list.map(function(c){return '<div class="mini" style="margin:8px 0"><b>'+esc(c.t)+'</b><br><span class="tag">'+esc(c.industry)+'</span><span class="tag">Mod '+String(c.mod).padStart(2,"0")+'</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><br><span class="small mut">考點：'+esc(c.points)+'</span><br><button class="btn" onclick="openCase(\''+c.id+'\',\'guided\',false)">引導版</button><button class="btn ghost" onclick="openCase(\''+c.id+'\',\'exam\',false)">考試版</button></div>'}).join("")+'</div>';}
 function caseById(id){for(var i=0;i<CASES.length;i++)if(CASES[i].id===id)return CASES[i];return CASES[0];}
 function caseStats(){var done=CASES.filter(function(c){return S.caseBest&&S.caseBest[c.id]!==undefined}).length;
  var avg=done?Math.round(CASES.reduce(function(a,c){return a+((S.caseBest&&S.caseBest[c.id])||0)},0)/done):0;
@@ -5452,7 +5695,7 @@ function nextCase(){var weak=CASES.filter(function(c){return S.caseWeak&&S.caseW
  var un=CASES.filter(function(c){return !S.caseBest||S.caseBest[c.id]===undefined});
  if(un.length)return un[0];
  return CASES.slice().sort(function(a,b){return (S.caseBest[a.id]||0)-(S.caseBest[b.id]||0)})[0];}
-var caseState={q:"",dom:0,type:"",lv:"",fav:false,weak:false,mode:"guided",variant:false,timer:null,left:0};
+var caseState={q:"",dom:0,type:"",lv:"",industry:"",mod:0,fav:false,weak:false,mode:"guided",variant:false,timer:null,left:0};
 function openCase(id,mode,variant){view.name="cases";view.caseId=id;
  if(mode)caseState.mode=mode;caseState.variant=!!variant;renderNav();render();window.scrollTo({top:0});}
 function renderCases(){
@@ -5460,15 +5703,17 @@ function renderCases(){
  if(view.caseId)return renderCaseDetail(caseById(view.caseId));
  var st=caseStats();
  var h='<div class="card hero"><h2>🧩 Case 處理訓練 + Reference 資料庫</h2>'+
- '<p>共 <b>'+CASES.length+'</b> 個原創 case（五大領域各 4 個）：故障診斷、配置、保安、擴充、營運。先引導版（提示＋詞彙表），熟練後半提示，再考試版無提示計時。答錯唔扣分，顯示「試多一次」同提示階梯。</p>'+
+ '<p>共 <b>'+CASES.length+'</b> 個原創 case：<b>12 模塊每課至少 3 個不同行業 case reference</b>（學校/SEN、NGO、零售、診所、教會、物流、酒店、政府、製造、金融、餐飲、物業輪換）。先引導版逐步即時評分，熟練後半提示，再考試版無提示計時。答錯唔扣分。</p>'+
  '<p><b>'+TROUBLE_MNEMONIC+'</b></p><p>'+OFFICIAL_FORMAT+'</p>'+
  '<p><span class="tag">已試 '+st.done+' / '+st.total+'</span><span class="tag">平均最佳 '+st.avg+'%</span>'+
- '<button class="btn" onclick="openCase(nextCase().id)">▶️ 今日 case：'+esc(nextCase().t)+'</button></p></div>';
+ '<button class="btn" onclick="openCase(todayCase().id)">▶️ 今日 case（行業輪換：'+esc(todayCase().industry)+'）：'+esc(todayCase().t)+'</button></p></div>';
  h+='<div class="card"><h3>🔍 搜尋篩選</h3><p style="display:flex;flex-wrap:wrap;gap:8px">'+
  '<input type="search" id="caseq" placeholder="搜尋 case/考點/機構…" value="'+esc(caseState.q)+'" aria-label="搜尋 case" style="flex:1 1 220px;padding:10px">'+
  '<select id="casedom" aria-label="領域"><option value="0">全部領域</option>'+V2_DOMAINS.map(function(d){return '<option value="'+d.n+'">'+d.n+'.0 '+esc(d.zh)+' '+d.w+'%</option>'}).join("")+'</select>'+
  '<select id="casetype" aria-label="題型"><option value="">全部題型</option>'+["故障診斷","配置","保安","擴充","營運"].map(function(x){return '<option>'+x+'</option>'}).join("")+'</select>'+
  '<select id="caselv" aria-label="難度"><option value="">全部難度</option>'+["基礎","進階","考試級"].map(function(x){return '<option>'+x+'</option>'}).join("")+'</select>'+
+ '<select id="caseindustry" aria-label="行業"><option value="">全部行業</option>'+caseIndustries().map(function(x){return '<option>'+esc(x)+'</option>'}).join("")+'</select>'+
+ '<select id="casemod" aria-label="模塊"><option value="0">全部模塊（每課）</option>'+MODS.map(function(m){return '<option value="'+m.id+'">Mod '+String(m.id).padStart(2,"0")+" "+esc(m.t)+'</option>'}).join("")+'</select>'+
  '<label class="checkline"><input type="checkbox" id="casefav" '+(caseState.fav?"checked":"")+'> 只睇收藏</label>'+
  '<label class="checkline"><input type="checkbox" id="caseweak" '+(caseState.weak?"checked":"")+'> 只睇不熟</label></p><div id="caselist"></div></div>';
  h+=calmHTML();
@@ -5476,21 +5721,23 @@ function renderCases(){
  '<p class="small mut">嚴禁 dumps/盜版/真題外洩；下面只收官方、合法免費同已購課程對應，摘要用自己說話，唔抄原文。付費唔自動購買/註冊。</p>'+
  CASE_REFS.map(function(r){return '<div class="mini" style="margin:8px 0"><b>'+esc(r.t)+'</b> <span class="tag">'+esc(r.cost)+'</span><span class="tag">'+esc(r.dom)+'</span><br><span class="small">'+esc(r.note)+'</span> <a href="'+esc(r.url)+'" target="_blank" rel="noopener">開啟</a></div>'}).join("")+'</div>';
  $("main").innerHTML=h;bindCalm($("main"));
- $("casedom").value=caseState.dom;$("casetype").value=caseState.type;$("caselv").value=caseState.lv;
+ $("casedom").value=caseState.dom;$("casetype").value=caseState.type;$("caselv").value=caseState.lv;$("caseindustry").value=caseState.industry;$("casemod").value=caseState.mod;
  function drawList(){
   var q=caseState.q.trim().toLowerCase();
   var list=CASES.filter(function(c){
    if(caseState.dom&&c.dom!==caseState.dom)return false;
    if(caseState.type&&c.type!==caseState.type)return false;
    if(caseState.lv&&c.lv!==caseState.lv)return false;
+   if(caseState.industry&&c.industry!==caseState.industry)return false;
+   if(caseState.mod&&c.mod!==caseState.mod)return false;
    if(caseState.fav&&!(S.caseFav&&S.caseFav[c.id]))return false;
    if(caseState.weak&&!(S.caseWeak&&S.caseWeak[c.id]))return false;
-   if(q&&(c.t+" "+c.org+" "+c.points+" "+c.type).toLowerCase().indexOf(q)<0)return false;
+   if(q&&(c.t+" "+c.org+" "+c.points+" "+c.type+" "+c.industry+" Mod "+c.mod).toLowerCase().indexOf(q)<0)return false;
    return true;});
   $("caselist").innerHTML=list.length?list.map(function(c){
    var best=S.caseBest&&S.caseBest[c.id];
    return '<div class="mini" style="margin:10px 0"><b>'+esc(c.t)+'</b><br>'+
-   '<span class="tag">'+c.dom+'.0 '+esc(V2_DOMAINS[c.dom-1].zh)+' '+V2_DOMAINS[c.dom-1].w+'%</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
+   '<span class="tag">'+esc(c.industry)+'</span><span class="tag">Mod '+String(c.mod).padStart(2,"0")+'</span><span class="tag">'+c.dom+'.0 '+esc(V2_DOMAINS[c.dom-1].zh)+' '+V2_DOMAINS[c.dom-1].w+'%</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
    (best!==undefined?'<span class="tag">最佳 '+best+'%</span>':"")+(S.caseFav&&S.caseFav[c.id]?'<span class="tag">⭐收藏</span>':"")+(S.caseWeak&&S.caseWeak[c.id]?'<span class="tag red">🔁不熟</span>':"")+
    '<br><span class="small mut">考點：'+esc(c.points)+'｜試過 '+((S.caseAttempts&&S.caseAttempts[c.id])||0)+' 次</span><br>'+
    '<button class="btn" data-opencase="'+c.id+'">開始 case</button>'+
@@ -5506,6 +5753,8 @@ function renderCases(){
  $("casedom").onchange=function(){caseState.dom=+this.value;drawList();};
  $("casetype").onchange=function(){caseState.type=this.value;drawList();};
  $("caselv").onchange=function(){caseState.lv=this.value;drawList();};
+ $("caseindustry").onchange=function(){caseState.industry=this.value;drawList();};
+ $("casemod").onchange=function(){caseState.mod=+this.value;drawList();};
  $("casefav").onchange=function(){caseState.fav=this.checked;drawList();};
  $("caseweak").onchange=function(){caseState.weak=this.checked;drawList();};
 }
@@ -5519,6 +5768,7 @@ function caseStepsHTML(c,prefix,mode,variant){
   return '<div class="q" id="'+prefix+'q'+i+'"><p><b>步驟 '+(i+1)+'：</b>'+esc(s[0])+'</p>'+
   opts.map(function(x){return '<label><input type="radio" name="'+prefix+'s'+i+'" value="'+x.i+'"><span>'+esc(x.o)+'</span></label>'}).join("")+
   (mode==="guided"?'<p class="small mut">💡 提示：'+esc(s[3])+'</p>':mode==="half"?'<details><summary>提示（需要先開）</summary><p class="small mut">'+esc(s[3])+'</p></details>':"")+
+  (mode!=="exam"?'<p><button type="button" class="btn ghost" data-stepcheck="'+i+'" style="min-height:48px">即時核對呢步</button> <span id="'+prefix+'fb'+i+'" aria-live="polite"></span></p>':"")+
   '</div>'}).join("")+
  '<div class="q" id="'+prefix+'fix"><p><b>改設定：</b>'+esc(c.fix[0])+'</p>'+
  '<input type="text" id="'+prefix+'fixinput" placeholder="打指令（唔分大小楷）" aria-label="修正指令" style="width:min(520px,100%);padding:10px">'+
@@ -5548,16 +5798,16 @@ function renderCaseDetail(c){
  var best=S.caseBest&&S.caseBest[c.id];
  var mode=caseState.mode||"guided";
  var h='<div class="card"><button class="btn ghost" onclick="view.caseId=null;render()">⬅ Case 庫</button>'+
- '<h2>🧩 '+esc(c.t)+'</h2><p><span class="tag">'+v2DomainLabel(c.dom)+'</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
+ '<h2>🧩 '+esc(c.t)+'</h2><p><span class="tag">'+esc(c.industry)+'</span><span class="tag">Mod '+String(c.mod).padStart(2,"0")+' '+esc(modById(c.mod).t)+'</span><span class="tag">'+v2DomainLabel(c.dom)+'</span><span class="tag">'+esc(c.type)+'</span><span class="tag">'+esc(c.lv)+'</span><span class="tag">'+esc(c.org)+'</span>'+
  (best!==undefined?'<span class="tag">最佳 '+best+'%（只升不跌）</span>':"")+'<span class="tag">試過 '+((S.caseAttempts&&S.caseAttempts[c.id])||0)+' 次</span></p>'+
  '<p><b>模式（提示淡出）：</b>'+[["guided","引導版（提示+詞彙）"],["half","半提示版"],["exam","考試版（無提示計時）"]].map(function(m){
   return '<button class="btn '+(mode===m[0]?"":"ghost")+'" data-casemode="'+m[0]+'">'+m[1]+'</button>'}).join("")+
  '<button class="btn ghost" id="casevariant">'+(caseState.variant?"變體進行中":"🔁 變體重練")+'</button></p>'+
  (caseState.variant?'<div class="explain"><b>變體情境：</b>'+esc(c.variant)+' 選項次序已打亂，唔好背位置，要背流程。</div>':"")+
- '<p><b>背景：</b>'+esc(c.bg)+'</p><p><b>拓撲（文字圖）：</b></p><pre style="white-space:pre-wrap">'+esc(c.topo)+'</pre>'+
+ '<p><b>情境背景：</b>'+esc(c.bg)+'</p><p><b>拓撲／設定表：</b></p><pre style="white-space:pre-wrap">'+esc(c.topo)+'</pre>'+
  diagramForCase(c)+
  '<p><b>用戶投訴：</b>'+esc(c.complaint)+'</p><p><b>show 輸出證據：</b></p><pre style="white-space:pre-wrap">'+esc(c.show)+'</pre>'+
- (mode!=="exam"?'<p class="small"><b>詞彙表：</b>'+esc(c.terms)+'</p>':"")+
+ (mode!=="exam"?'<p class="small"><b>詞彙表：</b>'+esc(c.terms)+'</p><p class="small"><b>常見錯誤：</b>'+esc(c.trap)+'</p>':"")+
  '<p><b>'+TROUBLE_MNEMONIC+'</b></p>'+
  '<p class="timer" id="casetimer">'+(mode==="exam"?"08:00":"唔計時，慢慢諗")+'</p>'+
  caseStepsHTML(c,"case",mode,caseState.variant)+
@@ -5571,6 +5821,11 @@ function renderCaseDetail(c){
  $("main").innerHTML=h;
  Array.prototype.forEach.call(document.querySelectorAll("[data-casemode]"),function(b){
   b.onclick=function(){caseState.mode=b.getAttribute("data-casemode");renderCaseDetail(c);};});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-stepcheck]"),function(b){
+  b.onclick=function(){var i=+b.getAttribute("data-stepcheck");var sel=document.querySelector('input[name="cases'+i+'"]:checked');
+   var fb=$("casefb"+i);if(!sel){fb.textContent="先揀一個答案，慢慢諗。";return;}
+   var ok=+sel.value===c.steps[i][2];
+   fb.innerHTML=ok?"✅ 啱！"+esc(c.steps[i][4]):"💪 未啱，唔扣分。提示："+esc(c.steps[i][3])+" 再試一次。";};});
  $("casevariant").onclick=function(){caseState.variant=true;caseState.mode=(best!==undefined&&best>=75)?"exam":"half";renderCaseDetail(c);};
  $("casefavbtn").onclick=function(){if(!S.caseFav)S.caseFav={};S.caseFav[c.id]=!S.caseFav[c.id];save();renderCaseDetail(c);};
  $("caseweakbtn").onclick=function(){if(!S.caseWeak)S.caseWeak={};S.caseWeak[c.id]=!S.caseWeak[c.id];save();renderCaseDetail(c);};
@@ -7828,7 +8083,7 @@ if(typeof VLAB_TASKS!=="undefined"&&VLAB_TASKS.length===5){
 
 
 /* ============ v1.5.6 優化中心十項 ============ */
-var APP_VERSION="1.5.9";
+var APP_VERSION="1.6.1";
 function backupNudgeHTML(){
 var last=S.lastBackupAt||0,days=last?Math.floor((Date.now()-last)/86400000):null;
 var hasProgress=doneCount()>0||Object.keys(S.answered||{}).length>0||(S.wrong||[]).length>0;
@@ -8197,7 +8452,9 @@ cloudAutoCheckOnOpen();startReminderLoop();
 (function(){try{
 
 /* ===== v1.5.9 我的筆記中心：打字/手寫/圖片，只存裝置 ===== */
-var ncState={q:"",tag:"",editId:null,pending:[],color:"#14202b",width:4,erase:false,undo:[],linkType:"general",linkLabel:"一般筆記"};
+var ncState={q:"",tag:"",colorCat:"",sort:"new",editId:null,editUpdated:0,pending:[],color:"#14202b",width:4,erase:false,highlighter:false,grid:false,pages:[],page:0,undo:[],linkType:"general",linkLabel:"一般筆記",voiceLang:"yue-Hant-HK",rec:null};
+var NC_COLORS=[["","無分類"],["red","🔴 紅・易錯"],["yellow","🟡 黃・待溫"],["green","🟢 綠・已明"],["blue","🔵 藍・指令"],["purple","🟣 紫・Case"]];
+function ncColorLabel(c){var x=NC_COLORS.filter(function(y){return y[0]===c})[0];return x?x[1]:""}
 function ncId(){return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function ncNotes(){if(!Array.isArray(S.myNotes2))S.myNotes2=[];
  if(!S.ncMigrated){(S.myNotes||[]).forEach(function(n){S.myNotes2.push({id:ncId(),title:(n.text||"舊筆記").slice(0,40),body:n.text||"",tags:n.tag||"",pin:false,linkType:"general",linkLabel:"一般筆記（舊筆記遷移）",imgIds:[],ts:n.ts||Date.now(),updated:n.ts||Date.now()})});
@@ -8230,13 +8487,25 @@ function ncContext(){if(view.name==="mod")return{type:"module",label:"模塊 Mod
  if(view.name==="flash")return{type:"flash",label:"翻卡"};
  return{type:"general",label:"一般筆記"}}
 function ensureQuickNote(){var b=$("quicknote");if(!b){b=document.createElement("button");b.id="quicknote";b.type="button";
-  b.textContent="✏️ 快速筆記";b.setAttribute("aria-label","快速新增筆記");document.body.appendChild(b);
-  b.onclick=function(){var c=ncContext();ncState.linkType=c.type;ncState.linkLabel=c.label;ncState.editId=null;go("mynotes")}}
+  b.textContent="✏️ 快速記";b.setAttribute("aria-label","快速記筆記浮動掣");document.body.appendChild(b);
+  b.onclick=function(){var c=ncContext();ncState.linkType=c.type;ncState.linkLabel=c.label;
+   var old=$("nc-quickpanel");if(old){old.remove();return}
+   var d=document.createElement("div");d.id="nc-quickpanel";
+   d.style.cssText="position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(156px + env(safe-area-inset-bottom));z-index:71;width:min(360px,calc(100vw - 28px));background:var(--card,#fff);color:inherit;border:2px solid #f2b705;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+   d.innerHTML='<b>✏️ 快速記</b> <span class="small mut">綁定：'+esc(c.label)+'・只存裝置</span>'+
+   '<textarea id="nc-quicktext" rows="4" style="width:100%;font-size:16px;margin:8px 0" placeholder="即刻寫低一句…"></textarea>'+
+   '<button class="btn nc-big" id="nc-quicksave">💾 存低</button> <button class="btn ghost nc-big" id="nc-quickfull">完整筆記中心</button> <button class="btn ghost nc-big" id="nc-quickclose">閂</button>';
+   document.body.appendChild(d);$("nc-quicktext").focus();
+   $("nc-quickclose").onclick=function(){d.remove()};
+   $("nc-quickfull").onclick=function(){d.remove();ncState.editId=null;go("mynotes")};
+   $("nc-quicksave").onclick=function(){var v=$("nc-quicktext").value.trim();if(!v){toast("寫少少先存啦");return}
+    var now=Date.now();ncNotes().push({id:ncId(),title:v.slice(0,40),body:v,tags:"快速記",pin:false,color:"yellow",linkType:c.type,linkLabel:c.label,imgIds:[],ts:now,updated:now,srsStage:0,srsDue:now+86400000});
+    save();d.remove();toast("💾 快速記已存（聽日入重溫）")};}}
  b.style.display=view.name==="mynotes"?"none":"block"}
 function renderMyNotes(){var notes=ncNotes();
  var tags={};notes.forEach(function(n){(n.tags||"").split(/[,，\s]+/).forEach(function(t){if(t)tags[t]=1})});
  var editing=notes.filter(function(n){return n.id===ncState.editId})[0]||null;
- var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.5.9）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。</p></div>';
+ var h='<div class="card hero"><h2>🗒️ 我的筆記中心（v1.6.1 筆記改善十項）</h2><p>有位置 mark 自己筆記：<b>打字、手寫（Apple Pencil／手指）、上載圖片（相簿／相機）、貼上截圖、語音轉文字</b>都得。🔒 私隱明示：筆記同圖片<b>只存你呢部裝置</b>（文字 localStorage、圖片 IndexedDB 優先），<b>唔上傳</b>去任何伺服器；匯出備份先會離開裝置，由你自己保管。十項：快速記浮動掣、多頁手寫／螢光筆／方格紙／相上標註、本機 OCR、語音加強、AI／本機整理、1/3/7/14 日重溫、搜尋顏色分類、小冊／逐課／Anki 匯出、同步衝突提示、考前最弱 20 精華包。</p></div>';
  h+='<div class="card"><h3>'+(editing?"✏️ 編輯筆記":"➕ 新增筆記")+'</h3>'+
  '<label>標題<input class="nc-input" id="nc-title" placeholder="例如：OSPF 鄰居卡住點查" value="'+esc(editing?editing.title:"")+'"></label>'+
  '<label>內容（打字，或者用 Pencil Scribble 手寫轉文字）<textarea id="nc-body" style="min-height:130px;font-size:16px" placeholder="用自己說話寫低…">'+esc(editing?editing.body:"")+'</textarea></label>'+
@@ -8245,9 +8514,12 @@ function renderMyNotes(){var notes=ncNotes();
  [["general","一般筆記"],["module","模塊"],["case","Case"],["wrong","錯題"],["flash","翻卡"]].map(function(x){
    var sel=(editing?editing.linkType:ncState.linkType)===x[0]?" selected":"";return '<option value="'+x[0]+'"'+sel+'>'+x[1]+'</option>'}).join("")+'</select></label>'+
  '<p class="small mut">綁定標籤：<b id="nc-linklabel">'+esc(editing?editing.linkLabel:ncState.linkLabel)+'</b>（每頁右下「✏️ 快速筆記」會自動綁去嗰頁）</p>'+
+ '<label>顏色分類<select class="nc-input" id="nc-colorcat">'+NC_COLORS.map(function(x){return '<option value="'+x[0]+'"'+((editing&&editing.color||"")===x[0]?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label>'+
  '<label class="checkline"><input type="checkbox" id="nc-pin"'+(editing&&editing.pin?" checked":"")+'> 📌 釘選（排最前）</label>'+
  '<p><button class="btn nc-big" id="nc-save">💾 儲存筆記</button>'+
- '<button class="btn ghost nc-big" id="nc-voice">🎙️ 語音轉文字</button>'+
+ '<button class="btn ghost nc-big" id="nc-voice">🎙️ 語音轉文字（連續）</button><button class="btn ghost nc-big" id="nc-voicestop">⏹️ 停</button>'+
+ '<select class="nc-input" id="nc-voicelang" style="width:auto;display:inline-block" aria-label="語音語言"><option value="yue-Hant-HK">廣東話</option><option value="en-US">English</option><option value="zh-Hant-TW">國語</option></select>'+
+ '<button class="btn ghost nc-big" id="nc-aiorganize">✨ AI／本機整理</button><button class="btn ghost nc-big" id="nc-ocr">🔎 相片 OCR（本機）</button><span id="nc-voicepreview" class="small mut" aria-live="polite"></span>'+
  '<label class="btn ghost nc-big" style="display:inline-block">🖼️ 上載圖片（相簿／相機）<input type="file" id="nc-file" accept="image/*" multiple hidden></label></p>'+
  '<p class="small mut">上載圖片會喺裝置本機壓縮（最闊 1600px）先存，慳空間；亦可直接喺呢頁<b>貼上截圖</b>（Cmd/Ctrl+V）。容量提示：圖片越多越佔裝置空間，定期匯出備份。</p>'+
  '<div id="nc-pending" class="nc-grid"></div>'+
@@ -8256,13 +8528,22 @@ function renderMyNotes(){var notes=ncNotes();
  '<p><label>筆粗 <input type="range" id="nc-width" min="2" max="14" value="4" style="width:180px;height:48px"></label> '+
  '<button class="btn ghost nc-big" id="nc-erase">🧽 橡皮</button><button class="btn ghost nc-big" id="nc-undo">↩️ 復原</button>'+
  '<button class="btn ghost nc-big" id="nc-clear">🗑️ 清空畫布</button><button class="btn nc-big" id="nc-savedraw">💾 手寫存成圖片入筆記</button></p>'+
+ '<p><button class="btn ghost nc-big" id="nc-highlighter">🖍️ 螢光筆</button><button class="btn ghost nc-big" id="nc-grid">▦ 方格紙</button>'+
+ '<button class="btn ghost nc-big" id="nc-pageprev">⬅ 上一頁</button><span id="nc-pagelabel" class="tag">第 1 頁</span><button class="btn ghost nc-big" id="nc-pagenext">下一頁 ➡</button><button class="btn ghost nc-big" id="nc-pageadd">➕ 加一頁</button>'+
+ '<button class="btn ghost nc-big" id="nc-annotate">🖼️ 相上標註（載入待存相）</button></p>'+
  '<canvas id="nc-canvas" width="1200" height="680" aria-label="手寫畫布"></canvas></div>';
  h+='<div class="card"><h3>📚 我嘅筆記（'+notes.length+'）</h3>'+
  '<p><input type="search" class="nc-input" id="nc-q" placeholder="搜尋標題／內容／標籤…" value="'+esc(ncState.q)+'"></p>'+
- '<p><select class="nc-input" id="nc-tagf"><option value="">全部標籤</option>'+Object.keys(tags).map(function(t){return '<option'+(ncState.tag===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></p>'+
+ '<p><select class="nc-input" id="nc-tagf"><option value="">全部標籤</option>'+Object.keys(tags).map(function(t){return '<option'+(ncState.tag===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select>'+
+ '<select class="nc-input" id="nc-colorf" aria-label="顏色分類篩選">'+NC_COLORS.map(function(x){return '<option value="'+x[0]+'"'+(ncState.colorCat===x[0]?" selected":"")+'>'+(x[0]?x[1]:"全部顏色")+'</option>'}).join("")+'</select>'+
+ '<select class="nc-input" id="nc-sort" aria-label="排序"><option value="new">最新優先</option><option value="due">到期重溫優先</option><option value="weak">最弱優先</option><option value="pin">釘選優先</option></select></p>'+
+ '<p class="small mut" id="nc-duesummary"></p>'
  '<p><button class="btn ghost nc-big" id="nc-export">⬇️ 匯出備份（連圖片）</button>'+
  '<label class="btn ghost nc-big" style="display:inline-block">⬆️ 匯入備份<input type="file" id="nc-import" accept="application/json" hidden></label>'+
- '<button class="btn ghost nc-big" id="nc-print">🖨️ 列印筆記</button></p>'+
+ '<button class="btn ghost nc-big" id="nc-print">🖨️ 列印筆記</button>'+
+ '<button class="btn ghost nc-big" id="nc-booklet">📕 匯出小冊（PDF）</button><button class="btn ghost nc-big" id="nc-anki">🎴 匯出 Anki</button>'+
+ '<button class="btn warn nc-big" id="nc-weak20">🔥 考前最弱 20 精華包</button></p>'+
+ '<p><label>逐課匯出 <select class="nc-input" id="nc-lessonf" style="width:auto;display:inline-block">'+MODS.map(function(m){return '<option value="'+m.id+'">Mod '+String(m.id).padStart(2,"0")+" "+esc(m.t)+'</option>'}).join("")+'</select></label> <button class="btn ghost nc-big" id="nc-lesson">⬇️ 匯出呢課筆記</button></p>'+
  '<p class="small mut" id="nc-capacity">容量計算中…</p><div id="nc-list" class="nc-grid"></div></div>';
  $("main").innerHTML=h;
  ncDrawPending();ncBindCanvas();ncDrawList();
@@ -8273,24 +8554,50 @@ function renderMyNotes(){var notes=ncNotes();
  $("nc-q").oninput=function(){ncState.q=this.value;ncDrawList()};
  $("nc-tagf").onchange=function(){ncState.tag=this.value;ncDrawList()};
  $("nc-export").onclick=ncExport;$("nc-print").onclick=ncPrint;
+ $("nc-colorf").onchange=function(){ncState.colorCat=this.value;ncDrawList()};
+ $("nc-sort").value=ncState.sort;$("nc-sort").onchange=function(){ncState.sort=this.value;ncDrawList()};
+ $("nc-booklet").onclick=function(){ncBooklet(ncNotes(),"CCNA 筆記小冊")};
+ $("nc-anki").onclick=ncAnki;$("nc-weak20").onclick=ncWeak20;
+ $("nc-lesson").onclick=function(){var mid=+$("nc-lessonf").value;var list=ncNotes().filter(function(n){return (n.linkLabel||"").indexOf("Mod "+mid)>=0||(n.linkLabel||"").indexOf("Mod 0"+mid)>=0});if(!list.length){toast("呢課未有綁定筆記");return}ncBooklet(list,"Mod "+mid+" 筆記")};
+ $("nc-aiorganize").onclick=ncAIOrganize;$("nc-ocr").onclick=ncOCR;
  $("nc-import").onchange=function(){if(this.files[0])ncImport(this.files[0]);this.value=""};
+ $("nc-voicelang").value=ncState.voiceLang;$("nc-voicelang").onchange=function(){ncState.voiceLang=this.value};
  $("nc-voice").onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast("呢部裝置瀏覽器唔支援語音轉文字，請打字或手寫");return}
-  var r=new SR();r.lang="yue-Hant-HK";r.interimResults=false;toast("🎙️ 講啦…");
-  r.onresult=function(e){var t=e.results[0][0].transcript;$("nc-body").value+=($("nc-body").value?"\n":"")+t;toast("✅ 已轉文字入筆記")};
-  r.onerror=function(){toast("語音辨識失敗，請檢查麥克風權限或改打字")};try{r.start()}catch(e){toast("語音啟動失敗")}};
+  if(!SR){toast("呢部裝置瀏覽器唔支援語音轉文字，請打字或手寫（唔扮聽到）");return}
+  if(ncState.rec){toast("已經錄緊，撳停先");return}
+  var r=new SR();ncState.rec=r;r.lang=ncState.voiceLang;r.continuous=true;r.interimResults=true;
+  toast("🎙️ 連續講啦…講「句號／逗號／換行」會變標點，撳⏹️停");
+  r.onresult=function(e){var fin="",inter="";
+   for(var i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else inter+=e.results[i][0].transcript}
+   if(inter)$("nc-voicepreview").textContent="聽緊："+inter;
+   if(fin){fin=fin.replace(/句號/g,"。").replace(/逗號/g,"，").replace(/問號/g,"？").replace(/換行/g,"\n");
+    $("nc-body").value+=fin;$("nc-voicepreview").textContent="✅ 已加入："+fin}};
+  r.onerror=function(ev){toast("語音辨識失敗（"+(ev.error||"")+"），檢查麥克風權限或改打字");ncState.rec=null};
+  r.onend=function(){ncState.rec=null;$("nc-voicepreview").textContent=""};
+  try{r.start()}catch(e){toast("語音啟動失敗");ncState.rec=null}};
+ $("nc-voicestop").onclick=function(){if(ncState.rec){try{ncState.rec.stop()}catch(e){}ncState.rec=null;toast("⏹️ 語音已停")}};
  document.onpaste=function(e){if(view.name!=="mynotes")return;var items=(e.clipboardData||{}).items||[];
   var fs=[];for(var i=0;i<items.length;i++)if(items[i].type.indexOf("image")===0)fs.push(items[i].getAsFile());
   if(fs.length){ncAddFiles(fs);toast("📋 截圖已貼上")}};
 }
 function ncBindCanvas(){var c=$("nc-canvas");if(!c)return;var ctx=c.getContext("2d");
- ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.lineCap="round";ctx.lineJoin="round";
+ function blank(){ctx.globalAlpha=1;ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+  if(ncState.grid){ctx.strokeStyle="#d7e6f2";ctx.lineWidth=1;for(var x=0;x<=c.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke()}
+   for(var y=0;y<=c.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke()}}}
+ function pageLabel(){var el=$("nc-pagelabel");if(el)el.textContent="第 "+(ncState.page+1)+" / "+Math.max(ncState.pages.length,1)+" 頁（多頁手寫）"}
+ function stash(){ncState.pages[ncState.page]=c.toDataURL("image/png")}
+ function loadPage(i){ncState.page=i;var d=ncState.pages[i];blank();pageLabel();
+  if(d){var img=new Image();img.onload=function(){ctx.globalAlpha=1;ctx.drawImage(img,0,0)};img.src=d}}
+ ncState.pages=[];ncState.page=0;blank();pageLabel();
  ncState.undo=[];var drawing=false,last=null;
  function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
  c.addEventListener("pointerdown",function(e){e.preventDefault();c.setPointerCapture(e.pointerId);
   ncState.undo.push(c.toDataURL());if(ncState.undo.length>20)ncState.undo.shift();drawing=true;last=pos(e)});
  c.addEventListener("pointermove",function(e){if(!drawing)return;e.preventDefault();var p=pos(e);
-  ctx.strokeStyle=ncState.erase?"#fff":ncState.color;ctx.lineWidth=ncState.erase?28:ncState.width;
+  ctx.globalAlpha=ncState.highlighter&&!ncState.erase?0.35:1;
+  ctx.strokeStyle=ncState.erase?"#fff":(ncState.highlighter?"#ffe135":ncState.color);
+  ctx.lineWidth=ncState.erase?28:(ncState.highlighter?Math.max(18,ncState.width*5):ncState.width);
   ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
  ["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){drawing=false})});
  Array.prototype.forEach.call(document.querySelectorAll("[data-nccolor]"),function(b){b.onclick=function(){
@@ -8300,11 +8607,20 @@ function ncBindCanvas(){var c=$("nc-canvas");if(!c)return;var ctx=c.getContext("
  $("nc-erase").onclick=function(){ncState.erase=!ncState.erase;toast(ncState.erase?"🧽 橡皮開":"✏️ 筆開")};
  $("nc-undo").onclick=function(){var d=ncState.undo.pop();if(!d){toast("冇得復原");return}
   var img=new Image();img.onload=function(){ctx.drawImage(img,0,0)};img.src=d};
+ $("nc-highlighter").onclick=function(){ncState.highlighter=!ncState.highlighter;ncState.erase=false;toast(ncState.highlighter?"🖍️ 螢光筆開（半透明粗筆）":"✏️ 普通筆")};
+ $("nc-grid").onclick=function(){stash();ncState.grid=!ncState.grid;loadPage(ncState.page);toast(ncState.grid?"▦ 方格紙開（新頁/清空時顯示格線）":"方格紙關")};
+ $("nc-pageadd").onclick=function(){stash();ncState.pages.push(null);loadPage(ncState.pages.length-1);toast("➕ 新一頁手寫")};
+ $("nc-pagenext").onclick=function(){stash();if(ncState.page>=ncState.pages.length-1)ncState.pages.push(null);loadPage(ncState.page+1)};
+ $("nc-pageprev").onclick=function(){if(ncState.page<=0){toast("已經係第一頁");return}stash();loadPage(ncState.page-1)};
+ $("nc-annotate").onclick=function(){var x=ncState.pending[0];if(!x){toast("先上載／貼上相片，先可以相上標註");return}
+  var img=new Image();img.onload=function(){blank();var sc=Math.min(c.width/img.width,c.height/img.height);
+   ctx.globalAlpha=1;ctx.drawImage(img,(c.width-img.width*sc)/2,(c.height-img.height*sc)/2,img.width*sc,img.height*sc);
+   toast("🖼️ 相已載入畫布，用筆／螢光筆喺相上標註，存成圖片入筆記")};img.src=x.data};
  $("nc-clear").onclick=function(){if(!confirm("清空手寫畫布？未存嘅手寫會冇咗。"))return;
-  ncState.undo.push(c.toDataURL());ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)};
- $("nc-savedraw").onclick=function(){var d=c.toDataURL("image/png");
-  ncState.pending.push({id:ncId(),data:d,name:"手寫筆記",kb:Math.round(d.length*0.75/1024)});ncDrawPending();
-  toast("✍️ 手寫已加入筆記圖片，記得撳儲存筆記")};
+  ncState.undo.push(c.toDataURL());blank()};
+ $("nc-savedraw").onclick=function(){stash();var added=0;
+  ncState.pages.forEach(function(d,i){if(d){ncState.pending.push({id:ncId(),data:d,name:"手寫筆記第"+(i+1)+"頁",kb:Math.round(d.length*0.75/1024)});added++}});
+  ncDrawPending();toast("✍️ "+added+" 頁手寫已加入筆記圖片，記得撳儲存筆記")};
 }
 function ncSave(){var title=$("nc-title").value.trim(),body=$("nc-body").value.trim();
  if(!title&&!body&&!ncState.pending.length){toast("寫少少先儲存啦");return}
@@ -8312,9 +8628,12 @@ function ncSave(){var title=$("nc-title").value.trim(),body=$("nc-body").value.t
  var linkType=$("nc-link").value;
  var label=ncState.linkLabel;if(linkType!==ncState.linkType)label={general:"一般筆記",module:"模塊",case:"Case",wrong:"錯題",flash:"翻卡"}[linkType];
  var rec=notes.filter(function(n){return n.id===ncState.editId})[0];
+ if(rec&&ncState.editUpdated&&rec.updated!==ncState.editUpdated){
+  if(!confirm("⚠️ 同步衝突提示：呢則筆記喺你編輯期間已被其他裝置／匯入改過（版本時間唔同）。撳確定用你而家版本覆蓋，取消就唔儲存、保留較新版本。")){toast("已保留較新版本，未覆蓋");return}}
  if(!rec){rec={id:ncId(),ts:now,imgIds:[]};notes.push(rec)}
  rec.title=title||"未命名筆記";rec.body=body;rec.tags=$("nc-tags").value.trim();
- rec.pin=$("nc-pin").checked;rec.linkType=linkType;rec.linkLabel=label;rec.updated=now;
+ rec.pin=$("nc-pin").checked;rec.color=$("nc-colorcat").value;rec.linkType=linkType;rec.linkLabel=label;rec.updated=now;
+ if(!rec.srsDue){rec.srsStage=0;rec.srsDue=now+86400000}
  rec.imgIds=(rec.imgIds||[]).concat(pending.map(function(x){return x.id}));
  save();
  Promise.all(pending.map(function(x){return ncImgPut(x.id,x.data)})).then(function(){
@@ -8322,14 +8641,22 @@ function ncSave(){var title=$("nc-title").value.trim(),body=$("nc-body").value.t
 }
 function ncDrawList(){var el=$("nc-list");if(!el)return;var q=ncState.q.trim().toLowerCase();
  var list=ncNotes().filter(function(n){if(ncState.tag&&(n.tags||"").indexOf(ncState.tag)<0)return false;
-  return !q||((n.title+" "+n.body+" "+n.tags+" "+n.linkLabel).toLowerCase().indexOf(q)>=0)});
- list.sort(function(a,b){return (b.pin-a.pin)||(b.updated-a.updated)});
+  if(ncState.colorCat&&n.color!==ncState.colorCat)return false;
+  return !q||((n.title+" "+n.body+" "+n.tags+" "+n.linkLabel+" "+ncColorLabel(n.color)).toLowerCase().indexOf(q)>=0)});
+ if(ncState.sort==="due")list.sort(function(a,b){return (a.srsDue||Infinity)-(b.srsDue||Infinity)});
+ else if(ncState.sort==="weak")list.sort(function(a,b){return ncWeakScore(b)-ncWeakScore(a)});
+ else if(ncState.sort==="pin")list.sort(function(a,b){return (b.pin-a.pin)||(b.updated-a.updated)});
+ else list.sort(function(a,b){return b.updated-a.updated});
+ var dueN=ncNotes().filter(function(n){return n.srsDue&&n.srsDue<=Date.now()}).length;
+ var ds=$("nc-duesummary");if(ds)ds.textContent="🔁 筆記間隔重溫（1/3/7/14 日）：今日到期 "+dueN+" 則。搜尋可打標題／內容／標籤／顏色／綁定。";
  el.innerHTML=list.length?list.map(function(n){return '<div class="nc-note"><b>'+(n.pin?"📌 ":"")+esc(n.title)+'</b>'+
-  '<br><span class="tag">'+esc(n.linkLabel||"一般筆記")+'</span>'+(n.tags?'<span class="tag">'+esc(n.tags)+'</span>':"")+
+  '<br><span class="tag">'+esc(n.linkLabel||"一般筆記")+'</span>'+(n.color?'<span class="tag">'+esc(ncColorLabel(n.color))+'</span>':"")+(n.tags?'<span class="tag">'+esc(n.tags)+'</span>':"")+
+  (n.srsDue?'<span class="tag'+(n.srsDue<=Date.now()?" red":"")+'">🔁 重溫 '+new Date(n.srsDue).toLocaleDateString("zh-HK")+'（第 '+((n.srsStage||0)+1)+' 段）</span>':"")+
   '<p style="white-space:pre-wrap">'+esc(n.body)+'</p><div data-ncimgs="'+n.id+'"></div>'+
   '<p class="small mut">'+new Date(n.updated).toLocaleString("zh-HK")+'</p>'+
   '<button class="btn ghost nc-big" data-ncpin="'+n.id+'">'+(n.pin?"取消釘選":"📌 釘選")+'</button>'+
   '<button class="btn ghost nc-big" data-ncedit="'+n.id+'">✏️ 編輯</button>'+
+  '<button class="btn ghost nc-big" data-ncsrsok="'+n.id+'">✅ 記得（延後）</button><button class="btn ghost nc-big" data-ncsrsno="'+n.id+'">🔁 唔記得（聽日）</button>'+
   '<button class="btn bad nc-big" data-ncdel="'+n.id+'">🗑️ 刪除</button></div>'}).join("")
   :'<p class="mut">未有符合嘅筆記。寫低第一句你記得嘅，或者手寫／上載圖片。</p>';
  list.forEach(function(n){var box=el.querySelector('[data-ncimgs="'+n.id+'"]');if(!box)return;
@@ -8338,7 +8665,17 @@ function ncDrawList(){var el=$("nc-list");if(!el)return;var q=ncState.q.trim().t
  Array.prototype.forEach.call(el.querySelectorAll("[data-ncpin]"),function(b){b.onclick=function(){
   var n=ncNotes().filter(function(x){return x.id===b.getAttribute("data-ncpin")})[0];n.pin=!n.pin;save();ncDrawList()}});
  Array.prototype.forEach.call(el.querySelectorAll("[data-ncedit]"),function(b){b.onclick=function(){
-  ncState.editId=b.getAttribute("data-ncedit");ncState.pending=[];renderMyNotes();window.scrollTo({top:0})}});
+  var en=ncNotes().filter(function(x){return x.id===b.getAttribute("data-ncedit")})[0];ncState.editId=b.getAttribute("data-ncedit");ncState.editUpdated=en?en.updated:0;ncState.pending=[];renderMyNotes();window.scrollTo({top:0})}});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncsrsok]"),function(b){b.onclick=function(){
+  var n=ncNotes().filter(function(x){return x.id===b.getAttribute("data-ncsrsok")})[0];var days=[1,3,7,14];
+  n.srsStage=Math.min((n.srsStage||0)+1,3);n.srsDue=Date.now()+days[n.srsStage]*86400000;save();
+  if(typeof scheduleSRS==="function")scheduleSRS("note:"+n.id,true);
+  toast("✅ "+days[n.srsStage]+" 日後再重溫");ncDrawList()}});
+ Array.prototype.forEach.call(el.querySelectorAll("[data-ncsrsno]"),function(b){b.onclick=function(){
+  var n=ncNotes().filter(function(x){return x.id===b.getAttribute("data-ncsrsno")})[0];
+  n.srsStage=0;n.srsDue=Date.now()+86400000;save();
+  if(typeof scheduleSRS==="function")scheduleSRS("note:"+n.id,false);
+  toast("🔁 聽日再重溫，唔扣分");ncDrawList()}});
  Array.prototype.forEach.call(el.querySelectorAll("[data-ncdel]"),function(b){b.onclick=function(){
   var id=b.getAttribute("data-ncdel"),n=ncNotes().filter(function(x){return x.id===id})[0];
   if(!confirm("刪除筆記「"+(n?n.title:"")+"」連圖片？刪咗冇得復原。"))return;
@@ -8352,10 +8689,17 @@ function ncExport(){var notes=ncNotes(),imgs={},jobs=[];
   toast("⬇️ 筆記備份已匯出（連圖片，自己保管）")})}
 function ncImport(file){file.text().then(function(t){var d=JSON.parse(t);
  if(d.pack!=="ccna-my-notes"||!Array.isArray(d.notes))throw new Error("bad");
- var existing={};ncNotes().forEach(function(n){existing[n.id]=1});var added=0;
- d.notes.forEach(function(n){if(!existing[n.id]){S.myNotes2.push(n);added++}});
+ var existing={};ncNotes().forEach(function(n){existing[n.id]=n});var added=0,conflicts=[];
+ d.notes.forEach(function(n){var cur=existing[n.id];
+  if(!cur){S.myNotes2.push(n);added++}
+  else if(cur.updated!==n.updated||cur.body!==n.body)conflicts.push([cur,n])});
+ if(conflicts.length){
+  var keepNewer=confirm("⚠️ 同步衝突提示：有 "+conflicts.length+" 則筆記兩邊版本唔同。\n撳「確定」：保留較新版本（按更新時間）\n撳「取消」：兩邊都保留（匯入版另存副本，唔會唔見）");
+  conflicts.forEach(function(pair){var cur=pair[0],inc=pair[1];
+   if(keepNewer){if(inc.updated>cur.updated){var idx=S.myNotes2.indexOf(cur);S.myNotes2[idx]=inc;added++}}
+   else{var copy=JSON.parse(JSON.stringify(inc));copy.id=ncId();copy.title=inc.title+"（匯入副本）";S.myNotes2.push(copy);added++}})}
  save();var jobs=Object.keys(d.images||{}).map(function(id){return ncImgPut(id,d.images[id])});
- return Promise.all(jobs).then(function(){toast("⬆️ 已匯入 "+added+" 則筆記連圖片");renderMyNotes()});
+ return Promise.all(jobs).then(function(){toast("⬆️ 已匯入 "+added+" 則筆記連圖片"+(conflicts.length?"（處理衝突 "+conflicts.length+" 則）":""));renderMyNotes()});
 }).catch(function(){toast("匯入失敗：檔案唔係筆記備份")})}
 function ncPrint(){var notes=ncNotes().slice().sort(function(a,b){return (b.pin-a.pin)||(b.updated-a.updated)});
  var w=window.open("","_blank");if(!w){toast("列印視窗被擋，請容許彈出視窗");return}
@@ -8365,8 +8709,84 @@ function ncPrint(){var notes=ncNotes().slice().sort(function(a,b){return (b.pin-
  Promise.all(jobs).then(function(parts){w.document.write("<title>CCNA 我的筆記</title><h1>CCNA 我的筆記</h1>"+parts.join(""));
   w.document.close();w.focus();setTimeout(function(){w.print()},400)})}
 
+
+/* v1.6.1 筆記改善：OCR/AI整理/匯出/最弱20（全部本機，雲端AI要確認先傳） */
+function ncWeakScore(n){var s=0;if(n.color==="red")s+=30;if(n.color==="yellow")s+=15;
+ if(/易錯|唔明|弱|錯/.test(n.tags||""))s+=20;if(n.srsDue&&n.srsDue<=Date.now())s+=20;
+ var m=(n.linkLabel||"").match(/Mod\s*0?(\d+)/);
+ if(m&&typeof weakModules==="function"){var w=weakModules().filter(function(x){return x.mod===+m[1]})[0];
+  if(w&&w.rate!==null)s+=Math.max(0,80-w.rate)/2;if(w)s+=Math.min(15,(w.wrong||0)*3)}
+ if(n.pin)s+=5;return Math.round(s)}
+function ncDownload(name,text,type){var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+function ncBooklet(notes,title){var w=window.open("","_blank");
+ if(!w){toast("小冊視窗被擋，請容許彈出視窗再試（之後列印揀另存 PDF）");return}
+ var sorted=notes.slice().sort(function(a,b){return (a.linkLabel||"").localeCompare(b.linkLabel||"")||(b.updated-a.updated)});
+ var jobs=sorted.map(function(n){return Promise.all((n.imgIds||[]).map(ncImgGet)).then(function(ds){
+  return '<section style="page-break-inside:avoid;border-bottom:1px solid #ccc;padding:12px 0"><h2>'+(n.pin?"📌 ":"")+esc(n.title)+'</h2><p>'+esc(n.linkLabel||"")+' '+esc(ncColorLabel(n.color))+' '+esc(n.tags||"")+'</p><p style="white-space:pre-wrap">'+esc(n.body)+'</p>'+
+   ds.filter(Boolean).map(function(d){return '<img src="'+d+'" style="max-width:100%">'}).join("")+'</section>'})});
+ Promise.all(jobs).then(function(parts){
+  w.document.write("<title>"+esc(title)+"</title><style>@page{size:A4;margin:16mm}body{font-family:sans-serif;line-height:1.6}h1{font-size:22px}</style><h1>📕 "+esc(title)+"（共 "+sorted.length+" 則）</h1><p>列印時揀「另存為 PDF」即係小冊 PDF。筆記只存裝置，呢份由你自己保管。</p>"+parts.join(""));
+  w.document.close();w.focus();setTimeout(function(){w.print()},400);toast("📕 小冊已開，列印揀另存 PDF")})}
+function ncAnki(){var notes=ncNotes();if(!notes.length){toast("未有筆記可匯出");return}
+ var tsv=notes.map(function(n){var front=(n.title||"").replace(/\t|\n/g," ");
+  var back=((n.body||"")+" ["+(n.linkLabel||"")+"]").replace(/\t/g," ").replace(/\n/g,"<br>");
+  var tags=((n.tags||"")+" "+(n.color||"")).replace(/[,，]+/g," ").trim().replace(/\s+/g,"_");
+  return front+"\t"+back+"\t"+tags}).join("\n");
+ ncDownload("ccna-notes-anki.tsv","#separator:tab\n#html:true\n#tags column:3\n"+tsv);
+ toast("🎴 Anki 匯出完成（"+notes.length+" 張，匯入 Anki 揀 tab 分隔）")}
+function ncWeak20(){var list=ncNotes().slice().sort(function(a,b){return ncWeakScore(b)-ncWeakScore(a)}).slice(0,20);
+ if(!list.length){toast("未有筆記，未有精華包");return}
+ var txt="🔥 CCNA 考前最弱 20 精華包（按易錯顏色/到期重溫/模塊正確率/錯題數本機排序）\n產生："+new Date().toLocaleString("zh-HK")+"\n\n"+
+  list.map(function(n,i){return (i+1)+". 【弱點分 "+ncWeakScore(n)+"】"+n.title+"（"+(n.linkLabel||"")+" "+ncColorLabel(n.color)+"）\n"+(n.body||"")+"\n標籤："+(n.tags||"")+"\n"}).join("\n");
+ ncDownload("ccna-weakest-20.txt",txt);
+ ncBooklet(list,"考前最弱 20 精華包");
+ toast("🔥 最弱 "+list.length+" 精華包已產生（文字檔＋小冊 PDF）")}
+function ncLocalOrganize(body){var terms=["OSPF","VLAN","Trunk","STP","DHCP","DNS","NAT","ACL","SSH","IPv6","SLAAC","HSRP","VRRP","EtherChannel","子網","路由","gateway","show"];
+ var found=terms.filter(function(t){return body.toLowerCase().indexOf(t.toLowerCase())>=0});
+ var lines=body.split(/\n|。/).map(function(x){return x.trim()}).filter(Boolean);
+ var summary=lines.slice(0,3).map(function(x){return "• "+x}).join("\n");
+ return {summary:summary,tags:found.join(", "),title:lines[0]?lines[0].slice(0,40):""}}
+function ncAIOrganize(){var body=$("nc-body").value.trim();if(!body){toast("寫少少內容先整理啦");return}
+ var slots=(typeof aiSlots==="function"?aiSlots():[]).filter(function(s){return s.url});
+ function applyLocal(){var r=ncLocalOrganize(body);
+  $("nc-body").value="【本機規則整理（唔係 AI）】\n"+r.summary+"\n\n【原文】\n"+body;
+  if(r.tags&&!$("nc-tags").value.trim())$("nc-tags").value=r.tags;
+  if(r.title&&!$("nc-title").value.trim())$("nc-title").value=r.title;
+  toast("✨ 本機規則整理完成（無 Key，唔扮 AI，唔上傳）")}
+ if(!slots.length){applyLocal();return}
+ var s=slots[0],local=(typeof isLocalAI==="function"&&isLocalAI(s));
+ if(!local&&!confirm("☁️ AI 整理傳送前明示：將傳送呢則筆記內容去 "+(s.name||s.url)+" 整理。唔傳 AI Key 以外資料，費用按供應商自付。撳取消改用本機規則整理（唔上傳）。")){applyLocal();return}
+ toast("🤖 AI 整理中…");
+ fetch(s.url.replace(/\/$/,"")+"/chat/completions",{method:"POST",
+  headers:(typeof aiHeaders==="function"?aiHeaders(s):{"Content-Type":"application/json"}),
+  body:JSON.stringify({model:s.model||"llama-3.3-70b-versatile",messages:[
+   {role:"system",content:"你係 CCNA 筆記整理助手。用繁體中文將筆記整理成：標題一行、重點條列、易錯提醒、建議標籤。唔好加原文無嘅事實，唔保證正確。"},
+   {role:"user",content:body}]})})
+ .then(function(r){return r.json()}).then(function(j){
+  var txt=j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:null;
+  if(txt){$("nc-body").value="【AI 整理（僅供參考，請核對）】\n"+txt+"\n\n【原文】\n"+body;toast("✨ AI 整理完成，請核對先儲存")}
+  else{toast("AI 無回應，降級本機整理");applyLocal()}})
+ .catch(function(){toast("連唔到 AI，降級本機整理（唔彈付費升級）");applyLocal()})}
+function ncOCR(){var x=ncState.pending[0];
+ if(!x){toast("先上載／貼上相片，先做 OCR");return}
+ function done(txt){if(txt&&txt.trim()){$("nc-body").value+=($("nc-body").value?"\n":"")+"【OCR 本機辨識，請核對】\n"+txt.trim();toast("🔎 OCR 完成入筆記，請核對錯字")}
+  else toast("OCR 辨識唔到文字，請手動打字／手寫")}
+ if(window.Tesseract&&window.Tesseract.recognize){
+  toast("🔎 本機 OCR 辨識中…");
+  window.Tesseract.recognize(x.data,"chi_tra+eng").then(function(r){done(r.data&&r.data.text)}).catch(function(){toast("OCR 失敗，請手動輸入")});
+  return}
+ if(window.TextDetector){
+  var img=new Image();img.onload=function(){
+   createImageBitmap(img).then(function(bmp){return new TextDetector().detect(bmp)})
+   .then(function(res){done(res.map(function(r){return r.rawValue}).join("\n"))})
+   .catch(function(){toast("呢部裝置 OCR 唔支援／失敗，請手動打字（唔扮辨識到）")})};
+  img.src=x.data;return}
+ toast("呢部裝置瀏覽器唔支援本機 OCR（無 TextDetector/Tesseract），唔會上傳相片去雲端辨識。請手動打字、語音轉文字，或用 iPad 相簿 Live Text 複製貼上。")}
+
 window.renderMyNotes=renderMyNotes;window.ensureQuickNote=ensureQuickNote;
-var CUR="1.5.9",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
+var CUR="1.6.1",REPO="matthewksc1219/ccna-interactive-academy",REMOTE=1;
 var K="uc2_"+REPO.replace(/\W/g,"_");
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
 function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
